@@ -34,10 +34,12 @@ to find out what to answer.
 - Requirements are candidates. This skill never decides what enters the MVP.
 - The chat and the PRD follow the language the user is writing in.
 - Save `.shipit/product/prd.md` after each stretch of the interview, not only at
-  the end; create `.shipit/product/` if missing. Gaps stay visible as open
-  questions; never fill them with assumptions.
+  the end; create `.shipit/product/` if missing. While the interview
+  runs, gaps stay visible as open questions; never fill one with an assumption
+  of your own.
 - `.shipit/product/prd.md` exists → update it: keep confirmed content and IDs,
-  interview only for what is missing or what the user says changed.
+  interview only for what is missing or what the user says changed. Start with
+  its open questions: ask every one and move each answer into the document.
 - Domain terms that crystallize in the interview go to `.shipit/glossary.md` as
   they resolve, per `../../references/domain-model.md § Working with it`.
 - No product code, git or tracker writes. The file is ready for the user to
@@ -45,7 +47,8 @@ to find out what to answer.
 
 ## Done
 
-`.shipit/product/prd.md` exists and the user has confirmed the non-goals and
-metrics. Reply with at most three sentences naming the product decisions the
-draft made on the user's behalf, then list open questions with owners. Do not
+`.shipit/product/prd.md` exists, the user has confirmed the non-goals and
+metrics, and its open-questions table is empty. Reply with at most three
+sentences naming the product decisions the draft made on the user's behalf, then
+list the working assumptions the user chose and who can confirm each. Do not
 summarize the document. Next step: `/kickoff:mvp`.

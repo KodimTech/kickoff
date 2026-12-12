@@ -65,6 +65,8 @@ there is more than one and the requirement differs by role.
 
 ## 8. Open questions
 
+Only while the interview runs. A finished PRD has no rows here.
+
 | Question | Owner | Due |
 |---|---|---|
 | | | |

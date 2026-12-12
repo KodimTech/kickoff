@@ -3,7 +3,7 @@
 Ask one question per turn, then end the turn and wait for the answer. The next
 question comes from that answer: follow up on it — why, an example, the last time
 it happened, how the other role finds out — until it is concrete enough to write
-down or becomes an open question. Only then move to the next topic. Never send a
+down or the user says they cannot answer. Only then move to the next topic. Never send a
 batch of questions.
 
 The interview must cover the ground below, in this order, before it ends. When
@@ -67,6 +67,19 @@ One topic at a time, with follow-ups:
 4. Constraints: expected price and reference point, devices, connectivity,
    who builds it, external deadlines.
 
+## No open questions
+
+The PRD ends with none. Never park a question you have not asked. Before the
+proposals, ask every question still open, one per turn; each answer moves into
+the requirement or section it belongs to and leaves the table.
+
+When the user cannot answer — "I don't know", or a third party owns the answer —
+do not leave it open and do not assume for them. Ask which working assumption the
+product is built on, with options and a recommendation; leaving the affected
+requirement out as a non-goal is always one of the options. Record their choice
+under `Constraints and assumptions`, and add a `Risks` row saying what changes if
+the assumption turns out false and who can confirm it.
+
 ## Proposals to correct
 
 Never ask "how will you measure success?"; it rarely has an answer. Instead,
@@ -78,13 +91,14 @@ present in one message:
 - the 1–3 product decisions the draft made on their behalf
 
 Ask for corrections, not approval. A reverted non-goal becomes a candidate requirement.
-The interview ends when the user has confirmed the metrics and non-goals.
+The interview ends when the user has confirmed the metrics and non-goals and
+no question is open.
 
 ## Redirects
 
 | Signal | Action |
 |---|---|
 | User describes the technical solution | Record it under `Technical notes`; return to the product question |
-| User says "I don't know" | Open question with owner and date; name the third party if they own it |
+| User says "I don't know" | Ask for a working assumption per § No open questions; name the third party who can confirm it |
 | User wants everything in v1 | Remind them requirements are candidates; `mvp` decides |
 | More than 15 requirements | Likely two products; ask which comes first |
