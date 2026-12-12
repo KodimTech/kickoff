@@ -7,15 +7,18 @@ to a repository with a PRD, an MVP cut, a tech design, and goals, epics and tick
 in your tracker. It writes documents and tickets only — never product code. It ends
 where [shipit](https://github.com/KodimTech/shipit) begins.
 
-> **Status: 0.1.0 is the installable skeleton.** No skill ships yet. Everything
-> below describes what is planned.
+kickoff is for new projects only. For an app that already has code, use shipit
+(`/shipit:product-discovery` writes its PRD after reading the code).
+
+> **Status: 0.2.0 ships `prd`.** The other skills are planned.
 
 ## The flow
 
 1. **Start.** `start` creates the empty repository — folder, git, and an optional
    GitHub remote. Run it again at any point: it looks at which documents exist,
    tells you which step you are on and what comes next.
-2. **PRD.** `prd` interviews you in the chat and writes the product requirements.
+2. **PRD.** `prd` interviews you in the chat, one question at a time, and writes
+   the product requirements.
 3. **MVP.** `mvp` reads the PRD and cuts what ships first.
 4. **Tech design.** `tech-design` writes the data model, modules, integrations and
    requirements. It does not choose the stack.
@@ -35,7 +38,7 @@ and the tech design at `.shipit/tech-design.md`.
 | Skill | What it does | Status |
 | --- | --- | --- |
 | `start` | Creates the repo; on every run, says which step you are on and what comes next | Planned |
-| `prd` | Interviews you and writes the PRD | Planned |
+| `prd` | Interviews you one question at a time and writes the PRD | Shipped |
 | `mvp` | Cuts what ships first from the PRD | Planned |
 | `tech-design` | Data model, modules, integrations, requirements — not the stack | Planned |
 | `plan` | Goals, epics and tickets with dependencies, approved in the chat, then published | Planned |
@@ -54,7 +57,14 @@ tracker it uses in a small config file. `plan` asks which one; it never assumes.
 /plugin install kickoff@kickoff
 ```
 
-Start a new session after installing.
+### Codex
+
+```
+codex plugin marketplace add lbarroeta/kickoff
+codex plugin add kickoff@kickoff
+```
+
+Start a new session after installing. In Claude Code the skill is `/kickoff:prd`.
 
 ## kickoff and shipit
 

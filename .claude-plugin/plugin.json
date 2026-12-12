@@ -1,6 +1,6 @@
 {
   "name": "kickoff",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Guided project kickoff: from an idea to a board that is ready to build. Creates the repo, interviews you for the PRD, cuts the MVP, writes the tech design and files goals, epics and tickets in your tracker. No product code — hands off to shipit, which scaffolds the project and runs the tickets.",
   "author": {
     "name": "Kodim Tech",
