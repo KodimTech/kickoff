@@ -105,7 +105,7 @@ Review, approve and publish only the new batch's changes.
 
 ```md
 ---
-status: accepted        # proposed | accepted | superseded
+status: accepted        # proposed | accepted | rejected | superseded
 date: 2026-12-17
 supersedes: D2          # when it replaces one
 ---
@@ -117,8 +117,10 @@ Why: <the user's reason, in their words>
 Alternatives considered: <short list>
 ```
 
-Writing a decision with `supersedes` also sets the older record's `status` to
-`superseded`; that edit is part of the same decision.
+Only when a replacement becomes `accepted`, mark the decision named by
+`supersedes` as `superseded` in the same update. While the replacement is
+`proposed`, leave the prior decision and approved document unchanged.
+If the user declines, mark only the proposal `rejected`.
 
 Record approvals (MVP, backlog, publication batch), changes to approved scope,
 removals, material business rules and resolved conflicts. Not every answer: an

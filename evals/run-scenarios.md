@@ -58,6 +58,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Regression:** check before and after committing D3 and the MVP together.
   Both yield `MVP_APPROVED`. Edit the scope without updating D3 → stale, even
   after committing the edit.
+- **Replacement:** propose D4 with `supersedes: D3`, then reject it. At both
+  steps D3 stays accepted, the MVP digest is unchanged and P3 holds. Repeat
+  from the proposal and accept D4 instead. D3 becomes superseded, the MVP
+  links to D4 and its new digest matches D4.
 - **Findings:** with two findings, accepting only one leaves the other for
   correction. Explicitly accepting both allows a batch approval request.
   On approval, record both in the decision. Publishing still needs authorization.

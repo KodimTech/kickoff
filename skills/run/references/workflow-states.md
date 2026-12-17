@@ -80,8 +80,10 @@ does not affect the MVP never removes it from the count.
      backlog. Keep the furthest complete state, including P7 or P8.
    - Check approval freshness per `knowledge-base.md § Status front matter`.
      P7 records past publication independently of current approval.
-   - A decision superseded by a newer one but still `accepted` → report it under
-     attention; the newer decision governs.
+   - If an `accepted` replacement names a still-`accepted` decision in
+     `supersedes`, report the inconsistency under attention. The accepted
+     replacement governs. Proposed or rejected replacements have no effect
+     on the prior approval.
    - Product code with no P1/P2 evidence → `existing_implementation`.
    - Apply `waiting_on_others` only if at least one question remains and
      all are deferred or owned by others. Proposed metrics still need the
