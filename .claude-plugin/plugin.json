@@ -1,6 +1,6 @@
 {
   "name": "kickoff",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "AI-assisted product management: from an idea or an existing product to a documented, ready-to-build backlog. run is the entry point: it reads the product's knowledge, works out where it stands and runs the right step, pausing for your decisions. Product documents and tracker items only — no product code.",
   "author": {
     "name": "Kodim Tech",
