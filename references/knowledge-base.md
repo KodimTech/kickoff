@@ -75,7 +75,7 @@ decision: D4            # only when approved: the decision record
 ```yaml
 ---
 status: generated      # generated | reviewed | approved | published
-source: D4             # the decision that approved the MVP it was built from
+source: D4             # MVP approval, or feature approval for a feature-only batch
 open_findings: 0       # set by review
 decision: D7           # backlog approval, once approved
 ---
@@ -87,14 +87,17 @@ item is marked `dropped` with the reason and decision.
 
 For a delta, `breakdown` lists the changed IDs and actions in the backlog,
 links each feature change to its feature ID and approval decision (e.g.
-`F3 / D9`), and updates `source` to the MVP decision covered. A feature is
-covered only when every approved change is traced to a backlog item for
-that decision. Keep those links after publication.
+`F3 / D9`), and sets `source` to the MVP approval if the batch covers MVP
+scope. For a feature alone, use its approval (e.g. `source: D9` for F3)
+even without a historical MVP. A feature is covered only when every approved
+change is traced to a backlog item for that decision. Keep those links
+after publication.
 
 The front matter tracks one batch at a time. When starting a delta, retain
 the previous published batch's decision, item IDs and tracker references
-in the backlog body. Start the new batch at `generated` without carrying
-over findings or approval. Review, approve and publish only its changes.
+in the backlog body. Replace the front matter with just `status: generated`
+and the new `source`. Remove the old `decision` and `open_findings` fields.
+Review, approve and publish only the new batch's changes.
 
 ## Decisions
 

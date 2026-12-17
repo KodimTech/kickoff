@@ -80,8 +80,9 @@ corrective step without running it unasked. Status stays available.
    not. Recommend one only when evidence supports it (an accepted decision,
    a later date, observed behavior); otherwise say there is no basis. The user
    resolves it.
-3. **Stale or unverifiable MVP approval** → `mvp` to re-approve.
-4. **Stale backlog** (MVP approved after the backlog's `source`) → `breakdown`
+3. **Stale or unverifiable scope approval** → `mvp` or `feature` to re-approve
+   the affected scope. A feature-only batch does not depend on MVP approval.
+4. **Stale backlog** (a covered scope was re-approved) → `breakdown`
    mode `delta`, then `review`; published items are changed only through a new
    publication batch. Never regenerate an existing backlog.
    Repeat `review` and approval for an invalid approval only when the current
@@ -106,9 +107,12 @@ corrective step without running it unasked. Status stays available.
    Use the saved backlog and approvals (`knowledge-base.md § Backlog`):
    - An unpublished batch takes priority. Incomplete coverage → `breakdown`
      delta for the gaps. Generated → `review`.
-   - `status: reviewed` → route unresolved findings to their owners. With
-     `open_findings: 0`, `run` presents the batch and stops for approval
-     (dry run: report approval only). No skill is needed for this step.
+   - `status: reviewed` → show the findings. Route any the user has not
+     explicitly accepted to their owners, then review the corrections.
+     With zero findings or all remaining findings explicitly accepted,
+     `run` presents the batch for approval (dry run: report only). Record
+     each accepted finding in the batch approval decision. Acceptance alone
+     never approves the batch or authorizes publication.
    - `status: approved` with P6 → `publish` only with authorization for
      this batch.
    - Otherwise a currently approved feature without coverage for its approval
@@ -130,22 +134,25 @@ Pause, and say exactly why and what comes next, when:
 - a material business decision or a scope approval is required;
 - an external modification has no authorization in scope;
 - a destructive change is proposed (removal, deletion, closing items);
-- a required skill is missing or the tracker is inaccessible;
+- a required skill is missing or the next action needs an inaccessible
+  tracker (local `breakdown` and `review` continue);
 - a delegated skill returns `needs_input`, `needs_approval`, `blocked` or
   `failed`;
 - rule 8 (waiting on others) applies.
 
 Typical chain after MVP approval: `breakdown` → `review` → present the backlog
-summary (epics, story counts, findings) → resolve findings → one batch approval
-→ `publish`.
+summary (epics, story counts, findings) → fix or explicitly accept findings
+→ one batch approval → `publish`.
 
 ## Loop guard
 
 - At most 6 delegations per invocation.
-- After each delegation, re-derive state and conditions. Unchanged state,
-  conditions and written files → stop: no progress.
+- After each delegation, compare the derived state, conditions and saved
+  artifact contents with those before the call. All unchanged → stop: no progress.
 - The same skill returning `failed` or `blocked` twice → stop.
-- A → B → A with no state change between → stop: circular delegation.
+- Before repeating A in A → B → A, stop for circular delegation only if
+  all three match the start of the first A. A corrected backlog or changed
+  findings count as progress even in `ACTIVE_DEVELOPMENT`.
 - On stop, report the last state, what was attempted and the next action.
 
 ## Missing skill

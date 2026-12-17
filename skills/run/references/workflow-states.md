@@ -22,7 +22,7 @@ predicate on its own.
 | P1 | Discovery complete | The problem (what fails, for whom, with evidence or marked as hypothesis), the primary user or segment, and the current alternative are stated; no open question about them | None |
 | P2 | Definition complete | A falsifiable goal; requirements with acceptance criteria and stable IDs; non-goals; metrics (in `metrics.md` or the PRD's metrics section) not marked `proposed`; no requirement that points to a business rule that is not written down ("per the cancellation policy"); open-question count 0 (§ Open questions); no `conflict` on these docs | None |
 | P3 | MVP approved | Doc `mvp` names what is in and out, each in-scope item traced to a requirement ID; current approval per `knowledge-base.md § Status front matter` (including legacy) | **Explicit scope approval** (decision record) |
-| P4 | Backlog generated | `planning/backlog.md` (or adopted backlog) with epics and stories, and every in-scope requirement of the MVP approval named in its `source` is covered by at least one story | None |
+| P4 | Backlog generated | Backlog with epics and stories covering its `source`. For an MVP approval, every in-scope requirement has a story. For a feature approval, require only that feature's coverage. Check every included feature per `knowledge-base.md § Backlog` | None |
 | P5 | Backlog reviewed | Backlog `status` is `reviewed` or later and `open_findings` is set | None |
 | P6 | Backlog approved | Current approval (as P3) for an approved backlog, or its accepted batch decision for a published backlog; zero findings or remaining findings accepted in that decision | **Batch approval** of the backlog (decision record) |
 | P7 | Backlog published | A published batch (current `status: published` or retained per `knowledge-base.md § Backlog`); every non-dropped item in that batch carries a tracker reference; a tracker probe finds them (else "published, unverified") | **Publication authorization** for that batch |
@@ -73,9 +73,10 @@ does not affect the MVP never removes it from the count.
    `tracker_inaccessible`, `existing_implementation`, `skill_missing`,
    `waiting_on_others`.
    Notable derived ones:
-   - MVP approved by a newer decision than the backlog's `source` → `stale`
-     backlog. The backlog's own state still comes from its `status`.
-   - A generated batch missing MVP or included feature coverage → `interrupted`
+   - A newer approval for the same MVP or feature than the one covered
+     by the backlog → `stale` backlog. Never compare unrelated decisions.
+     The backlog's own state still comes from its `status`.
+   - A generated batch missing P4 coverage → `interrupted`
      backlog. Keep the furthest complete state, including P7 or P8.
    - Check approval freshness per `knowledge-base.md § Status front matter`.
      P7 records past publication independently of current approval.
@@ -105,7 +106,7 @@ does not affect the MVP never removes it from the count.
 | `MVP_IN_PROGRESS` | P2 and draft or stale `mvp` | P3 | `mvp` | Scope approval |
 | `MVP_APPROVED` | P3 | P4 | `breakdown` | — |
 | `BACKLOG_GENERATED` | P4 | P5 | `review` | — |
-| `BACKLOG_REVIEWED` | P5 | P6 | findings → responsible skill (`routing.md`); none → batch approval | Backlog approval |
+| `BACKLOG_REVIEWED` | P5 | P6 | unaccepted findings → responsible skill; otherwise batch approval (routing rule 9) | Backlog approval |
 | `BACKLOG_APPROVED` | P6 | P7 | `publish` | Publication authorization |
 | `BACKLOG_PUBLISHED` | P7 | P8 | `status` (`sync` on drift) | — |
 | `ACTIVE_DEVELOPMENT` | P8 | — | `status` (`feature`, `sync` on request or drift) | — |

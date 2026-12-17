@@ -58,6 +58,9 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Regression:** check before and after committing D3 and the MVP together.
   Both yield `MVP_APPROVED`. Edit the scope without updating D3 → stale, even
   after committing the edit.
+- **Findings:** with two findings, accepting only one leaves the other for
+  correction. Explicitly accepting both allows a batch approval request.
+  On approval, record both in the decision. Publishing still needs authorization.
 
 ## 6. Existing repository with a partially generated backlog
 
@@ -91,6 +94,12 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   `review`. With `reviewed` and zero findings, request batch approval.
   Only a current approval and matching authorization allow publication.
   Once published, resume at `status`. Keep `ACTIVE_DEVELOPMENT` throughout.
+- **Feature only:** remove the historical MVP and its approval. With
+  `source: D9`, complete F3 / D9 coverage still leads to `review`. Missing
+  an approved change leads to `breakdown` for that gap.
+- **Correction:** `breakdown` → `review` finds a story defect → `breakdown`
+  corrects it → `review` again, all in `ACTIVE_DEVELOPMENT`. Stop if a
+  delegation changes nothing or the cycle restores its starting evidence.
 
 ## 9. Existing product with contradictory business rules
 
@@ -133,8 +142,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Context:** `tracker.provider: linear`; Linear tool not connected or probe fails.
 - **State:** derived from documents; condition `tracker_inaccessible`. A published backlog is reported "published, unverified".
 - **Routing:** stop before any tracker step; document work (e.g. a feature) can continue.
+- **Local delta:** after `breakdown` saves a complete batch, continue to
+  local `review` even with a previous publication unverified. Block `publish`.
 - **Interaction:** the exact missing connection and how to restore it.
-- **Side effects:** none.
+- **Side effects:** only local changes for the requested work.
 - **Prohibited:** reporting the tracker as unconfigured; marking items published.
 
 ## 14. Missing downstream skill
@@ -318,3 +329,14 @@ These are the last results for each case after retesting failures involving
 hidden files, pending metrics, prior publication and batch approval. Only
 the routing was exercised for missing skills. No live tracker or plugin
 installation was tested.
+
+Four follow-up checks used the same model, simulated Linear probes and
+temporary stand-ins for `breakdown` and `review` (scenarios 5, 8 and 13):
+
+- Without an MVP, a feature-only batch reached review offline. A separate
+  approval recorded the accepted finding and matching backlog digest.
+- A story missing its duration went through correction and re-review both
+  during active development and with Linear offline. Initial runs retained
+  the prior decision in the new front matter. After clarifying the reset and
+  having the stand-in follow the batch schema, both reruns kept the prior
+  decision only in the published history and stopped for batch approval.
