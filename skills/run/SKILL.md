@@ -102,7 +102,7 @@ Current phase: <plain-language phase>  (dry run: also the state name)
 - <question> — <owner, due date when given> — <where it is recorded>
 
 ## Attention
-- <conflicts, stale docs, inaccessible tracker, missing skills — only if any>
+- <missing discovery or definition for existing code, conflicts, stale docs, inaccessible tracker, missing skills — only if any>
 
 ## Recommended next action
 <one sentence>
@@ -116,7 +116,8 @@ Product name: from the PRD or vision title, else the README title, else
 "unnamed". `Completed` lists the predicates that hold and the approvals that
 are current; stale or inferred items go under `Attention`. Only items backed
 by evidence. No percentages, scores or invented progress. Omit an empty
-section.
+section. For existing code without a product definition, always include
+the documentation gap under `Attention`, even when a feature can proceed.
 
 ## After
 

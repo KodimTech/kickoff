@@ -41,8 +41,9 @@ Detection, in order:
 
 ## Skill registry
 
-A skill is installed when `../<name>/SKILL.md` exists next to this skill
-(or the runtime lists `kickoff:<name>`). Check before every delegation.
+A skill is installed when `../<name>/SKILL.md` exists relative to this
+`run` skill (or the runtime lists `kickoff:<name>`). Check the file before
+reporting a missing skill, including in dry runs.
 
 | Capability | Skill | Execution | Owns |
 | --- | --- | --- | --- |
@@ -95,9 +96,8 @@ corrective step without running it unasked. Status stays available.
    A completed workflow is never restarted unless the user says so.
 6. **Drift** — tracker items changed outside kickoff, or documents contradict
    observed behavior → `sync`.
-7. **Existing implementation** without P1/P2 evidence → `define` mode
-   `adoption` (with tracker activity, the state is still `ACTIVE_DEVELOPMENT`;
-   report the gap and recommend this).
+7. **Existing implementation** without P1/P2 evidence → keep the derived
+   state and report the gap. Check rules 8–9 before considering adoption.
 8. **Waiting on others.** `waiting_on_others` on the current phase → route
    nowhere: report each open question with its owner and due date, and
    recommend continuing when the answer arrives. Do not re-delegate the
@@ -106,7 +106,8 @@ corrective step without running it unasked. Status stays available.
 9. **Pending work** before the product default, even in `ACTIVE_DEVELOPMENT`.
    Use the saved backlog and approvals (`knowledge-base.md § Backlog`):
    - An unpublished batch takes priority. Incomplete coverage → `breakdown`
-     delta for the gaps. Generated → `review`.
+     delta for the gaps. Generated → `review`. A complete feature-only
+     batch needs no initial PRD.
    - `status: reviewed` → show the findings. Route any the user has not
      explicitly accepted to their owners, then review the corrections.
      With zero findings or all remaining findings explicitly accepted,
@@ -117,7 +118,9 @@ corrective step without running it unasked. Status stays available.
      this batch.
    - Otherwise a currently approved feature without coverage for its approval
      decision → `breakdown` delta. Ignore drafts and already published work.
-10. **State default** — the `Next skill` column of `workflow-states.md § States`.
+10. **State default** — for `existing_implementation`, route to `define` in
+    `adoption` mode only if no pending work can proceed independently of
+    the missing docs. Otherwise use `workflow-states.md § States`.
 
 ## Automatic progression
 

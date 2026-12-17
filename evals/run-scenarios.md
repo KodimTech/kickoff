@@ -97,6 +97,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Feature only:** remove the historical MVP and its approval. With
   `source: D9`, complete F3 / D9 coverage still leads to `review`. Missing
   an approved change leads to `breakdown` for that gap.
+- **No initial documentation:** with product code, no P1/P2 evidence and
+  the complete generated F3 / D9 batch, a bare run reports the gap, keeps
+  `ACTIVE_DEVELOPMENT` and routes to `review` before adoption. If the current
+  phase is waiting on others, report the wait and delegate nothing.
 - **Correction:** `breakdown` → `review` finds a story defect → `breakdown`
   corrects it → `review` again, all in `ACTIVE_DEVELOPMENT`. Stop if a
   delegation changes nothing or the cycle restores its starting evidence.
