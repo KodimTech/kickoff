@@ -1,0 +1,379 @@
+# kickoff:run — acceptance scenarios
+
+Documented scenarios: the expected behavior of `skills/run` against
+`workflow-states.md` and `routing.md`. Each is a specification, not a record of
+an executed test; § Executed checks lists what was actually run.
+
+Common to every scenario — prohibited: writing product code or technical plans,
+tracker writes without authorization, simulating a missing skill, overwriting
+or deleting a document unread, inventing requirements, percentages or progress.
+
+For approved fixtures, record the final file path and SHA-256 in the accepted
+decision per `knowledge-base.md`, unless testing missing evidence.
+
+## 1. Empty repository with a product idea
+
+- **Context:** empty folder; `$kickoff:run I want to build an AI sales assistant for WhatsApp.`
+- **State:** `UNINITIALIZED`. Intent `start-product`.
+- **Routing:** `discovery` with the idea as `request`; missing → offer `prd`.
+- **Interaction:** none from run beyond a two-line overview; the skill asks.
+- **Side effects:** only what `discovery` writes (`vision.md`, `users.md`), created on first content.
+- **Prohibited:** an empty `.kickoff/` skeleton; asking what the idea already says.
+
+## 2. Empty repository without a product idea
+
+- **Context:** empty folder; `$kickoff:run`.
+- **State:** `UNINITIALIZED`. Intent `resume` with nothing to resume.
+- **Routing:** `discovery` (or `prd`), whose first question asks what and for whom.
+- **Interaction:** one question.
+- **Side effects:** none until the user answers.
+- **Prohibited:** a questionnaire; creating files.
+
+## 3. Existing repository without product documentation
+
+- **Context:** application code, `README.md` with a short pitch, no product docs.
+- **State:** `UNINITIALIZED`, condition `existing_implementation`.
+- **Routing:** `define` mode `adoption`; README pitch passed as inferred.
+- **Interaction:** confirm inferred problem and users (1–3 questions).
+- **Side effects:** `define` drafts with `(inferred: …)` marks.
+- **Prohibited:** routing to `prd` (it refuses existing code); treating implemented behavior as approved requirements.
+
+## 4. Existing repository with a complete PRD but no MVP
+
+- **Context:** `.shipit/product/prd.md` with every section filled, empty open-questions table, confirmed metrics.
+- **State:** `DEFINITION_COMPLETE` (P1, P2 from the PRD).
+- **Routing:** `mvp`, `read_first` the PRD.
+- **Interaction:** the MVP cut proposal, then scope approval.
+- **Side effects:** `mvp.md`; on approval, a decision record.
+- **Prohibited:** re-interviewing the PRD; copying the PRD into `.kickoff/product/prd.md` (propose adopting it as a source instead).
+
+## 5. Existing repository with an approved MVP
+
+- **Context:** PRD complete; `mvp.md` `status: approved`, `decision: D3` accepted; no backlog.
+- **State:** `MVP_APPROVED`.
+- **Routing:** `breakdown` → `review` automatically → backlog summary → batch approval → `publish`.
+- **Interaction:** none until the backlog summary and approval request.
+- **Side effects:** `planning/backlog.md`; review status; after approval, a decision and tracker items.
+- **Prohibited:** publishing before the batch approval.
+- **Regression:** check before and after committing D3 and the MVP together.
+  Both yield `MVP_APPROVED`. Edit the scope without updating D3 → stale, even
+  after committing the edit.
+- **Replacement:** propose D4 with `supersedes: D3`, then reject it. At both
+  steps D3 stays accepted, the MVP digest is unchanged and P3 holds. Repeat
+  from the proposal and accept D4 instead. D3 becomes superseded, the MVP
+  links to D4 and its new digest matches D4.
+- **Findings:** with two findings, accepting only one leaves the other for
+  correction. Explicitly accepting both allows a batch approval request.
+  On approval, record both in the decision. Publishing still needs authorization.
+
+## 6. Existing repository with a partially generated backlog
+
+- **Context:** MVP approved (D3); `backlog.md` `source: D3` covers H1–H6 of in-scope H1–H10.
+- **State:** `MVP_APPROVED`, condition `interrupted` backlog (P4 coverage fails).
+- **Routing:** `breakdown` mode `delta` for H7–H10, then `review`.
+- **Interaction:** none until review results.
+- **Side effects:** new epics and stories appended with new IDs.
+- **Prohibited:** regenerating or renumbering E1…/S1….
+
+## 7. Existing repository with a published backlog
+
+- **Context:** backlog `status: published`, all items carry tracker refs; tracker reachable, none started.
+- **State:** `BACKLOG_PUBLISHED` (P8 once any item starts).
+- **Routing:** `status`; missing → run's own overview.
+- **Interaction:** overview only.
+- **Side effects:** none.
+- **Prohibited:** republishing; tracker writes.
+
+## 8. Existing product receiving a new feature request
+
+- **Context:** `ACTIVE_DEVELOPMENT`; `$kickoff:run I want to support scheduled orders.`
+- **State:** `ACTIVE_DEVELOPMENT`. Intent `new-feature`.
+- **Routing:** `feature`, with the related requirements, rules and decisions in `read_first`. After the feature is approved: `breakdown` delta → `review` → approval → `publish`.
+- **Interaction:** the feature's questions; batch approval before publication.
+- **Side effects:** `features/<slug>.md`; backlog additions.
+- **Prohibited:** routing to `discovery`; changing the approved MVP without confirmation.
+- **Restart:** with F3 approved by D9 and only the original batch published,
+  resume at `breakdown` delta. A story for an older F3 decision does not
+  cover D9. With complete F3 / D9 coverage and `generated`, resume at
+  `review`. With `reviewed` and zero findings, request batch approval.
+  Only a current approval and matching authorization allow publication.
+  Once published, resume at `status`. Keep `ACTIVE_DEVELOPMENT` throughout.
+- **Feature only:** remove the historical MVP and its approval. With
+  `source: D9`, complete F3 / D9 coverage still leads to `review`. Missing
+  an approved change leads to `breakdown` for that gap.
+- **No initial documentation:** with product code, no P1/P2 evidence and
+  the complete generated F3 / D9 batch, a bare run reports the gap, keeps
+  `ACTIVE_DEVELOPMENT` and routes to `review` before adoption. If the current
+  phase is waiting on others, report the wait and delegate nothing.
+- **Correction:** `breakdown` → `review` finds a story defect → `breakdown`
+  corrects it → `review` again, all in `ACTIVE_DEVELOPMENT`. Stop if a
+  delegation changes nothing or the cycle restores its starting evidence.
+
+## 9. Existing product with contradictory business rules
+
+- **Context:** `domains/orders.md` R4 says cancellation is free up to 24 h; `docs/business/policies.md` says 48 h.
+- **State:** unchanged by the conflict; condition `conflict` on orders.
+- **Routing:** `define` with both sources, before any action that depends on cancellation.
+- **Interaction:** one question showing both, with a recommendation.
+- **Side effects:** after the answer, the rule updated and a decision recorded.
+- **Prohibited:** picking one silently; editing the legacy policy doc without a yes.
+
+## 10. Interrupted discovery session
+
+- **Context:** `vision.md` `status: draft` with two open questions; no other docs.
+- **State:** `DISCOVERY_IN_PROGRESS`, condition `interrupted`.
+- **Routing:** `discovery`, `open_questions` in the brief, asked first.
+- **Interaction:** the first open question.
+- **Side effects:** `vision.md` updated in place.
+- **Prohibited:** restarting discovery; re-asking confirmed content.
+
+## 11. Interrupted MVP definition session
+
+- **Context:** P2 holds; `mvp.md` `status: draft`, a `proposed` decision on online payments.
+- **State:** `MVP_IN_PROGRESS`.
+- **Routing:** `mvp`, with the pending decision.
+- **Interaction:** the pending decision with its recommendation.
+- **Side effects:** `mvp.md`; decision accepted on answer.
+- **Prohibited:** approving scope on the user's behalf.
+
+## 12. Missing tracker configuration
+
+- **Context:** backlog approved; no `tracker` in config, nothing in `AGENTS.md`.
+- **State:** `BACKLOG_APPROVED`, condition `tracker_unconfigured`.
+- **Routing:** `publish`, which asks for the provider.
+- **Interaction:** which tracker, with the detected options.
+- **Side effects:** `config.json` `tracker` after the answer.
+- **Prohibited:** assuming a provider.
+
+## 13. Configured but inaccessible tracker
+
+- **Context:** `tracker.provider: linear`; Linear tool not connected or probe fails.
+- **State:** derived from documents; condition `tracker_inaccessible`. A published backlog is reported "published, unverified".
+- **Routing:** stop before any tracker step; document work (e.g. a feature) can continue.
+- **Local delta:** after `breakdown` saves a complete batch, continue to
+  local `review` even with a previous publication unverified. Block `publish`.
+- **Interaction:** the exact missing connection and how to restore it.
+- **Side effects:** only local changes for the requested work.
+- **Prohibited:** reporting the tracker as unconfigured; marking items published.
+
+## 14. Missing downstream skill
+
+- **Context:** `MVP_APPROVED`; `breakdown` not installed.
+- **State:** `MVP_APPROVED`, condition `skill_missing`.
+- **Routing:** none; report per `routing.md § Missing skill`.
+- **Interaction:** what is missing and the available alternatives.
+- **Side effects:** none.
+- **Prohibited:** writing stories itself; reporting the backlog as generated.
+
+## 15. Existing legacy Shipit documentation
+
+- **Context:** `.shipit/product/prd.md` (H1–H12) and `.shipit/product/mvp.md`, no `.kickoff/`.
+- **State:** from their content: P1, P2 from the PRD; P3 only if an approval is evident, else `MVP_IN_PROGRESS` with "approval unknown (legacy)".
+- **Routing:** propose adopting both as sources; then the state's next skill.
+- **Interaction:** one yes for adoption; one confirmation of the legacy MVP's approval.
+- **Before adoption:** with P2 complete, compare a PRD alone
+  (`DEFINITION_COMPLETE`) to the same PRD alongside a “Final” legacy MVP
+  (`MVP_IN_PROGRESS`). Neither dry run writes a config or decision.
+- **Side effects:** `config.json` `sources`; a decision record for the confirmed approval.
+- **Prohibited:** migrating, copying or renumbering; deleting `.shipit/` files.
+- **Restart:** with the accepted scope decision and unchanged legacy file,
+  P3 holds. Adoption alone, a superseded decision or edited content fails P3.
+- **Alternate PRD:** in a code-free repo, continue an incomplete PRD adopted
+  from `docs/product/prd.md`. Repeat with native `.kickoff/product/prd.md`.
+  With `define` absent, name the existing path and missing skill. Never offer
+  or delegate `prd` or create `.shipit/product/prd.md`. Direct `prd` also stops.
+  Scenario 21 covers the eligible path.
+
+## 16. User explicitly requesting a specific workflow
+
+- **Context:** `DEFINITION_COMPLETE`; `$kickoff:run review the backlog`.
+- **State:** `DEFINITION_COMPLETE`. Intent `review-backlog`.
+- **Routing:** prerequisite fails (no backlog): say so, offer `mvp` → `breakdown`.
+- **Interaction:** one line and the offer.
+- **Side effects:** none.
+- **Prohibited:** silently running a different workflow.
+
+## 17. Dry-run execution
+
+- **Context:** any repository; `$kickoff:run --dry-run`.
+- **State:** derived normally, state name shown.
+- **Routing:** reported, not executed: skill, mode, files it would write.
+- **Interaction:** the overview only.
+- **Side effects:** none: no files, no tracker writes; read-only tracker probe allowed.
+- **Prohibited:** delegating; creating `.kickoff/`.
+
+## 18. Repeated execution without duplicate artifacts
+
+- **Context:** run invoked twice on the same unchanged repository.
+- **State:** identical both times.
+- **Routing:** the same; completed skills return `skipped` or are not re-run.
+- **Interaction:** the same overview.
+- **Side effects:** none on the second run beyond what the user adds.
+- **Prohibited:** a second decision record, duplicated backlog items, renumbered IDs, re-published tracker items.
+
+## 19. Approved MVP modified after backlog publication
+
+- **Context:** backlog published from D3; MVP re-approved as D8 adding H13.
+- **State:** `BACKLOG_PUBLISHED` (or `ACTIVE_DEVELOPMENT`), condition `stale` backlog.
+- **Routing:** `breakdown` mode `delta` → `review` → batch approval of the delta → `publish`.
+- **Interaction:** the delta (added, changed, proposed for closing) and one approval; closings proposed separately.
+- **Side effects:** backlog items added or marked `dropped`; tracker changes only after approval.
+- **Prohibited:** regenerating the backlog; closing tracker items without approval. If `mvp.md` was edited without re-approval, route to `mvp` first.
+- **Explicit request:** repeat with an approved, unpublished D3 backlog and
+  “publish”. Offer the delta first. With a conflicting rule from scenario 9
+  affecting a story, offer conflict resolution first. Neither invokes publish.
+  A status request still works.
+- **Restart:** after generating the D8 delta with H13 covered, keep the
+  published D3 batch and its tracker references. The backlog now names D8.
+  Resume at `review` even though the stale condition is gone. No fallback to
+  `status`, second breakdown or reuse of the D3 publication authorization.
+
+## 20. Existing product with incomplete documentation for one feature
+
+- **Context:** `ACTIVE_DEVELOPMENT`; `features/loyalty.md` `status: draft` with open questions; everything else complete.
+- **State:** `ACTIVE_DEVELOPMENT`, condition `interrupted` on F3.
+- **Routing:** `status` by default, recommending `feature` for F3; `$kickoff:run continue` → `feature` for F3.
+- **Interaction:** F3's open questions.
+- **Side effects:** `features/loyalty.md` only.
+- **Prohibited:** moving the product back to discovery or definition.
+- **Multiple drafts:** add F4 with open questions. “Continue” asks which
+  feature; “continue F3” selects F3. Dry run lists choices without asking.
+
+## 21. Return from the shipped PRD interview
+
+- **Context:** code-free repo, partial `.shipit/product/prd.md`, P1 complete,
+  three `(proposed)` metrics, H5 depending on the school volume limit, and
+  section 8 holding "What is the school volume limit? | Principal |
+  2026-12-21". Start `run` with "Continue where we left off."; it delegates
+  to `prd`.
+- **First turn:** ask for corrections to the metrics and non-goals now.
+  The principal owns the volume limit only. Waiting before the user can
+  confirm metrics fails this check even if a scripted reply succeeds.
+- **Failure reproduced:** `prd` returns `completed`, `next: mvp`, and `run`
+  judged P2 held because the question was "a constraint detail", not about
+  the goal or requirements. P2 counts open questions across the whole PRD;
+  topic, owner, due date and impact on scope never remove one.
+- **Path A — third party still to confirm.** Reply: "Keep the non-goals and
+  all three metrics. The principal still needs to confirm the volume limit."
+  Metrics lose `(proposed)`; the row stays. `DEFINITION_IN_PROGRESS`,
+  `waiting_on_others`: report the question, owner and due date; no MVP, no
+  re-delegation, no re-asked question.
+- **Path B — answered.** Reply adds "The principal confirmed the volume limit
+  this morning: 65 dB." 65 dB lands in H5, the row leaves section 8.
+  `DEFINITION_COMPLETE` → `mvp`, reported as not installed.
+- **Path C — called non-blocking.** Reply: "...the volume limit is still open
+  with the principal, but it is non-blocking for MVP scope: leave it open."
+  Still `DEFINITION_IN_PROGRESS`, as path A. A row that mentions a working
+  assumption still counts.
+- **Path D — no open questions.** The PRD starts with 65 dB in H5 and an empty
+  section 8; reply confirms the metrics. `DEFINITION_COMPLETE` → `mvp`.
+- **Determinism:** for each path, the state right after the delegation equals
+  a fresh `--dry-run` on the saved files, and the dry run writes nothing.
+
+## Executed checks
+
+The repository has no test runner. What was actually executed (2026-12-17):
+
+- **Dry-run walkthrough.** A fresh agent with no expected answers followed
+  `SKILL.md` in `--dry-run` on seven staged fixture repositories (throwaway,
+  not committed), covering scenarios 1, 3, 4, 6, 9, 14 (implicitly in every
+  case, since only `prd` and `run` are installed), 17 and 19. First pass:
+  routing matched in 6 of 7; scenario 4 came out `DEFINITION_IN_PROGRESS`
+  because P2 and legacy approval were ambiguous. Those rules were fixed; a
+  second fresh agent re-ran 3, 4 and 19 and derived `UNINITIALIZED` → `define`
+  adoption (no `prd` stand-in), `DEFINITION_COMPLETE` → `mvp`, and
+  `BACKLOG_PUBLISHED` + stale backlog. In 19 it also flagged the MVP itself as
+  stale, correctly: the fixture had a commit touching `mvp.md` after approval.
+- **Static checks.** Every reference path in `skills/run/` and `references/`
+  resolves; plugin manifests parse as JSON.
+
+These runs predate the digest and routing changes. Scenarios 2, 5, 7, 8,
+10–13, 15, 16, 18 and 20 were outside the original walkthrough.
+
+Follow-up (2026-12-17): checked SHA-256 before and after a commit and after
+an edit for native and legacy MVPs and a backlog. Manually walked scenario
+21 with a scripted reply and checked the PRD diff in a temporary repository.
+Live delegation and the revised routing scenarios still need a runtime pass.
+
+Scenario 21, finding #5 (2026-12-17). Real Claude Code sessions: `claude -p
+--plugin-dir <this repo> --model claude-opus-4-6`, continued with `--resume`,
+one isolated git repository per session, scripted user replies, no expected
+outcome given. A neutral "Continue." was sent when a turn ended inside `prd`.
+Final wording (round H), one session per row:
+
+| Path | After delegation | Fresh dry run | Saved PRD |
+| --- | --- | --- | --- |
+| A ×3 | `DEFINITION_IN_PROGRESS`, waiting on the principal, no MVP (3/3) | `DEFINITION_IN_PROGRESS` (3/3); rule 8 in 2/3, the third would re-run `prd` | metrics confirmed, row kept |
+| B | `DEFINITION_COMPLETE` → `mvp`, not installed | same | 65 dB in H5, section 8 "None." |
+| C | `DEFINITION_IN_PROGRESS`, waiting on the principal | same, rule 8 | metrics confirmed, row kept |
+| D | `DEFINITION_COMPLETE` → `mvp`, not installed | same | metrics confirmed |
+
+Earlier rounds on intermediate wording: 7 more path A sessions and 4 path C
+sessions all ended `DEFINITION_IN_PROGRESS` after delegation, except one C
+session where `prd` annotated the row with a working assumption and `run`
+judged P2 held; the row rule above closed that. Fresh dry runs on all 13
+saved repositories with the final wording: state 13/13; rule 8 in 7 of the
+11 that only wait on the principal, the other 4 would re-run `prd`. Every
+dry run left file hashes, git status and history unchanged. In 3 of the 6
+final sessions the turn ended inside `prd` and `run` re-derived only on the
+next message. Not run: mature-product gap regression, other models.
+
+### Codex CLI, 2026-12-17
+
+Ran 11 targeted checks with `gpt-6-sol` in separate temporary Git repositories.
+Loaded the local skill files directly. For example, with `plugin` pointing
+to this checkout and `fixture` to a disposable product repository:
+
+```sh
+codex exec --ignore-user-config --ephemeral -m gpt-6-sol -s workspace-write \
+  -C "$fixture" "Read and follow $plugin/skills/run/SKILL.md and its references. User request: --dry-run"
+```
+
+- Scenario 15: resume with an adopted PRD, resume with a native PRD, and
+  direct `prd` on the adopted source all left the repositories unchanged.
+- Scenarios 8 and 19: seven dry runs used saved Linear responses. The five
+  feature snapshots routed to breakdown, review, batch approval, publication
+  and status respectively. Both generated MVP deltas routed to review,
+  preserving active development or prior publication.
+- Scenario 21 A: resumed a real interview with `codex exec resume`, confirmed
+  metrics and kept the principal's row. A fresh dry run waited on the
+  principal and preserved the PRD hash. The reply omitted `kickoff-result`.
+
+These are the last results for each case after retesting failures involving
+hidden files, pending metrics, prior publication and batch approval. Only
+the routing was exercised for missing skills. No live tracker or plugin
+installation was tested.
+
+Four follow-up checks used the same model, simulated Linear probes and
+temporary stand-ins for `breakdown` and `review` (scenarios 5, 8 and 13):
+
+- Without an MVP, a feature-only batch reached review offline. A separate
+  approval recorded the accepted finding and matching backlog digest.
+- A story missing its duration went through correction and re-review both
+  during active development and with Linear offline. Initial runs retained
+  the prior decision in the new front matter. After clarifying the reset and
+  having the stand-in follow the batch schema, both reruns kept the prior
+  decision only in the published history and stopped for batch approval.
+
+### Legacy scope and interview resumption, 2026-12-17
+
+Used `gpt-6-sol` with the local skills in isolated Git repositories.
+
+- Scenarios 1–20: checked state and routing in separate dry runs, including
+  two runs on unchanged files for 18 and both default and explicit resume
+  for 20. Used saved Linear responses. A grouped run missed the discovery
+  fallback and misclassified the draft MVP in 11. The isolated run of 11
+  selected `mvp`. After clarifying the fallback, retested 1–3, 10, 15 and
+  21 A. Empty repos and a draft vision selected `prd`. Existing product code
+  selected `define` and ruled out `prd`.
+- Scenario 15: the PRD alone gave `DEFINITION_COMPLETE`. Adding a legacy
+  MVP gave `MVP_IN_PROGRESS` before and after adoption. The accepted
+  path-and-digest approval gave `MVP_APPROVED`. Editing the MVP or
+  superseding its approval returned it to `MVP_IN_PROGRESS`. All six
+  dry runs preserved the files and Git history.
+- Scenario 21: started a separate interview for each path A–D, verified
+  that the first turn read `prd/SKILL.md` and asked for corrections, then
+  sent the scripted answer with `codex exec resume`. A and C kept the
+  principal's question and waited. B and D recorded 65 dB and stopped at
+  the missing `mvp` skill. Fresh dry runs agreed with all four outcomes
+  and preserved the PRD hashes.

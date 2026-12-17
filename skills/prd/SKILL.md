@@ -19,6 +19,10 @@ to find out what to answer.
   package manifest such as `package.json`, `Gemfile`, `pyproject.toml`,
   `go.mod`) → stop in one line: this skill is for new projects; for an existing
   app run `/shipit:product-discovery`, which reads the code first.
+- Before interviewing, check `.kickoff/config.json` sources and
+  `.kickoff/product/prd.md`. If another path owns the PRD or ownership is
+  unclear, name the path and stop without writing. This skill can only
+  maintain `.shipit/product/prd.md`.
 - `../../references/senior-pm.md` — owns the stance: how answers are weighed
   and how requirements are written.
 - `../../references/product-context.md` — owns the file set, language and IDs.
@@ -38,6 +42,10 @@ to find out what to answer.
   questions; never fill them with assumptions.
 - `.shipit/product/prd.md` exists → update it: keep confirmed content and IDs,
   interview only for what is missing or what the user says changed.
+  When resuming with proposed metrics and only external questions left,
+  run “Proposals to correct” this turn. Ask for corrections to the metrics
+  and non-goals even while someone else owes an answer. On confirmation,
+  remove the proposed markers and preserve any unanswered rows.
 - Domain terms that crystallize in the interview go to `.shipit/glossary.md` as
   they resolve, per `../../references/domain-model.md § Working with it`.
 - No product code, git or tracker writes. The file is ready for the user to
@@ -48,4 +56,6 @@ to find out what to answer.
 `.shipit/product/prd.md` exists and the user has confirmed the non-goals and
 metrics. Reply with at most three sentences naming the product decisions the
 draft made on the user's behalf, then list open questions with owners. Do not
-summarize the document. Next step: `/kickoff:mvp`.
+summarize the document. When delegated, offer no next step: `run` continues
+in the same reply (`../../references/delegation-contract.md § Result`).
+Otherwise, next step: `/kickoff:mvp` once no open question remains.

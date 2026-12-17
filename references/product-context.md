@@ -12,6 +12,9 @@ instead of restating it.
 The path is where shipit reads it once it takes over the project. The file is
 committed by the user.
 
+The `.kickoff/` knowledge base, where the other skills keep the product's
+documents, is owned by `knowledge-base.md`; `run` reads this PRD as a source.
+
 Requirement and criterion IDs (`H3`, `AC2`) are stable. Never renumber, reuse or
 delete one; a dropped requirement keeps its ID and gets a reason.
 
