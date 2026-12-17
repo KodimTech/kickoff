@@ -85,6 +85,17 @@ Each epic and story keeps its ID forever. After publication each item carries
 its tracker reference (`Tracker: LIN-142`). Items are never deleted: a dropped
 item is marked `dropped` with the reason and decision.
 
+For a delta, `breakdown` lists the changed IDs and actions in the backlog,
+links each feature change to its feature ID and approval decision (e.g.
+`F3 / D9`), and updates `source` to the MVP decision covered. A feature is
+covered only when every approved change is traced to a backlog item for
+that decision. Keep those links after publication.
+
+The front matter tracks one batch at a time. When starting a delta, retain
+the previous published batch's decision, item IDs and tracker references
+in the backlog body. Start the new batch at `generated` without carrying
+over findings or approval. Review, approve and publish only its changes.
+
 ## Decisions
 
 `decisions/D<n>-<slug>.md`, numbered in order, never renumbered or reused.

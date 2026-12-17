@@ -25,7 +25,7 @@ predicate on its own.
 | P4 | Backlog generated | `planning/backlog.md` (or adopted backlog) with epics and stories, and every in-scope requirement of the MVP approval named in its `source` is covered by at least one story | None |
 | P5 | Backlog reviewed | Backlog `status` is `reviewed` or later and `open_findings` is set | None |
 | P6 | Backlog approved | Current approval (as P3) for an approved backlog, or its accepted batch decision for a published backlog; zero findings or remaining findings accepted in that decision | **Batch approval** of the backlog (decision record) |
-| P7 | Backlog published | Backlog `status: published`; every item not `dropped` carries a tracker reference; a tracker probe finds them (else "published, unverified") | **Publication authorization** for that batch |
+| P7 | Backlog published | A published batch (current `status: published` or retained per `knowledge-base.md § Backlog`); every non-dropped item in that batch carries a tracker reference; a tracker probe finds them (else "published, unverified") | **Publication authorization** for that batch |
 | P8 | Active development | The tracker shows at least one published item, or any item of this product, started or done | None |
 
 ### Open questions
@@ -50,7 +50,9 @@ does not affect the MVP never removes it from the count.
    gives the state: P8 `ACTIVE_DEVELOPMENT`, P7 `BACKLOG_PUBLISHED`, P6
    `BACKLOG_APPROVED`, P5 `BACKLOG_REVIEWED`, P4 `BACKLOG_GENERATED`, P3
    `MVP_APPROVED`, P2 `DEFINITION_COMPLETE`, P1 `DISCOVERY_COMPLETE`. None holds
-   → `UNINITIALIZED`.
+   → `UNINITIALIZED`. A new delta does not undo publication. With a
+   published batch and a generated delta, report `BACKLOG_PUBLISHED`
+   (or `ACTIVE_DEVELOPMENT` if P8 holds) and route the delta to review.
 2. **In progress.** If the next phase already has a draft artifact, the state
    is that phase in progress: after `UNINITIALIZED` a draft vision, users or PRD
    → `DISCOVERY_IN_PROGRESS`; after `DISCOVERY_COMPLETE` a draft PRD, metrics or
@@ -73,15 +75,16 @@ does not affect the MVP never removes it from the count.
    Notable derived ones:
    - MVP approved by a newer decision than the backlog's `source` → `stale`
      backlog. The backlog's own state still comes from its `status`.
-   - Backlog `generated` that fails P4's coverage → `interrupted` backlog, state
-     stays `MVP_APPROVED`.
+   - A generated batch missing MVP or included feature coverage → `interrupted`
+     backlog. Keep the furthest complete state, including P7 or P8.
    - Check approval freshness per `knowledge-base.md § Status front matter`.
      P7 records past publication independently of current approval.
    - A decision superseded by a newer one but still `accepted` → report it under
      attention; the newer decision governs.
    - Product code with no P1/P2 evidence → `existing_implementation`.
-   - A phase in progress whose every open question is deferred or owned by
-     someone other than the user → `waiting_on_others` on that phase.
+   - Apply `waiting_on_others` only if at least one question remains and
+     all are deferred or owned by others. Proposed metrics still need the
+     user, so continue the interview even if a third party owes an answer.
 5. **Determinism.** Same artifacts and tracker answers → same state and
    conditions, whether run is starting fresh, returning from a delegation or
    in a dry run. The derivation reads only persisted artifacts and the
@@ -107,8 +110,8 @@ does not affect the MVP never removes it from the count.
 | `BACKLOG_PUBLISHED` | P7 | P8 | `status` (`sync` on drift) | — |
 | `ACTIVE_DEVELOPMENT` | P8 | — | `status` (`feature`, `sync` on request or drift) | — |
 
-`Next skill` is routing's last rule (`routing.md § Rules`, rule 9); the rules
-before it, driven by the conditions above, come first.
+`Next skill` is the last resort. Derive pending work for routing rule 9
+independently of product state, including after a restart.
 
 ## Resuming
 

@@ -19,6 +19,10 @@ to find out what to answer.
   package manifest such as `package.json`, `Gemfile`, `pyproject.toml`,
   `go.mod`) → stop in one line: this skill is for new projects; for an existing
   app run `/shipit:product-discovery`, which reads the code first.
+- Before interviewing, check `.kickoff/config.json` sources and
+  `.kickoff/product/prd.md`. If another path owns the PRD or ownership is
+  unclear, name the path and stop without writing. This skill can only
+  maintain `.shipit/product/prd.md`.
 - `../../references/senior-pm.md` — owns the stance: how answers are weighed
   and how requirements are written.
 - `../../references/product-context.md` — owns the file set, language and IDs.

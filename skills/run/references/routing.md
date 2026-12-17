@@ -57,12 +57,12 @@ A skill is installed when `../<name>/SKILL.md` exists next to this skill
 | Status | `status` | Consultative | nothing (read-only) |
 | PRD interview (shipped) | `prd` | Conversational | `.shipit/product/prd.md` |
 
-`prd` is the available stand-in for `discovery` + `define` only when the
-repository has no product code (it refuses otherwise): one interview covering
-problem, users, goal, requirements, non-goals and metrics, starting from an
-existing `.shipit/product/prd.md` if there is one. Never offer it with
-`existing_implementation`, and never substitute a skill from another plugin
-(for example `shipit:*`) for a kickoff skill.
+Offer or delegate `prd` for `discovery` or `define` only in a code-free repo
+with no PRD or with `.shipit/product/prd.md` as the sole authoritative PRD.
+Check `config.json` sources and native documents first. If another path owns
+the PRD (even if missing), or ownership is unclear, name the source and
+report the missing skill. Never suggest creating a second copy or substitute
+a skill from another plugin.
 
 ## Rules
 
@@ -84,10 +84,11 @@ corrective step without running it unasked. Status stays available.
 4. **Stale backlog** (MVP approved after the backlog's `source`) → `breakdown`
    mode `delta`, then `review`; published items are changed only through a new
    publication batch. Never regenerate an existing backlog.
-   If only an unpublished backlog's approval is stale or unverifiable, repeat
-   `review` and batch approval.
-5. **Explicit intent.** Route to its skill, unless a hard prerequisite fails:
-   `publish` needs `BACKLOG_APPROVED`; `breakdown` needs `MVP_APPROVED` (or an
+   Repeat `review` and approval for an invalid approval only when the current
+   batch claims `status: approved`. A reviewed batch awaits its first approval.
+5. **Explicit intent.** A continuation of approved or generated work goes
+   through rules 8–9. Otherwise route to its skill unless a prerequisite fails:
+   `publish` needs P6 for this unpublished batch; `breakdown` needs P3 (or an
    approved feature for a feature backlog); `review` needs a backlog. Then say
    which prerequisite is missing and offer its skill; do not run it unasked.
    A completed workflow is never restarted unless the user says so.
@@ -101,14 +102,23 @@ corrective step without running it unasked. Status stays available.
    recommend continuing when the answer arrives. Do not re-delegate the
    interview or re-ask it; the phase stays in progress. An answer the user
    brings in the request lifts this rule.
-9. **State default** — the `Next skill` column of `workflow-states.md § States`.
-   For `BACKLOG_REVIEWED` with open findings, route each finding to the owner
-   `review` names (`define`, `mvp`, `feature`, `breakdown`), or to the user
-   when it is a decision.
+9. **Pending work** before the product default, even in `ACTIVE_DEVELOPMENT`.
+   Use the saved backlog and approvals (`knowledge-base.md § Backlog`):
+   - An unpublished batch takes priority. Incomplete coverage → `breakdown`
+     delta for the gaps. Generated → `review`.
+   - `status: reviewed` → route unresolved findings to their owners. With
+     `open_findings: 0`, `run` presents the batch and stops for approval
+     (dry run: report approval only). No skill is needed for this step.
+   - `status: approved` with P6 → `publish` only with authorization for
+     this batch.
+   - Otherwise a currently approved feature without coverage for its approval
+     decision → `breakdown` delta. Ignore drafts and already published work.
+10. **State default** — the `Next skill` column of `workflow-states.md § States`.
 
 ## Automatic progression
 
-After every delegation, the next action is the one § Rules gives for the
+After delegation, keep the selected topic. Do not replay a fulfilled request
+(including `continue`). Resume through § Rules from the
 re-derived state (`workflow-states.md`), never the delegated skill's `next`,
 `status` or `needs_user`. Continue to it without asking when all hold: the
 next action is defined, its inputs exist, no open decision affects it, and it
@@ -145,8 +155,8 @@ The routed skill is not installed:
 1. Do not run, imitate or partially perform its work.
 2. Keep everything already saved; write nothing on its behalf.
 3. Report: the capability, the skill name, what it would have done, and what
-   the user can do now — run an installed stand-in (`prd` for discovery or
-   definition), work on an independent branch of the workflow (a feature, a
+   the user can do now — use an eligible stand-in per § Skill registry,
+   work on an independent branch of the workflow (a feature, a
    status check), or wait for the skill.
 4. Downstream steps that depend on it are reported as pending, not skipped.
 5. A decision the missing skill would have asked (a conflict, a scope

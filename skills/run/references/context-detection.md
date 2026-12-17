@@ -8,7 +8,9 @@ Read-only: detection never writes, even outside a dry run.
 Stop at each step as soon as the next action is determined; read deeper only
 for the phase being evaluated.
 
-1. **Repository shape** — list the root and top-level folders. Note: product
+1. **Repository shape** — include hidden and ignored product documents.
+   Inspect `.kickoff/` and `.shipit/` directly if present. A default
+   `rg --files` listing skips hidden folders. Note: product
    code present (source files, or a manifest such as `package.json`, `Gemfile`,
    `pyproject.toml`, `go.mod`), git history present, `AGENTS.md`, `CLAUDE.md`,
    `README.md`.
@@ -19,6 +21,8 @@ for the phase being evaluated.
    only for the phase under evaluation.
 4. **Adopted and legacy sources** — every `sources` entry in the config, then
    the candidates below that the config does not cover yet.
+   Before defaulting to `status`, check approved features, their decisions
+   and backlog coverage for pending work (`routing.md § Rules`, rule 9).
 5. **Tracker** — only when the state depends on it (§ Tracker).
 6. **Code** — only to answer a specific question (does feature X exist?), by
    targeted search. Never read the whole codebase.

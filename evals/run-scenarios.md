@@ -85,6 +85,12 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Interaction:** the feature's questions; batch approval before publication.
 - **Side effects:** `features/<slug>.md`; backlog additions.
 - **Prohibited:** routing to `discovery`; changing the approved MVP without confirmation.
+- **Restart:** with F3 approved by D9 and only the original batch published,
+  resume at `breakdown` delta. A story for an older F3 decision does not
+  cover D9. With complete F3 / D9 coverage and `generated`, resume at
+  `review`. With `reviewed` and zero findings, request batch approval.
+  Only a current approval and matching authorization allow publication.
+  Once published, resume at `status`. Keep `ACTIVE_DEVELOPMENT` throughout.
 
 ## 9. Existing product with contradictory business rules
 
@@ -150,6 +156,11 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Prohibited:** migrating, copying or renumbering; deleting `.shipit/` files.
 - **Restart:** with the accepted scope decision and unchanged legacy file,
   P3 holds. Adoption alone, a superseded decision or edited content fails P3.
+- **Alternate PRD:** in a code-free repo, continue an incomplete PRD adopted
+  from `docs/product/prd.md`. Repeat with native `.kickoff/product/prd.md`.
+  With `define` absent, name the existing path and missing skill. Never offer
+  or delegate `prd` or create `.shipit/product/prd.md`. Direct `prd` also stops.
+  Scenario 21 covers the eligible path.
 
 ## 16. User explicitly requesting a specific workflow
 
@@ -190,6 +201,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   “publish”. Offer the delta first. With a conflicting rule from scenario 9
   affecting a story, offer conflict resolution first. Neither invokes publish.
   A status request still works.
+- **Restart:** after generating the D8 delta with H13 covered, keep the
+  published D3 batch and its tracker references. The backlog now names D8.
+  Resume at `review` even though the stale condition is gone. No fallback to
+  `status`, second breakdown or reuse of the D3 publication authorization.
 
 ## 20. Existing product with incomplete documentation for one feature
 
@@ -277,3 +292,29 @@ saved repositories with the final wording: state 13/13; rule 8 in 7 of the
 dry run left file hashes, git status and history unchanged. In 3 of the 6
 final sessions the turn ended inside `prd` and `run` re-derived only on the
 next message. Not run: mature-product gap regression, other models.
+
+### Codex CLI, 2026-12-17
+
+Ran 11 targeted checks with `gpt-6-sol` in separate temporary Git repositories.
+Loaded the local skill files directly. For example, with `plugin` pointing
+to this checkout and `fixture` to a disposable product repository:
+
+```sh
+codex exec --ignore-user-config --ephemeral -m gpt-6-sol -s workspace-write \
+  -C "$fixture" "Read and follow $plugin/skills/run/SKILL.md and its references. User request: --dry-run"
+```
+
+- Scenario 15: resume with an adopted PRD, resume with a native PRD, and
+  direct `prd` on the adopted source all left the repositories unchanged.
+- Scenarios 8 and 19: seven dry runs used saved Linear responses. The five
+  feature snapshots routed to breakdown, review, batch approval, publication
+  and status respectively. Both generated MVP deltas routed to review,
+  preserving active development or prior publication.
+- Scenario 21 A: resumed a real interview with `codex exec resume`, confirmed
+  metrics and kept the principal's row. A fresh dry run waited on the
+  principal and preserved the PRD hash. The reply omitted `kickoff-result`.
+
+These are the last results for each case after retesting failures involving
+hidden files, pending metrics, prior publication and batch approval. Only
+the routing was exercised for missing skills. No live tracker or plugin
+installation was tested.
