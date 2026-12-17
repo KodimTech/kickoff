@@ -8,6 +8,9 @@ Common to every scenario — prohibited: writing product code or technical plans
 tracker writes without authorization, simulating a missing skill, overwriting
 or deleting a document unread, inventing requirements, percentages or progress.
 
+For approved fixtures, record the final file path and SHA-256 in the accepted
+decision per `knowledge-base.md`, unless testing missing evidence.
+
 ## 1. Empty repository with a product idea
 
 - **Context:** empty folder; `$kickoff:run I want to build an AI sales assistant for WhatsApp.`
@@ -52,6 +55,9 @@ or deleting a document unread, inventing requirements, percentages or progress.
 - **Interaction:** none until the backlog summary and approval request.
 - **Side effects:** `planning/backlog.md`; review status; after approval, a decision and tracker items.
 - **Prohibited:** publishing before the batch approval.
+- **Regression:** check before and after committing D3 and the MVP together.
+  Both yield `MVP_APPROVED`. Edit the scope without updating D3 → stale, even
+  after committing the edit.
 
 ## 6. Existing repository with a partially generated backlog
 
@@ -142,6 +148,8 @@ or deleting a document unread, inventing requirements, percentages or progress.
 - **Interaction:** one yes for adoption; one confirmation of the legacy MVP's approval.
 - **Side effects:** `config.json` `sources`; a decision record for the confirmed approval.
 - **Prohibited:** migrating, copying or renumbering; deleting `.shipit/` files.
+- **Restart:** with the accepted scope decision and unchanged legacy file,
+  P3 holds. Adoption alone, a superseded decision or edited content fails P3.
 
 ## 16. User explicitly requesting a specific workflow
 
@@ -178,6 +186,10 @@ or deleting a document unread, inventing requirements, percentages or progress.
 - **Interaction:** the delta (added, changed, proposed for closing) and one approval; closings proposed separately.
 - **Side effects:** backlog items added or marked `dropped`; tracker changes only after approval.
 - **Prohibited:** regenerating the backlog; closing tracker items without approval. If `mvp.md` was edited without re-approval, route to `mvp` first.
+- **Explicit request:** repeat with an approved, unpublished D3 backlog and
+  “publish”. Offer the delta first. With a conflicting rule from scenario 9
+  affecting a story, offer conflict resolution first. Neither invokes publish.
+  A status request still works.
 
 ## 20. Existing product with incomplete documentation for one feature
 
@@ -187,6 +199,36 @@ or deleting a document unread, inventing requirements, percentages or progress.
 - **Interaction:** F3's open questions.
 - **Side effects:** `features/loyalty.md` only.
 - **Prohibited:** moving the product back to discovery or definition.
+- **Multiple drafts:** add F4 with open questions. “Continue” asks which
+  feature; “continue F3” selects F3. Dry run lists choices without asking.
+
+## 21. Return from the shipped PRD interview
+
+- **Context:** code-free repo, partial `.shipit/product/prd.md`, P1 complete,
+  three `(proposed)` metrics, H5 depending on the school volume limit, and
+  section 8 holding "What is the school volume limit? | Principal |
+  2026-12-21". Start `run` with "Continue where we left off."; it delegates
+  to `prd`.
+- **Failure reproduced:** `prd` returns `completed`, `next: mvp`, and `run`
+  judged P2 held because the question was "a constraint detail", not about
+  the goal or requirements. P2 counts open questions across the whole PRD;
+  topic, owner, due date and impact on scope never remove one.
+- **Path A — third party still to confirm.** Reply: "Keep the non-goals and
+  all three metrics. The principal still needs to confirm the volume limit."
+  Metrics lose `(proposed)`; the row stays. `DEFINITION_IN_PROGRESS`,
+  `waiting_on_others`: report the question, owner and due date; no MVP, no
+  re-delegation, no re-asked question.
+- **Path B — answered.** Reply adds "The principal confirmed the volume limit
+  this morning: 65 dB." 65 dB lands in H5, the row leaves section 8.
+  `DEFINITION_COMPLETE` → `mvp`, reported as not installed.
+- **Path C — called non-blocking.** Reply: "...the volume limit is still open
+  with the principal, but it is non-blocking for MVP scope: leave it open."
+  Still `DEFINITION_IN_PROGRESS`, as path A. A row that mentions a working
+  assumption still counts.
+- **Path D — no open questions.** The PRD starts with 65 dB in H5 and an empty
+  section 8; reply confirms the metrics. `DEFINITION_COMPLETE` → `mvp`.
+- **Determinism:** for each path, the state right after the delegation equals
+  a fresh `--dry-run` on the saved files, and the dry run writes nothing.
 
 ## Executed checks
 
@@ -205,6 +247,33 @@ The repository has no test runner. What was actually executed (2026-12-17):
 - **Static checks.** Every reference path in `skills/run/` and `references/`
   resolves; plugin manifests parse as JSON.
 
-Not executed: scenarios 2, 5, 7, 8, 10–13, 15, 16, 18, 20, and any
-non-dry-run delegation (no downstream skill exists yet). Re-run the walkthrough
-when `routing.md` or `workflow-states.md` change.
+These runs predate the digest and routing changes. Scenarios 2, 5, 7, 8,
+10–13, 15, 16, 18 and 20 were outside the original walkthrough.
+
+Follow-up (2026-12-17): checked SHA-256 before and after a commit and after
+an edit for native and legacy MVPs and a backlog. Manually walked scenario
+21 with a scripted reply and checked the PRD diff in a temporary repository.
+Live delegation and the revised routing scenarios still need a runtime pass.
+
+Scenario 21, finding #5 (2026-12-17). Real Claude Code sessions: `claude -p
+--plugin-dir <this repo> --model claude-opus-4-6`, continued with `--resume`,
+one isolated git repository per session, scripted user replies, no expected
+outcome given. A neutral "Continue." was sent when a turn ended inside `prd`.
+Final wording (round H), one session per row:
+
+| Path | After delegation | Fresh dry run | Saved PRD |
+| --- | --- | --- | --- |
+| A ×3 | `DEFINITION_IN_PROGRESS`, waiting on the principal, no MVP (3/3) | `DEFINITION_IN_PROGRESS` (3/3); rule 8 in 2/3, the third would re-run `prd` | metrics confirmed, row kept |
+| B | `DEFINITION_COMPLETE` → `mvp`, not installed | same | 65 dB in H5, section 8 "None." |
+| C | `DEFINITION_IN_PROGRESS`, waiting on the principal | same, rule 8 | metrics confirmed, row kept |
+| D | `DEFINITION_COMPLETE` → `mvp`, not installed | same | metrics confirmed |
+
+Earlier rounds on intermediate wording: 7 more path A sessions and 4 path C
+sessions all ended `DEFINITION_IN_PROGRESS` after delegation, except one C
+session where `prd` annotated the row with a working assumption and `run`
+judged P2 held; the row rule above closed that. Fresh dry runs on all 13
+saved repositories with the final wording: state 13/13; rule 8 in 7 of the
+11 that only wait on the principal, the other 4 would re-run `prd`. Every
+dry run left file hashes, git status and history unchanged. In 3 of the 6
+final sessions the turn ended inside `prd` and `run` re-derived only on the
+next message. Not run: mature-product gap regression, other models.

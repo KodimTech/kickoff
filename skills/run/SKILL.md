@@ -39,13 +39,18 @@ installed.**
    progression. Ambiguous between materially different actions → one question.
 4. **Route** per `routing.md § Rules`. Check the skill is installed; missing →
    `routing.md § Missing skill`.
-5. **Show the overview** (§ Overview) when starting or resuming. Dry run or
-   missing skill → stop here.
+5. **Show the overview** (§ Overview) when starting or resuming. Dry run, missing
+   skill or nothing to route (`routing.md § Rules`, waiting on others) → stop
+   here.
 6. **Delegate**: write the `kickoff-brief`, load the skill, let it work. A
-   conversational skill owns the conversation until it returns.
-7. **Re-derive** from the artifacts, not from the skill's word. Read its
-   `kickoff-result`; apply the loop guard.
-8. **Continue or pause** per `routing.md § Automatic progression`. Approvals
+   conversational skill owns the conversation until it returns; then go on to
+   step 7 in the same reply.
+7. **Re-derive** state from the saved artifacts exactly as in steps 1–2,
+   whatever the skill returned; the same artifacts give the same state as a
+   fresh run or a dry run. Read its `kickoff-result` for what changed and
+   whether to stop for the user; apply the loop guard.
+8. **Continue or pause** per `routing.md § Automatic progression`, routing from
+   the re-derived state, never from the result's `next`. Approvals
    and authorizations are collected in one batch, recorded as decisions
    (`knowledge-base.md § Decisions`) and passed in the next brief.
 9. **Report** (§ After) when the chain stops.
@@ -55,7 +60,8 @@ installed.**
 Only what no other skill owns, and never in a dry run:
 
 - Decision records for approvals it collects (backlog approval, publication
-  batch) and the matching `status` change on the approved artifact.
+  batch) and the matching `status` change on native artifacts. Follow
+  `knowledge-base.md § Status front matter` for digests and legacy files.
 - `.kickoff/config.json` `sources` entries, on the user's yes.
 - `.kickoff/README.md`, if run is the first to create `.kickoff/`.
 
@@ -68,8 +74,8 @@ skill's instructions here or improvise its output.
   work, each with a recommendation when the context supports one and a line on
   why it matters when that is not obvious.
 - Never ask what the knowledge base, an adopted source or a confirmed decision
-  already answers. Let the user defer anything not blocking; record it as an
-  open question in the owning document, not in your head.
+  already answers. Let the user defer a question; record it as an open question
+  in the owning document, not in your head. It keeps that phase open.
 - Speak the user's language; documents follow the repository's documentation
   language (`product-context.md § Language`).
 - Do not explain kickoff's internals (states, skills, contracts) unless asked.
@@ -93,7 +99,7 @@ Current phase: <plain-language phase>  (dry run: also the state name)
 - <item>
 
 ## Open decisions
-- <question> — <where it is recorded>
+- <question> — <owner, due date when given> — <where it is recorded>
 
 ## Attention
 - <conflicts, stale docs, inaccessible tracker, missing skills — only if any>
@@ -107,9 +113,10 @@ Would write: <files and tracker items, or "nothing">
 ```
 
 Product name: from the PRD or vision title, else the README title, else
-"unnamed". `Completed` lists only confirmed or approved items; stale,
-unconfirmed or inferred ones go under `Attention`. Only items backed by evidence. No percentages, scores or invented
-progress. Omit an empty section.
+"unnamed". `Completed` lists the predicates that hold and the approvals that
+are current; stale or inferred items go under `Attention`. Only items backed
+by evidence. No percentages, scores or invented progress. Omit an empty
+section.
 
 ## After
 

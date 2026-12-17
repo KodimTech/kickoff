@@ -55,12 +55,18 @@ decision: D4            # only when approved: the decision record
 - `draft`: content is still being built or has open questions.
 - `approved`: the user approved it explicitly; `decision` names the record.
 - `superseded`: replaced; the body links its replacement.
-- A document without front matter (legacy) has unknown approval. Its approval,
-  when given, is recorded only as a decision record that names its path.
-- An `approved` document is **stale** when it has uncommitted changes, or a
-  commit touches it after the commit that set its current `approved_on` (one
-  commit introducing both content and approval is not stale). Treat it as
-  `draft` until re-approved. Without git history, staleness is undecided.
+- On approval, finish the approved file (including its status and decision ID),
+  then record its repository-relative `path` and `sha256` in the decision's
+  front matter. Hash the exact bytes with a tool such as `shasum -a 256`.
+  For legacy files without front matter, leave the file untouched.
+- **Current approval** requires an accepted approval for that scope and path.
+  Use the document's linked decision, or for legacy files the latest applicable
+  approval by path. Adoption alone grants no approval. Verify the digest even
+  before a commit. A mismatch means **stale**. Missing or unverifiable evidence
+  means unknown. Neither authorizes progression. Never refresh a digest without
+  re-approval. Verify before publishing. Once published, tracker references
+  and status change the bytes. Keep the decision as historical evidence only;
+  any new batch needs its own approval.
 
 ## Backlog
 

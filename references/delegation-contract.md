@@ -48,23 +48,28 @@ next: breakdown               # a skill name, or none
 needs_user: false
 ```
 
+The block is the skill's last word: it offers the user no next phase.
+`run` takes over in the same reply, so the user never has to say "continue".
+
 | Status | Meaning | run does |
 | --- | --- | --- |
-| `completed` | The work is done and saved | re-derive state, continue |
+| `completed` | The skill's own work is done and saved — not that a phase is complete | re-derive state, route from it |
 | `needs_input` | A question is pending with the user | stop; the conversation continues in the skill |
 | `needs_approval` | A draft awaits the user's approval | present it, collect a batch approval |
 | `blocked` | A prerequisite or capability is missing | stop, report the blocker and the next action |
 | `failed` | It tried and could not finish | stop, report; never retry the same call blindly |
-| `skipped` | Nothing to do (already up to date) | re-derive state, continue |
+| `skipped` | Nothing to do (already up to date) | re-derive state, route from it |
 
 ## Rules
 
 - **Artifacts are the truth.** After every delegation `run` re-derives state
-  from the files and the tracker. The block explains; it never overrides what
-  the artifacts show.
+  from the saved files and the tracker, whatever the block says. `status`
+  only tells `run` whether to stop for the user; `next` and `needs_user` are
+  advice. None of them can satisfy a completion predicate or choose the next
+  skill: routing uses the re-derived state. When the advice disagrees with it,
+  report the difference and follow the state.
 - **No block.** A skill that ends without one (for example `prd`, written before
-  this contract) is treated as `completed` only if the artifacts it owns now
-  meet their completion criteria; otherwise as `needs_input`.
+  this contract) gets no status of its own: re-derive and route as above.
 - **Never simulate.** A skill that is not installed is not run, imitated or
   reported as done. `run` reports it per `skills/run/references/routing.md §
   Missing skill`.

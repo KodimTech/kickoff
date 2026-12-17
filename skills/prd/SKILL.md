@@ -48,4 +48,6 @@ to find out what to answer.
 `.shipit/product/prd.md` exists and the user has confirmed the non-goals and
 metrics. Reply with at most three sentences naming the product decisions the
 draft made on the user's behalf, then list open questions with owners. Do not
-summarize the document. Next step: `/kickoff:mvp`.
+summarize the document. When delegated, offer no next step: `run` continues
+in the same reply (`../../references/delegation-contract.md § Result`).
+Otherwise, next step: `/kickoff:mvp` once no open question remains.

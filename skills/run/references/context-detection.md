@@ -56,10 +56,11 @@ Judge content, never existence alone:
 - **Content complete** — the phase's completion criteria in
   `workflow-states.md` hold, section by section. A heading with template
   placeholders or "TBD" is missing content.
-- **Open questions** — rows in an open-questions section, `TBD`, `TODO`,
-  `(proposed)` items not yet confirmed, `proposed` decisions.
-- **Approval** — `approved` front matter whose `decision` exists and is
-  `accepted`; not stale (`knowledge-base.md § Status front matter`).
+- **Open questions** — counted per `workflow-states.md § Open questions`;
+  list each with its owner and due date when the document gives them.
+- **Approval** — check current approval per `knowledge-base.md § Status front
+  matter`, including decisions by path for legacy files. Read the relevant
+  decision and verify the file before relying on it.
 - **Inaccessible** — exists but cannot be read (permissions, private link,
   tracker down). Report as inaccessible, never as missing.
 
@@ -85,5 +86,6 @@ never changes the product state derived from documents.
 
 A short evidence list (topic → source → judgment) plus conditions: `conflict`,
 `stale`, `gap`, `tracker_unconfigured`, `tracker_inaccessible`,
-`existing_implementation`, `interrupted` (a `draft` with open questions). This
-list is what the summary cites; never report a judgment without its source.
+`existing_implementation`, `waiting_on_others`, `interrupted` (see
+`workflow-states.md § Resuming`). This list is what the summary cites; never
+report a judgment without its source.

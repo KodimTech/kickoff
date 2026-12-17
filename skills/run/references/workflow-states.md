@@ -4,23 +4,45 @@ A deterministic model of where a product stands. The state is **derived** each
 run from the artifacts in `knowledge-base.md` and the tracker; it is never
 stored. "Doc X" below means the `.kickoff/` file or the adopted source that
 covers that topic (`knowledge-base.md § Config`); the PRD written by `prd` at
-`.shipit/product/prd.md` counts as discovery (sections 1–2) and definition
-(sections 3–6) evidence.
+`.shipit/product/prd.md` counts as discovery evidence (sections 1–2) and as
+definition evidence (the whole document, its open questions included). Its
+"(candidates)" heading means MVP candidates, not unconfirmed requirements.
 
 ## Completion predicates
 
 Evaluate each one independently, from the evidence in `context-detection.md`.
+Count open questions first (§ Open questions): a nonzero count fails P2
+before anything else is weighed.
+This table is the only definition of phase completion: a delegated skill's
+result, the end of an interview or the conversation never satisfies a
+predicate on its own.
 
 | # | Predicate | Required evidence | Approval |
 | --- | --- | --- | --- |
-| P1 | Discovery complete | The problem (what fails, for whom, with evidence or marked as hypothesis), the primary user or segment, and the current alternative are stated; no open questions in those parts | None beyond the interview's confirmations |
-| P2 | Definition complete | A falsifiable goal; requirements with acceptance criteria and stable IDs; non-goals; metrics (in `metrics.md` or the PRD's metrics section) not marked `proposed`; no requirement that points to a business rule that is not written down ("per the cancellation policy"); no open questions; no `conflict` on these docs | None beyond the interview's confirmations |
-| P3 | MVP approved | Doc `mvp` names what is in and out, each in-scope item traced to a requirement ID; `approved` with an `accepted` decision; not stale | **Explicit scope approval** (decision record) |
+| P1 | Discovery complete | The problem (what fails, for whom, with evidence or marked as hypothesis), the primary user or segment, and the current alternative are stated; no open question about them | None |
+| P2 | Definition complete | A falsifiable goal; requirements with acceptance criteria and stable IDs; non-goals; metrics (in `metrics.md` or the PRD's metrics section) not marked `proposed`; no requirement that points to a business rule that is not written down ("per the cancellation policy"); open-question count 0 (§ Open questions); no `conflict` on these docs | None |
+| P3 | MVP approved | Doc `mvp` names what is in and out, each in-scope item traced to a requirement ID; current approval per `knowledge-base.md § Status front matter` (including legacy) | **Explicit scope approval** (decision record) |
 | P4 | Backlog generated | `planning/backlog.md` (or adopted backlog) with epics and stories, and every in-scope requirement of the MVP approval named in its `source` is covered by at least one story | None |
 | P5 | Backlog reviewed | Backlog `status` is `reviewed` or later and `open_findings` is set | None |
-| P6 | Backlog approved | Backlog `status` is `approved` or later, `open_findings: 0` or the remaining findings are accepted in its decision | **Batch approval** of the backlog (decision record) |
+| P6 | Backlog approved | Current approval (as P3) for an approved backlog, or its accepted batch decision for a published backlog; zero findings or remaining findings accepted in that decision | **Batch approval** of the backlog (decision record) |
 | P7 | Backlog published | Backlog `status: published`; every item not `dropped` carries a tracker reference; a tracker probe finds them (else "published, unverified") | **Publication authorization** for that batch |
 | P8 | Active development | The tracker shows at least one published item, or any item of this product, started or done | None |
+
+### Open questions
+
+An open question is a row in an open-questions section (the PRD's section 8 or
+a legacy equivalent), `TBD`, `TODO`, a `(proposed)` item not yet confirmed, or
+a `proposed` decision. It is resolved only when it is gone from where it was
+listed and either its answer is written where it belongs or a working
+assumption the user chose is recorded with its risk. A row still listed
+counts, whatever it says about an assumption. A requirement that waits on an
+open question (an unwritten rule, a missing value) is that question, not a
+second gap.
+
+For P2, count them across every definition document: the whole PRD, every
+section, plus metrics, domain and glossary. Every unresolved one counts. Its
+topic, owner, due date, deferral, or a judgment that it is non-blocking or
+does not affect the MVP never removes it from the count.
 
 ## Derivation
 
@@ -36,8 +58,9 @@ Evaluate each one independently, from the evidence in `context-detection.md`.
    stale `mvp` → `MVP_IN_PROGRESS`.
    P1 and P2 are judged on content alone, legacy or not. The predicates that
    need an approval (P3, P6, P7) fail for a legacy document whose approval is
-   unknown (a "Final" label is evidence, not approval); it counts as a draft of
-   its phase until the user confirms it.
+   unknown (a "Final" label is evidence, not approval); for those phases only,
+   it counts as a draft until the user confirms it. A legacy label such as
+   "In review" never makes P1 or P2 fail.
 3. **Gaps, not regressions.** An earlier predicate that fails while a later
    one holds becomes a `gap` condition (for example: backlog published, no
    metrics). A gap is reported and routed only when it blocks the requested
@@ -45,18 +68,25 @@ Evaluate each one independently, from the evidence in `context-detection.md`.
    discovery because one feature or one document is incomplete.
 4. **Conditions** are independent of the state and attach to the topics they
    affect: `conflict`, `stale`, `gap`, `interrupted`, `tracker_unconfigured`,
-   `tracker_inaccessible`, `existing_implementation`, `skill_missing`.
+   `tracker_inaccessible`, `existing_implementation`, `skill_missing`,
+   `waiting_on_others`.
    Notable derived ones:
    - MVP approved by a newer decision than the backlog's `source` → `stale`
      backlog. The backlog's own state still comes from its `status`.
    - Backlog `generated` that fails P4's coverage → `interrupted` backlog, state
      stays `MVP_APPROVED`.
-   - A stale approved document: `knowledge-base.md § Status front matter`.
+   - Check approval freshness per `knowledge-base.md § Status front matter`.
+     P7 records past publication independently of current approval.
    - A decision superseded by a newer one but still `accepted` → report it under
      attention; the newer decision governs.
    - Product code with no P1/P2 evidence → `existing_implementation`.
+   - A phase in progress whose every open question is deferred or owned by
+     someone other than the user → `waiting_on_others` on that phase.
 5. **Determinism.** Same artifacts and tracker answers → same state and
-   conditions. An undecided predicate does not hold: say which one and why;
+   conditions, whether run is starting fresh, returning from a delegation or
+   in a dry run. The derivation reads only persisted artifacts and the
+   tracker; never a `kickoff-result`, the conversation or an earlier
+   derivation. An undecided predicate does not hold: say which one and why;
    never guess upward. P7 "published, unverified" holds; P8 then stays
    undecided until the tracker answers.
 
@@ -77,10 +107,16 @@ Evaluate each one independently, from the evidence in `context-detection.md`.
 | `BACKLOG_PUBLISHED` | P7 | P8 | `status` (`sync` on drift) | — |
 | `ACTIVE_DEVELOPMENT` | P8 | — | `status` (`feature`, `sync` on request or drift) | — |
 
+`Next skill` is routing's last rule (`routing.md § Rules`, rule 9); the rules
+before it, driven by the conditions above, come first.
+
 ## Resuming
 
 There is no session file. An interrupted workflow is visible in its artifacts:
-a `draft` with open questions, a `proposed` decision, a backlog below P4's
-coverage, a backlog `generated` but not reviewed. Resume by delegating to the
-owning skill with its open questions first; never restart a phase whose
-artifacts already hold confirmed content.
+a draft (including a partial legacy PRD) with open questions, a `proposed`
+decision, a backlog below P4's coverage, a backlog `generated` but not
+reviewed. A bare invocation routes per `routing.md § Rules`. For explicit
+continuation, select the interruption per `routing.md § Intents`, then route
+it by the same rules: the owning skill gets its open questions first, unless
+all of them wait on others (rule 8). Never restart a phase whose artifacts
+already hold confirmed content.

@@ -8,7 +8,8 @@ go without stopping.
 | Intent | Typical request | Skill |
 | --- | --- | --- |
 | `start-product` | An idea, in an empty or code-free repo | `discovery` |
-| `resume` | No arguments, "continue", "where were we" | default progression (§ Rules) |
+| `resume` | No arguments | default progression (§ Rules) |
+| `continue` | "Continue", "pick up where we left off" | interrupted work (§ Intents) |
 | `adopt-product` | Existing code, no product docs, "document this product" | `define`, mode `adoption` |
 | `refine-definition` | "Change the target users", "rewrite the goal" | `define` (`discovery` if the problem itself changes) |
 | `define-mvp` | "What goes in v1", "change the MVP" | `mvp` |
@@ -19,7 +20,7 @@ go without stopping.
 | `review-backlog` | "Is the backlog ready?" | `review` |
 | `publish-backlog` | "Publish", "push to Linear" | `publish` |
 | `sync-knowledge` | "Update the docs", "the tracker changed" | `sync` |
-| `inspect-status` | "Where are we?", "what's pending?" | `status` |
+| `inspect-status` | "Where are we?", "where were we?", "what's pending?" | `status` |
 
 Detection, in order:
 
@@ -31,8 +32,11 @@ Detection, in order:
 4. A product idea with no product context (no product docs, adopted sources
    or product code) → `start-product`. With product context already present →
    ask whether it is a new product or a feature of this one.
-5. Nothing else → `resume`.
-6. Two materially different readings remain → ask one question with both
+5. For `continue`, resume the named interruption or the only one. With several,
+   ask which one (list choices only in dry run). With none, use `resume`.
+   A feature draft routes to `feature` even during active development.
+6. Nothing else → `resume`.
+7. Two materially different readings remain → ask one question with both
    options and a recommendation. Never guess between them.
 
 ## Skill registry
@@ -62,42 +66,54 @@ existing `.shipit/product/prd.md` if there is one. Never offer it with
 
 ## Rules
 
-First match wins.
+First match wins. For an explicit request (including continuation), check
+only its dependencies in rules 2–4; a continuation also honors rule 8. If blocked, explain why and offer the
+corrective step without running it unasked. Status stays available.
 
 1. **Dry run.** Detect, derive, route through the rules below (installed check
    included), then report what would run and what it would write. Read-only
    tracker probes are allowed; no file writes, no tracker writes, no
    delegation, no questions beyond the report.
-2. **Explicit intent.** Route to its skill, unless a hard prerequisite fails:
-   `publish` needs `BACKLOG_APPROVED`; `breakdown` needs `MVP_APPROVED` (or an
-   approved feature for a feature backlog); `review` needs a backlog. Then say
-   which prerequisite is missing and offer its skill; do not run it unasked.
-   A completed workflow is never restarted unless the user says so.
-3. **Conflict** on a topic the next action depends on → the owning skill
+2. **Conflict** on a topic the next action depends on → the owning skill
    (business rules, requirements → `define`; scope → `mvp`; feature →
    `feature`), carrying both sources. Any source read can conflict, adopted or
    not. Recommend one only when evidence supports it (an accepted decision,
    a later date, observed behavior); otherwise say there is no basis. The user
    resolves it.
-4. **Stale approved MVP** (edited after approval) → `mvp` to re-approve.
-5. **Stale backlog** (MVP approved after the backlog's `source`) → `breakdown`
+3. **Stale or unverifiable MVP approval** → `mvp` to re-approve.
+4. **Stale backlog** (MVP approved after the backlog's `source`) → `breakdown`
    mode `delta`, then `review`; published items are changed only through a new
    publication batch. Never regenerate an existing backlog.
+   If only an unpublished backlog's approval is stale or unverifiable, repeat
+   `review` and batch approval.
+5. **Explicit intent.** Route to its skill, unless a hard prerequisite fails:
+   `publish` needs `BACKLOG_APPROVED`; `breakdown` needs `MVP_APPROVED` (or an
+   approved feature for a feature backlog); `review` needs a backlog. Then say
+   which prerequisite is missing and offer its skill; do not run it unasked.
+   A completed workflow is never restarted unless the user says so.
 6. **Drift** — tracker items changed outside kickoff, or documents contradict
    observed behavior → `sync`.
 7. **Existing implementation** without P1/P2 evidence → `define` mode
    `adoption` (with tracker activity, the state is still `ACTIVE_DEVELOPMENT`;
    report the gap and recommend this).
-8. **State default** — the `Next skill` column of `workflow-states.md § States`.
+8. **Waiting on others.** `waiting_on_others` on the current phase → route
+   nowhere: report each open question with its owner and due date, and
+   recommend continuing when the answer arrives. Do not re-delegate the
+   interview or re-ask it; the phase stays in progress. An answer the user
+   brings in the request lifts this rule.
+9. **State default** — the `Next skill` column of `workflow-states.md § States`.
    For `BACKLOG_REVIEWED` with open findings, route each finding to the owner
    `review` names (`define`, `mvp`, `feature`, `breakdown`), or to the user
    when it is a decision.
 
 ## Automatic progression
 
-Continue to the next skill without asking when all hold: the next action is
-defined, its inputs exist, no open decision affects it, and it is authorized
-(only `publish` and other tracker writes need explicit authorization).
+After every delegation, the next action is the one § Rules gives for the
+re-derived state (`workflow-states.md`), never the delegated skill's `next`,
+`status` or `needs_user`. Continue to it without asking when all hold: the
+next action is defined, its inputs exist, no open decision affects it, and it
+is authorized (only `publish` and other tracker writes need explicit
+authorization).
 
 Pause, and say exactly why and what comes next, when:
 
@@ -106,7 +122,8 @@ Pause, and say exactly why and what comes next, when:
 - a destructive change is proposed (removal, deletion, closing items);
 - a required skill is missing or the tracker is inaccessible;
 - a delegated skill returns `needs_input`, `needs_approval`, `blocked` or
-  `failed`.
+  `failed`;
+- rule 8 (waiting on others) applies.
 
 Typical chain after MVP approval: `breakdown` → `review` → present the backlog
 summary (epics, story counts, findings) → resolve findings → one batch approval
