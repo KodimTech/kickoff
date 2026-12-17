@@ -58,12 +58,14 @@ reporting a missing skill, including in dry runs.
 | Status | `status` | Consultative | nothing (read-only) |
 | PRD interview (shipped) | `prd` | Conversational | `.shipit/product/prd.md` |
 
-Offer or delegate `prd` for `discovery` or `define` only in a code-free repo
-with no PRD or with `.shipit/product/prd.md` as the sole authoritative PRD.
-Check `config.json` sources and native documents first. If another path owns
-the PRD (even if missing), or ownership is unclear, name the source and
-report the missing skill. Never suggest creating a second copy or substitute
-a skill from another plugin.
+Before reporting missing `discovery` or `define`, check for product code,
+`config.json` sources and native documents. In a code-free repo with no PRD
+or with `.shipit/product/prd.md` as the sole authoritative PRD, use installed
+`prd` for the interview. This includes empty repos with no idea yet and
+draft visions without a PRD. Carry confirmed facts and open questions forward.
+If another path owns the PRD (even if missing), or ownership is unclear, name
+the source and report the missing skill. Never suggest creating a second copy
+or substitute a skill from another plugin.
 
 ## Rules
 

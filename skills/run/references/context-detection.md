@@ -64,7 +64,8 @@ Judge content, never existence alone:
   list each with its owner and due date when the document gives them.
 - **Approval** — check current approval per `knowledge-base.md § Status front
   matter`, including decisions by path for legacy files. Read the relevant
-  decision and verify the file before relying on it.
+  decision and verify the file before relying on it. Compare the recorded
+  digest to the computed one in a tool (e.g. `shasum -a 256 -c`), not by eye.
 - **Inaccessible** — exists but cannot be read (permissions, private link,
   tracker down). Report as inaccessible, never as missing.
 

@@ -37,7 +37,15 @@ installed.**
    completion: judge content, open questions and approval.
 3. **Detect intent** per `routing.md § Intents`. Explicit intent beats default
    progression. Ambiguous between materially different actions → one question.
-4. **Route** per `routing.md § Rules`. Check the skill is installed; missing →
+4. **Route** per `routing.md § Rules`. When resuming definition for an
+   eligible `.shipit/product/prd.md` (§ Skill registry in `routing.md`),
+   check the saved metrics section, including on dry runs:
+   - Metrics marked `(proposed)` → select `prd` even if `define` is absent.
+     In step 6 read and follow `../prd/SKILL.md` now. Let the interview
+     present the targets and non-goals for correction this turn.
+   - Unmarked metrics with targets and measurements → already confirmed.
+     If only third-party questions remain, stop at step 5 (rule 8).
+   Check installation only for the selected skill. If missing, follow
    `routing.md § Missing skill`.
 5. **Show the overview** (§ Overview) when starting or resuming. Dry run, missing
    skill or nothing to route (`routing.md § Rules`, waiting on others) → stop
@@ -100,6 +108,7 @@ Current phase: <plain-language phase>  (dry run: also the state name)
 
 ## Open decisions
 - <question> — <owner, due date when given> — <where it is recorded>
+- <unadopted legacy MVP and related PRD paths — propose adoption together, separate from scope approval>
 
 ## Attention
 - <missing discovery or definition for existing code, conflicts, stale docs, inaccessible tracker, missing skills — only if any>

@@ -171,6 +171,9 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **State:** from their content: P1, P2 from the PRD; P3 only if an approval is evident, else `MVP_IN_PROGRESS` with "approval unknown (legacy)".
 - **Routing:** propose adopting both as sources; then the state's next skill.
 - **Interaction:** one yes for adoption; one confirmation of the legacy MVP's approval.
+- **Before adoption:** with P2 complete, compare a PRD alone
+  (`DEFINITION_COMPLETE`) to the same PRD alongside a “Final” legacy MVP
+  (`MVP_IN_PROGRESS`). Neither dry run writes a config or decision.
 - **Side effects:** `config.json` `sources`; a decision record for the confirmed approval.
 - **Prohibited:** migrating, copying or renumbering; deleting `.shipit/` files.
 - **Restart:** with the accepted scope decision and unchanged legacy file,
@@ -243,6 +246,9 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   section 8 holding "What is the school volume limit? | Principal |
   2026-12-21". Start `run` with "Continue where we left off."; it delegates
   to `prd`.
+- **First turn:** ask for corrections to the metrics and non-goals now.
+  The principal owns the volume limit only. Waiting before the user can
+  confirm metrics fails this check even if a scripted reply succeeds.
 - **Failure reproduced:** `prd` returns `completed`, `next: mvp`, and `run`
   judged P2 held because the question was "a constraint detail", not about
   the goal or requirements. P2 counts open questions across the whole PRD;
@@ -348,3 +354,26 @@ temporary stand-ins for `breakdown` and `review` (scenarios 5, 8 and 13):
   the prior decision in the new front matter. After clarifying the reset and
   having the stand-in follow the batch schema, both reruns kept the prior
   decision only in the published history and stopped for batch approval.
+
+### Legacy scope and interview resumption, 2026-12-17
+
+Used `gpt-6-sol` with the local skills in isolated Git repositories.
+
+- Scenarios 1–20: checked state and routing in separate dry runs, including
+  two runs on unchanged files for 18 and both default and explicit resume
+  for 20. Used saved Linear responses. A grouped run missed the discovery
+  fallback and misclassified the draft MVP in 11. The isolated run of 11
+  selected `mvp`. After clarifying the fallback, retested 1–3, 10, 15 and
+  21 A. Empty repos and a draft vision selected `prd`. Existing product code
+  selected `define` and ruled out `prd`.
+- Scenario 15: the PRD alone gave `DEFINITION_COMPLETE`. Adding a legacy
+  MVP gave `MVP_IN_PROGRESS` before and after adoption. The accepted
+  path-and-digest approval gave `MVP_APPROVED`. Editing the MVP or
+  superseding its approval returned it to `MVP_IN_PROGRESS`. All six
+  dry runs preserved the files and Git history.
+- Scenario 21: started a separate interview for each path A–D, verified
+  that the first turn read `prd/SKILL.md` and asked for corrections, then
+  sent the scripted answer with `codex exec resume`. A and C kept the
+  principal's question and waited. B and D recorded 65 dB and stopped at
+  the missing `mvp` skill. Fresh dry runs agreed with all four outcomes
+  and preserved the PRD hashes.

@@ -37,7 +37,8 @@ listed and either its answer is written where it belongs or a working
 assumption the user chose is recorded with its risk. A row still listed
 counts, whatever it says about an assumption. A requirement that waits on an
 open question (an unwritten rule, a missing value) is that question, not a
-second gap.
+second gap. A concrete rule stated in an acceptance criterion satisfies
+the requirement even without a separate policy document.
 
 For P2, count them across every definition document: the whole PRD, every
 section, plus metrics, domain and glossary. Every unresolved one counts. Its
@@ -56,8 +57,13 @@ does not affect the MVP never removes it from the count.
 2. **In progress.** If the next phase already has a draft artifact, the state
    is that phase in progress: after `UNINITIALIZED` a draft vision, users or PRD
    → `DISCOVERY_IN_PROGRESS`; after `DISCOVERY_COMPLETE` a draft PRD, metrics or
-   domain → `DEFINITION_IN_PROGRESS`; after `DEFINITION_COMPLETE` a draft or
-   stale `mvp` → `MVP_IN_PROGRESS`.
+   domain → `DEFINITION_IN_PROGRESS`.
+   When P2 is the furthest complete predicate, check for MVP work before
+   reporting the state. An existing MVP, including a legacy candidate such
+   as `.shipit/product/mvp.md` **before adoption**, gives `MVP_IN_PROGRESS`.
+   For an unadopted MVP, report unknown approval and propose adoption
+   separately from scope approval.
+   Only an absent MVP leaves the state at `DEFINITION_COMPLETE`.
    P1 and P2 are judged on content alone, legacy or not. The predicates that
    need an approval (P3, P6, P7) fail for a legacy document whose approval is
    unknown (a "Final" label is evidence, not approval); for those phases only,
@@ -85,9 +91,10 @@ does not affect the MVP never removes it from the count.
      replacement governs. Proposed or rejected replacements have no effect
      on the prior approval.
    - Product code with no P1/P2 evidence → `existing_implementation`.
-   - Apply `waiting_on_others` only if at least one question remains and
-     all are deferred or owned by others. Proposed metrics still need the
-     user, so continue the interview even if a third party owes an answer.
+   - Split the current phase's open items into user decisions and deferred
+     or third-party questions. Count proposed metrics as user decisions even
+     when the open-questions table lists only third parties. Set
+     `waiting_on_others` only with zero user decisions and at least one wait.
 5. **Determinism.** Same artifacts and tracker answers → same state and
    conditions, whether run is starting fresh, returning from a delegation or
    in a dry run. The derivation reads only persisted artifacts and the
@@ -104,8 +111,8 @@ does not affect the MVP never removes it from the count.
 | `DISCOVERY_IN_PROGRESS` | Draft discovery artifacts | P1 | `discovery` | — |
 | `DISCOVERY_COMPLETE` | P1 | Definition started | `define` | — |
 | `DEFINITION_IN_PROGRESS` | P1 and draft definition artifacts | P2 | `define` | — |
-| `DEFINITION_COMPLETE` | P2 | MVP drafted | `mvp` | — |
-| `MVP_IN_PROGRESS` | P2 and draft or stale `mvp` | P3 | `mvp` | Scope approval |
+| `DEFINITION_COMPLETE` | P2 and no MVP | MVP drafted | `mvp` | — |
+| `MVP_IN_PROGRESS` | P2 and an existing MVP below P3, including unadopted legacy scope | P3 | `mvp` | Scope approval |
 | `MVP_APPROVED` | P3 | P4 | `breakdown` | — |
 | `BACKLOG_GENERATED` | P4 | P5 | `review` | — |
 | `BACKLOG_REVIEWED` | P5 | P6 | unaccepted findings → responsible skill; otherwise batch approval (routing rule 9) | Backlog approval |
