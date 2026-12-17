@@ -1,52 +1,94 @@
 # kickoff
 
-Guided project kickoff: from an idea to a board that is ready to build.
+AI-assisted product management: from an idea, or an existing product, to a
+backlog that is documented and ready to build.
 
-kickoff is the project manager for the first phase of a project. It takes an idea
-to a repository with a PRD, an MVP cut, a tech design, and goals, epics and tickets
-in your tracker. It writes documents and tickets only — never product code. It ends
-where [shipit](https://github.com/KodimTech/shipit) begins.
+kickoff covers product discovery, product definition, business knowledge, scope,
+feature refinement and backlog preparation. It writes product documents and
+tracker items only — never product code, architecture or technical plans. Its
+companion, Konstruct, owns engineering: technical planning, implementation,
+testing and review. The two stay independent and interoperate through the
+documents kickoff leaves in the product repository.
 
-kickoff is for new projects only. For an app that already has code, use shipit
-(`/shipit:product-discovery` writes its PRD after reading the code).
+> **Status: 0.3.0 ships `run` and `prd`.** The other skills are planned; `run`
+> reports a planned skill as missing instead of imitating it.
 
-> **Status: 0.2.0 ships `prd`.** The other skills are planned.
+## Start here: `run`
 
-## The flow
+`run` is the entry point. Call it at any moment of a product's life without
+remembering which skill comes next. It reads what the repository already knows,
+works out where the product stands and what you want, runs the right skills in
+order, and stops for your decisions and approvals.
 
-1. **Start.** `start` creates the empty repository — folder, git, and an optional
-   GitHub remote. Run it again at any point: it looks at which documents exist,
-   tells you which step you are on and what comes next.
-2. **PRD.** `prd` interviews you in the chat, one question at a time, and writes
-   the product requirements.
-3. **MVP.** `mvp` reads the PRD and cuts what ships first.
-4. **Tech design.** `tech-design` writes the data model, modules, integrations and
-   requirements. It does not choose the stack.
-5. **Plan.** `plan` turns the MVP and the tech design into goals, epics and tickets
-   with their dependencies, shows them in the chat for your approval, and only then
-   publishes them to your tracker.
+| You want to | Claude Code | Codex |
+| --- | --- | --- |
+| Start or resume | `/kickoff:run` | `$kickoff:run` |
+| Start from an idea | `/kickoff:run I want to build an AI sales assistant for WhatsApp.` | `$kickoff:run I want to …` |
+| Pick up where you left off | `/kickoff:run Continue where we left off.` | `$kickoff:run Continue …` |
+| Add a feature | `/kickoff:run I want to support scheduled orders.` | `$kickoff:run I want to …` |
+| Look without changing anything | `/kickoff:run --dry-run` | `$kickoff:run --dry-run` |
 
-Then shipit takes over: it picks the template and scaffolds the code (planned —
-shipit has no `scaffold` skill yet), runs `init`, and executes the tickets.
+It works for new products, existing products with no or partial documentation,
+products with a backlog or under development, products coming back after a
+pause, and products that keep their docs somewhere else (`docs/product/`,
+`.shipit/`, …). Existing documents are read and reused, never migrated or
+overwritten without your yes.
 
-Documents are written in the target repository where shipit already looks for
-them: the PRD at `.shipit/product/prd.md`, the MVP cut at `.shipit/product/mvp.md`
-and the tech design at `.shipit/tech-design.md`.
+What it decides alone and what it asks you: it inspects, drafts, checks quality
+and recommends on its own; it asks before approving scope, changing an approved
+MVP, adding a material business rule, removing functionality or resolving a
+conflict; and it publishes to your tracker only after one batch approval.
+
+How it works: `skills/run/SKILL.md` and its `references/` (context detection,
+workflow states, routing). Acceptance scenarios: `evals/run-scenarios.md`.
 
 ## Skills
 
-| Skill | What it does | Status |
-| --- | --- | --- |
-| `start` | Creates the repo; on every run, says which step you are on and what comes next | Planned |
-| `prd` | Interviews you one question at a time and writes the PRD | Shipped |
-| `mvp` | Cuts what ships first from the PRD | Planned |
-| `tech-design` | Data model, modules, integrations, requirements — not the stack | Planned |
-| `plan` | Goals, epics and tickets with dependencies, approved in the chat, then published | Planned |
+| Skill | Responsibility | Execution | Status |
+| --- | --- | --- | --- |
+| `run` | Entry point and orchestrator | — | Shipped |
+| `prd` | One interview, one question at a time, that writes the PRD for a new product | Conversational | Shipped |
+| `discovery` | Product discovery and problem identification | Conversational | Planned |
+| `define` | Product definition and business knowledge | Conversational | Planned |
+| `mvp` | MVP scope and prioritization | Conversational | Planned |
+| `feature` | Feature definition and refinement | Conversational | Planned |
+| `breakdown` | Epics and user stories | Automatic | Planned |
+| `review` | Backlog quality and readiness | Automatic | Planned |
+| `publish` | Publication to the configured tracker | Automatic | Planned |
+| `sync` | Product knowledge synchronization | Automatic | Planned |
+| `status` | Progress and context report | Consultative | Planned |
+
+Until `discovery` and `define` ship, `run` offers `prd` for new products with no
+code. Every skill `run` delegates to follows `references/delegation-contract.md`.
+
+## Product knowledge
+
+Each product keeps its knowledge in its own repository, under `.kickoff/`,
+version-controlled with the code. Files appear only when they get content:
+
+```
+.kickoff/
+├── README.md
+├── config.json            language, tracker, adopted legacy sources
+├── product/               vision, users, glossary, prd, mvp, metrics
+├── domains/               business rules per domain
+├── features/              features added after the first definition
+├── decisions/             approvals and material decisions, D1, D2, …
+├── research/              competitors, hypotheses, validation
+└── planning/              roadmap, backlog
+```
+
+There is no workflow state file: the state is derived from these documents
+(their `status` front matter and decision records) and from the tracker. Rules:
+`references/knowledge-base.md`. `prd` still writes `.shipit/product/prd.md`,
+which `run` reads as a product source.
 
 ## Trackers
 
-Planned: Linear, Jira, Shortcut, GitHub Issues and Plane. Each project records which
-tracker it uses in a small config file. `plan` asks which one; it never assumes.
+Linear, Jira, Shortcut, GitHub Issues and Plane, through the tracker tools
+connected to your agent. The project records its tracker in
+`.kickoff/config.json`; kickoff asks which one the first time it needs it and
+never assumes.
 
 ## Install
 
@@ -64,13 +106,8 @@ codex plugin marketplace add lbarroeta/kickoff
 codex plugin add kickoff@kickoff
 ```
 
-Start a new session after installing. In Claude Code the skill is `/kickoff:prd`.
-
-## kickoff and shipit
-
-kickoff plans; shipit builds. kickoff stops once the board is ready. shipit picks up
-from there: it scaffolds the project, runs `/shipit:init` to write the `.shipit/`
-contract, and executes the tickets kickoff filed.
+Start a new session after installing, then run `/kickoff:run` (Claude Code) or
+`$kickoff:run` (Codex).
 
 ## License
 

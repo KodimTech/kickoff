@@ -1,7 +1,7 @@
 {
   "name": "kickoff",
-  "version": "0.2.0",
-  "description": "Guided project kickoff: from an idea to a board that is ready to build. Creates the repo, interviews you for the PRD, cuts the MVP, writes the tech design and files goals, epics and tickets in your tracker. No product code — hands off to shipit, which scaffolds the project and runs the tickets.",
+  "version": "0.3.0",
+  "description": "AI-assisted product management: from an idea or an existing product to a documented, ready-to-build backlog. run is the entry point: it reads the product's knowledge, works out where it stands and runs the right step, pausing for your decisions. Product documents and tracker items only — no product code.",
   "author": {
     "name": "Kodim Tech",
     "url": "https://github.com/KodimTech"

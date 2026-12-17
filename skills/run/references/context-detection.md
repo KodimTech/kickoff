@@ -1,0 +1,89 @@
+# Context detection
+
+Build the evidence `workflow-states.md` needs, loading as little as possible.
+Read-only: detection never writes, even outside a dry run.
+
+## Load order
+
+Stop at each step as soon as the next action is determined; read deeper only
+for the phase being evaluated.
+
+1. **Repository shape** — list the root and top-level folders. Note: product
+   code present (source files, or a manifest such as `package.json`, `Gemfile`,
+   `pyproject.toml`, `go.mod`), git history present, `AGENTS.md`, `CLAUDE.md`,
+   `README.md`.
+2. **Agent instructions** — `AGENTS.md`, `CLAUDE.md`: only for documentation
+   language, documentation paths and tracker conventions.
+3. **Knowledge base** — `.kickoff/config.json`, then the front matter (first
+   lines) of every `.kickoff/` document and the titles in `decisions/`. Bodies
+   only for the phase under evaluation.
+4. **Adopted and legacy sources** — every `sources` entry in the config, then
+   the candidates below that the config does not cover yet.
+5. **Tracker** — only when the state depends on it (§ Tracker).
+6. **Code** — only to answer a specific question (does feature X exist?), by
+   targeted search. Never read the whole codebase.
+
+## Legacy candidates
+
+| Location | Usually holds |
+| --- | --- |
+| `.shipit/product/prd.md`, `.shipit/product/mvp.md` | PRD with `H…` and MVP cut (`prd` writes the PRD here) |
+| `.shipit/glossary.md`, `.shipit/backlog.md` | Glossary, backlog |
+| `.konstruct/` | Engineering contract; product facts only as inferred evidence |
+| `docs/product/`, `docs/business/`, `docs/prd*`, `docs/requirements*` | PRD, business rules |
+| `docs/adr/`, `docs/decisions/` | Historical decisions |
+| `README.md` | Pitch, users, feature list (inferred) |
+
+- Map each found document to the topic it covers (`knowledge-base.md §
+  Layout`). Read it before judging it.
+- Two sources covering the same topic and disagreeing → a `conflict`
+  condition naming both, never a silent pick.
+- Propose adopting a legacy source (adding it to `config.json` `sources`) only
+  when kickoff needs to rely on it; never migrate, copy, move or delete it.
+- Keep its identifiers (`H3`, `US-12`, ADR numbers) when citing it.
+
+## Evidence per topic
+
+For each topic the current phase needs, record one line:
+
+```
+prd: .shipit/product/prd.md — present, content complete, 0 open questions, approval unknown (legacy)
+```
+
+Judge content, never existence alone:
+
+- **Present** — the file exists and is readable.
+- **Content complete** — the phase's completion criteria in
+  `workflow-states.md` hold, section by section. A heading with template
+  placeholders or "TBD" is missing content.
+- **Open questions** — rows in an open-questions section, `TBD`, `TODO`,
+  `(proposed)` items not yet confirmed, `proposed` decisions.
+- **Approval** — `approved` front matter whose `decision` exists and is
+  `accepted`; not stale (`knowledge-base.md § Status front matter`).
+- **Inaccessible** — exists but cannot be read (permissions, private link,
+  tracker down). Report as inaccessible, never as missing.
+
+## Tracker
+
+Needed for `BACKLOG_PUBLISHED`, `ACTIVE_DEVELOPMENT`, publishing and sync.
+
+1. Provider from `.kickoff/config.json` `tracker`; else from `AGENTS.md`,
+   `CLAUDE.md` or `.shipit/config.json` (inferred, confirm before relying on
+   it); else **unconfigured**.
+2. Configured → one read-only probe through the provider's connected tool
+   (MCP server or CLI such as `gh`): read the configured project.
+   - Tool absent or not authenticated → **inaccessible**: name the provider and
+     the missing tool or authorization.
+   - Probe fails → **inaccessible**, with the error in one line.
+   - Probe succeeds → read only what the state needs: whether published item
+     references exist, and how many are started or done.
+
+Unconfigured or inaccessible tracker affects only tracker-dependent steps; it
+never changes the product state derived from documents.
+
+## Output
+
+A short evidence list (topic → source → judgment) plus conditions: `conflict`,
+`stale`, `gap`, `tracker_unconfigured`, `tracker_inaccessible`,
+`existing_implementation`, `interrupted` (a `draft` with open questions). This
+list is what the summary cites; never report a judgment without its source.
