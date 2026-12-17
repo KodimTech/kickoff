@@ -22,12 +22,15 @@ decided it, not that customers behave that way.**
   not that anyone wants it. A competitor shows a market exists, not demand
   for this product.
 - **Evidence** is an `EV` entry with a type, strongest first:
-  - `behavior` — what people did: usage, payment, sign-up, commitment,
-    an observed workflow.
+  - `behavior` — what customers did, captured in data or in a planned
+    observation: usage, payment, sign-up, commitment, an observation session
+    or experiment.
   - `interview` — what customers told about past events. Stated intent ("I
     would pay") is recorded with that limitation.
   - `source` — a published source, with name, URL and access date.
-  - `founder` — the founder's own first-hand experience of the problem.
+  - `founder` — what the founder saw or lived first-hand, including a
+    customer they watched or a business they know personally: one account,
+    however vivid.
 
   Founder opinions and predictions are not evidence entries: they are the
   basis of a hypothesis.

@@ -376,3 +376,23 @@ Static review (2026-12-17), not an eval:
 - The documents and IDs match `references/knowledge-base.md § Layout`;
   completion is P1 of `skills/run/references/workflow-states.md`, unchanged.
 - Plugin manifests parse as JSON.
+
+Runtime smoke test (2026-12-17), not an eval: does the skill load and run in a
+real session. Claude Code 2.1.352, `claude -p --plugin-dir <this repo>
+--setting-sources project,local`, model `claude-opus-5-5`, an empty throwaway
+git repository, three scripted turns continued with `--resume`: an idea; a
+first-hand case with a $49 price; the current workaround, SEG1 confirmed and
+a request to stop.
+
+- The skill loaded with `/kickoff:discovery`, asked about a past event and
+  wrote nothing before the first answer. Then it wrote `.kickoff/README.md`,
+  `vision.md`, `users.md`, `hypotheses.md` and `evidence.md` in the
+  `documents.md` formats, recorded the price as a hypothesis, kept names out,
+  and at the stop wrote `validation.md § Assessment`, the summary and
+  `/kickoff:run` as the next step, with no result block.
+- Found and fixed: the founder's own observation was typed `behavior`, which
+  raised evidence strength to `limited` for one family restaurant; the first
+  turn opened with a preamble about stage and depth. The first two turns were
+  re-run after the fix: `founder` type, no preamble.
+- Not exercised: delegation through `run`, deep depth, resuming in a fresh
+  session, existing or legacy repositories.

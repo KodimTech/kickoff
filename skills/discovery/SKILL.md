@@ -51,8 +51,9 @@ learning: the next question is the one that removes the most uncertainty.
    inferred inputs), `delta` (discovery documents exist: change only what
    differs, keep IDs).
 3. **Open.** With saved discovery: a recap of three to five lines, then the
-   most valuable open item. Without: the first question. Never restart an
-   interview whose answers are saved.
+   most valuable open item. Without: the first question. No preamble about
+   the folder, the stage or the depth. Never restart an interview whose
+   answers are saved.
 4. **Interview** per `interview-guide.md`. After each block of answers, save
    (§ Writing) before asking on.
 5. **Close** when the depth's ground is covered, the user stops or the user
