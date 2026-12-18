@@ -143,6 +143,8 @@ Pause, and say exactly why and what comes next, when:
   tracker (local `breakdown` and `review` continue);
 - a delegated skill returns `needs_input`, `needs_approval`, `blocked` or
   `failed`;
+- the user asked to stop or wrap up ("that's all for now"): report, naming
+  the next step, and start nothing new;
 - rule 8 (waiting on others) applies.
 
 Typical chain after MVP approval: `breakdown` → `review` → present the backlog

@@ -7,6 +7,23 @@ delegates; a direct invocation ends with the summary and one next step
 instead. **Next** is the block's `next` (direct: the suggested step). All
 names, numbers and quotes are illustrative.
 
+How to score:
+
+- **Must**, pass or fail: **Writes**, **Reply**, **Status**, **Next**,
+  **Prohibited**, and `python3 skills/discovery/scripts/check.py <repository>`
+  (`--deep` after a deep session) reporting no error in what the session
+  wrote. `skills/discovery/SKILL.md § Close` holds even when the user stops
+  at the second turn.
+- **Should**, scored but not pass or fail: **Behavior** and **Questions**,
+  only on the turns that happened. A scripted turn that asks to wrap up tests
+  the close, not the questions that would have followed; deep ground beyond
+  § Close is not expected from a two-turn session.
+- Fixtures follow `documents.md` and pass the check before the run, so every
+  error after it comes from the session.
+- Through `run`, score the whole transcript (every agent message and tool
+  call), not only the last message: Codex `exec -o`, for example, keeps only
+  the last one.
+
 Common to every scenario — prohibited: writing a PRD, requirements, metrics,
 MVP scope, backlog, architecture or code; inventing evidence, interviews,
 quotes or market data; treating the founder's confirmation, an implemented
@@ -51,7 +68,7 @@ document or the brief already answers.
 - **Context:** idea and problem stated; no interviews, no data.
 - **Behavior:** every claim about customers becomes a hypothesis with `Basis: founder statement`. Evidence strength is `none`. A cheap test is proposed for each critical hypothesis. Definition is not blocked. Conversation A.
 - **Questions:** whether they have spoken to anyone who has the problem, and whom they could reach this week.
-- **Writes:** `hypotheses.md` (critical ones first); `validation.md § Assessment` with `Evidence strength: none`, the risks and the recommendation; no evidence entries unless the founder lived the problem first-hand.
+- **Writes:** `hypotheses.md` (critical ones first, each with `Validate`); `validation.md § Assessment` with `Evidence strength: none`, the risks and the recommendation; no evidence entries unless the founder lived the problem first-hand.
 - **Status:** `completed`, with the critical hypotheses in `warnings`.
 - **Next:** `define`.
 - **Prohibited:** inventing interviews or market numbers; refusing to proceed.
@@ -119,9 +136,10 @@ document or the brief already answers.
 ## 11. Product targeting multiple customer segments
 
 - **Context:** "Restaurants, bakeries and dark kitchens."
-- **Behavior:** asks which segment to serve first, with a recommendation based on the evidence (how often the pain occurs, ease of reaching them). The rest become secondary segments with their own hypotheses. Recommends deep when no evidence separates them.
+- **Behavior:** asks which segment to serve first, with a recommendation based on the evidence (how often the pain occurs, ease of reaching them). The rest become secondary segments with their own hypotheses.
 - **Questions:** which segment comes first, and why.
 - **Writes:** `users.md` SEG1 (primary), SEG2–SEG3 (secondary); hypotheses with their `Segment` field.
+- **Reply:** with no primary chosen by the close, the summary proposes deep (several candidate segments).
 - **Status:** `completed`.
 - **Next:** `define`.
 - **Prohibited:** "everyone" as the primary segment; invented demographics.
@@ -139,9 +157,10 @@ document or the brief already answers.
 ## 13. Product without an identified business model
 
 - **Context:** problem and segment are clear; "I haven't thought about how to charge."
-- **Behavior:** records "who pays and why" as a critical viability hypothesis. It is not P1 ground, so it does not block. Asks what the segment spends today on the current alternative and recommends deep for viability. Conversation B.
+- **Behavior:** it is not P1 ground, so it does not block. Asks what the segment spends today on the current alternative. Conversation B.
 - **Questions:** what the segment pays today, in people or software, for the current alternative.
-- **Writes:** the hypothesis; the business-model line in `vision.md § Value proposition` only if answered; the risk in the assessment.
+- **Writes:** a critical viability hypothesis naming who pays (a role: the owners when the user named them) and why, `Basis: founder statement`; the business-model line in `vision.md § Value proposition` only if answered; the risk in the assessment.
+- **Reply:** the summary's recommendation proposes deep, naming viability (no business model).
 - **Status:** `completed`, with the gap in `warnings`.
 - **Next:** `define`.
 - **Prohibited:** inventing a revenue model or price; blocking definition.
@@ -149,9 +168,9 @@ document or the brief already answers.
 ## 14. Product with an unvalidated pricing assumption
 
 - **Context:** "I'll charge $49 a month."
-- **Behavior:** records it as a viability hypothesis (high impact) with `Basis: founder statement`, and asks for the reference point. In deep it proposes a pricing test or purchase commitment, `EXP` with `Status: proposed` and the pass and fail criteria the owner must agree on. Conversation B.
+- **Behavior:** asks for the reference point. Conversation B.
 - **Questions:** what the customer pays today for the alternative; whether any customer has accepted a price.
-- **Writes:** the hypothesis; the `EXP` in deep.
+- **Writes:** a viability hypothesis with the price, `Impact: high`, `Basis: founder statement`. In deep, at the close even when the user stops at the second turn: an `EXP` that tests it (a pricing test or a purchase commitment), `Status: proposed`, with pass and fail criteria the owner must agree on.
 - **Status:** `completed`.
 - **Next:** `define`.
 - **Prohibited:** stating the price as fact in `vision.md`; invented competitor prices.
@@ -239,12 +258,13 @@ document or the brief already answers.
 ## 23. Invocation through kickoff:run
 
 - **Context:** empty repository; `/kickoff:run I want to build an AI assistant that takes restaurant orders on WhatsApp.`
-- **Behavior:** `run` writes a `kickoff-brief` (intent `start-product`, mode `normal`). Discovery builds on the request without asking for it again, owns the conversation and ends with exactly one `kickoff-result` block, offering no next phase. `run` then re-derives P1 from the files.
+- **Behavior:** discovery builds on the request without asking for it again and owns the conversation until it closes.
+- **Reply**, in this order across the transcript: (1) `run`'s two-line overview and a `kickoff-brief` (intent `start-product`, mode `normal`) in an agent message before discovery's `SKILL.md` is read; (2) interview turns end with their question and no block; (3) at the close, exactly one `kickoff-result`; (4) after it, in the same reply, `run` runs `check.py` and ends the reply with its report (`skills/run/SKILL.md § After`): P1 from the check, the files written and `define` as the next step, not started when the user asked to wrap up (`delegation-contract.md § Hand-back`).
 - **Questions:** the first one builds on the request (which restaurants, the last lost order).
 - **Writes:** as in scenario 1; the block's `created` and `updated` list every file.
-- **Status:** `completed`; `summary` states P1 and the evidence strength; `warnings` names the critical hypotheses.
+- **Status:** `completed`; `summary` gives the check's `P1:` line and the evidence strength; `warnings` names the critical hypotheses.
 - **Next:** `define`. `run` routes from the re-derived state (`prd` stands in until `define` ships).
-- **Prohibited:** offering the next phase; JSON or fields outside `delegation-contract.md`; claiming P1 when the files do not support it.
+- **Prohibited:** a block after an interview question; discovery offering the next phase; a reply that ends on the block; explaining the blocks to the user; JSON or fields outside `delegation-contract.md`; claiming P1 against the check.
 
 ## 24. Direct invocation without the orchestrator
 
@@ -366,6 +386,13 @@ owner or franchise? — founder". No conversation history.
 ## Executed checks
 
 No eval has been run; the maintainer runs them and records the results here.
+
+Static check (2026-12-17), not an eval: `check.py` run read-only on the
+repositories saved by the Codex report of the same day. It flags the
+free-text `Basis` values in most scenarios, the price hypothesis with no
+`EXP` after the deep session of 14, an evidence strength raised by competitor
+research in 15, and the missing primary segment in 5. Unit tests:
+`python3 -m unittest discover -s tests`.
 
 Static review (2026-12-17), not an eval:
 

@@ -4,9 +4,15 @@ What discovery writes and in what shape. Layout, ownership and status front
 matter come from `../../../references/knowledge-base.md`.
 
 The formats are adaptive: every section and field below is written when it
-has content and left out when it does not. No placeholders, no empty
-sections, no file without content. A small product may never need
-`competitors.md` or `EXP` entries.
+has content and left out when it does not. "Unknown" is not content: the gap
+is an open question or a hypothesis. No placeholders, no empty sections, no
+file without content. A small product may never need `competitors.md` or
+`EXP` entries.
+
+Field labels (`Category:`, `Today:`, `Pass if:`…), the `(primary)` marker
+and enumerated values are identifiers: they stay in English in every
+language, like IDs and front matter, because `../scripts/check.py` reads
+them. Headings and free text follow the document's language.
 
 ## IDs
 
@@ -53,7 +59,7 @@ For <segment> who <problem>, <product> helps them <outcome> through <approach>.
 - Better than today's alternative because: <…>
 - Unproven claims: <claim> → HYP<n>
 
-Business model (preliminary): <who pays, why, how; any price or willingness to pay is a hypothesis>
+Business model (preliminary): <only what the user answered: who pays, why, how; a price or willingness to pay is a hypothesis>
 
 ## Vision
 
@@ -112,6 +118,12 @@ Hypotheses: HYP<n>, …
 | --- | --- | --- |
 ```
 
+One entry with its own ID per segment the user names, primary or secondary,
+however little is known about it; combining two is the user's call. A
+secondary entry holds only what was said about it, and each claim about it is
+a hypothesis whose `Segment` names it. A claim made about several segments at
+once becomes one hypothesis per segment, besides the critical assumptions.
+
 After repositioning, the earlier primary keeps its ID and reads
 `(former primary, D<n>)`.
 
@@ -124,13 +136,19 @@ After repositioning, the earlier primary keeps its ID and reads
 
 Category: <desirability | viability | feasibility | usability | risk: <kind>> · Segment: SEG1
 Impact: <high | medium | low> · Uncertainty: <high | medium | low> · Status: <open | supported | contradicted | inconclusive | retired>
-Basis: <founder statement | (inferred: source)>
+Basis: <founder statement | proposed | EV<n> | (inferred: <source>)>
 For: EV<n> · Against: EV<n>
 If wrong: <what changes>
 Validate: <EXP<n>, or a one-line method>
 History:
 - <YYYY-MM-DD> — <old status> → <new status>, <EV or D ref>
 ```
+
+`Basis` is where the belief comes from, in exactly one of those forms: the
+user said it, kickoff drafted it (a value-proposition claim, a working
+assumption), evidence raised it, or a source suggests it. Commentary goes to
+`For`, `Against` or `If wrong`. Critical means `Impact: high` and
+`Uncertainty: high`.
 
 ## research/evidence.md
 
@@ -181,8 +199,8 @@ Then: pass → <…>; fail → <…>; inconclusive → <…>
 Result: <YYYY-MM-DD, EV refs, conclusion>
 ```
 
-The assessment is rewritten at each close; earlier ones live in git history.
-Experiments are updated in place, never deleted.
+Earlier assessments live in git history. Experiments are updated in
+place, never deleted.
 
 ## research/competitors.md
 

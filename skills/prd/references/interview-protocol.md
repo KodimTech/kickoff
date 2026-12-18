@@ -27,10 +27,11 @@ section) together with the next question.
 ## Pitch — the first question
 
 Ask in one or two lines what they want to build and for whom. Nothing else in
-that turn.
+that turn. Skip it when the saved discovery (`../SKILL.md § Required`)
+already says both.
 
 Then recover each of these with its own question, skipping any the answers
-already covered:
+or the saved discovery already cover:
 
 - the problem and who feels it today
 - how they solve it now (spreadsheet, chat group, another product, nothing)

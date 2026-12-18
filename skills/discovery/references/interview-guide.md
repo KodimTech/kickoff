@@ -19,20 +19,21 @@ when it changes the plan.
 ## Depth
 
 **Quick** (default) covers P1's ground — the primary problem (and secondary
-ones when they matter), the primary segment, the current workflow and
-alternatives — plus a working value proposition and the three to five
-critical assumptions, each with a way to test it. It writes `vision.md`,
+ones when they matter), the primary segment (any other segment the user
+names is kept as secondary), the current workflow and alternatives — plus a
+working value proposition and the three to five critical assumptions, each
+with a way to test it. When the user raises money, the next question is what
+the segment pays today for its current alternative and, for a price, what
+it is based on and whether anyone has accepted it (the hypothesis it
+needs: `../SKILL.md § Close`). It writes `vision.md`,
 `users.md`, `hypotheses.md` and `validation.md § Assessment`; `evidence.md`
 when evidence exists.
 
-**Deep** adds competitive research (§ Research), segmentation with secondary
-segments and an ideal customer profile, Jobs to be Done, business viability
-(monetization and acquisition assumptions), evidence assessment, risk
-analysis and experiments (`EXP`). Run it when the user asks. Recommend it
-once, with the reason, when significant uncertainty appears: a high-impact
-hypothesis with contradicting evidence, several candidate segments and no
-primary, no business model, an established competitor, or a large investment
-about to be made. The user picks.
+**Deep** adds competitive research (§ Research), segmentation that compares
+segments and sets an ideal customer profile, Jobs to be Done, business
+viability (monetization and acquisition assumptions), evidence assessment, risk
+analysis and experiments (`EXP`). Run it when the user asks; the close
+recommends it when a trigger holds (`../SKILL.md § Close`). The user picks.
 
 At either depth the user can stop or move on to definition at any time;
 discovery is complete when P1 holds (`../../run/references/workflow-states.md`).
@@ -79,6 +80,13 @@ earlier answers already settle.
 
 ## Asking
 
+- Use what the user has said. Resolve references ("this competitor",
+  "them") against what was just named; a competitor can be a product, a
+  feature of one or a workaround. When a reference stays ambiguous, take the
+  likeliest reading, say which in one line and go on. Every segment,
+  alternative, competitor or figure the user mentions is recorded,
+  attributed to them, and never asked for again. Ask only for what is still
+  unknown.
 - One to three related questions per turn, those that remove the most
   uncertainty; one when in doubt. Never unrelated questions together.
 - Past behavior over predictions, real examples over opinions. No leading
@@ -111,7 +119,7 @@ default, no objections for show. Disagree once; the user decides.
 | Talks stack, frameworks or agents | Keep what the user states as a constraint in `vision.md § Constraints` and the rest in `§ Ideas raised`, then return to the customer: "That gives us a useful implementation direction. Before deciding how many agents we need, which customer interactions take the most manual effort today?" |
 | "I don't know" | If it matters, say why; record it as an open question, or as a hypothesis with a way to find out; continue with an independent topic. Never fill it in. |
 | Defers a topic | Open question with its owner; continue. Only P1 ground keeps discovery open. |
-| Wants definition now | Name what P1 still lacks and offer to record a working assumption (a hypothesis with its risk) for it; state the risks of going on unvalidated; close. Never block. |
+| Wants definition now | Stop interviewing. In one or two lines, name what P1 still lacks and the risk of going on. Propose a concrete working assumption for it, drawn from what is saved or said, as a single yes-or-no question. Ask nothing else: what the product should do belongs to definition. On yes, record it where it belongs (a segment in `users.md`) with a hypothesis for its risk; then close (`../SKILL.md § Close`). Never block. |
 | Brings new evidence | Log it as evidence first, then weigh it (`evidence-and-validation.md § Contradictions`). |
 | Several segments, no primary | Ask which to serve first, recommending from the evidence; the others become secondary. |
 
@@ -125,5 +133,6 @@ vendor's site, pricing page, documentation, app-store listing. Record each
 finding with its source name, URL and access date, and keep our
 interpretation apart (`documents.md § research/competitors.md`). Never invent
 market size, prices, reviews, customer counts, market share or statistics.
-Without web access, write the gap in `competitors.md` and go on with what
-the user knows, attributed to them.
+Without web access, write the gap in `competitors.md`, compare the
+alternatives the user named from what they know, attributed to them, and go
+on.

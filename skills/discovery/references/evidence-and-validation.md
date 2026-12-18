@@ -33,7 +33,7 @@ decided it, not that customers behave that way.**
     however vivid.
 
   Founder opinions and predictions are not evidence entries: they are the
-  basis of a hypothesis.
+  basis of a hypothesis (`Basis: founder statement`).
 
 ## Hypotheses
 
@@ -72,7 +72,8 @@ page or waitlist, a prototype, a concierge or manual service, a proof of
 concept, a pilot, a pricing test, a purchase commitment.
 
 - Quick depth: a one-line method in the hypothesis's `Validate` field.
-- Deep depth: an `EXP` entry with objective, audience and recruitment, method,
+- Deep depth: an `EXP` entry, named in `Validate`, with objective, audience
+  and recruitment, method,
   effort, pass / fail / inconclusive criteria set before running, evidence to
   collect, and the action for each outcome.
 - Thresholds are proposals until the owner agrees (status `agreed`).
@@ -81,13 +82,17 @@ concept, a pilot, a pricing test, a purchase commitment.
 
 ## Assessment
 
-At each close, rewrite `validation.md § Assessment` with today's date so the
-next session starts from it:
+Write `validation.md § Assessment` at the first close. Rewrite it, with
+today's date, only when the evidence, a hypothesis status or a conclusion
+changed; otherwise leave it as it is, date included. The next session starts
+from it:
 
-- **Evidence strength**: `none` (founder statements, the founder's own
-  experience and inferences only),
-  `limited` (interviews or sources, or behavior for only some critical
-  hypotheses), `strong` (behavior supports every critical hypothesis).
+- **Evidence strength**, counted from `EV` entries only (competitor
+  research describes alternatives, not customers): `none` (founder
+  statements, the founder's own experience and inferences only), `limited`
+  (interviews or sources, or behavior for only some critical hypotheses),
+  `strong` (behavior supports every critical hypothesis). `check.py`
+  reports the strength the entries support.
 - **Critical hypotheses** and **main risks**, by ID.
 - **Ready for significant investment**: yes only when the evidence is strong;
   otherwise no, with what must hold first.

@@ -45,20 +45,26 @@ learning: the next question is the one that removes the most uncertainty.
    - Sort what you find into confirmed, inferred, hypothesis and open; note
      which conclusions the request may change and whether P1 already holds.
 2. **Pick stage and depth** (`interview-guide.md § Stage` and
-   `interview-guide.md § Depth`): quick unless the user asks for deep. The brief's `mode`, or the repository when
-   invoked directly, sets how to write: `normal` (no discovery documents),
-   `adoption` (an existing product without them: legacy docs and code are
-   inferred inputs), `delta` (discovery documents exist: change only what
-   differs, keep IDs).
-3. **Open.** With saved discovery: a recap of three to five lines, then the
-   most valuable open item. Without: the first question. No preamble about
-   the folder, the stage or the depth. Never restart an interview whose
-   answers are saved.
+   `interview-guide.md § Depth`): quick unless the user asks for deep. The
+   brief's `mode`, or the repository when invoked directly, sets how to
+   write: `normal` (no discovery documents), `adoption` (an existing product
+   without them: legacy docs and code are inferred inputs), `delta`
+   (discovery documents exist: change only what differs, keep IDs).
+3. **Open.** No preamble about the folder, the stage or the depth. Never
+   restart an interview whose answers are saved.
+   - No saved discovery: the first question.
+   - Saved, and the user brings new information or asks for something
+     (continue, go deep, a topic): a recap of three to five lines, then the
+     most valuable open item for it. Open items are the open questions and
+     the gaps in the depth's ground.
+   - Saved, P1 holds, nothing new and nothing asked: no question; go to
+     § Close. Untested hypotheses and pending experiments are the validation
+     plan, not unfinished discovery.
 4. **Interview** per `interview-guide.md`. After each block of answers, save
-   (§ Writing) before asking on.
-5. **Close** when the depth's ground is covered, the user stops or the user
-   wants to move on: update `research/validation.md § Assessment`, show
-   § Summary, end per § Result.
+   (§ Writing) before asking on. A turn that ends with a question is not a
+   close: no summary, no result block.
+5. **Close** (§ Close) when the depth's ground is covered, the user stops or
+   the user wants to move on, in that same turn.
 
 ## Writing
 
@@ -68,12 +74,21 @@ learning: the next question is the one that removes the most uncertainty.
   document from it.
 - Update in place: read the document whole first, keep every ID, never
   delete an entry (retire it, with the reason).
+- Write only material changes: new information, or a correction from the
+  user. Rewording, reordering, filling an empty format field, refreshing a
+  date or restating the same conclusion is not a change. The same inputs
+  leave every file byte for byte as it was.
 - A legacy or adopted document that covers a topic stays the authoritative
   copy: link to it and write only what it lacks. Never edit, copy or migrate
   it; adopting it is the user's yes, collected by `run`.
 - A change to confirmed content — the primary segment, the primary problem
-  or the value proposition — is a material decision: on the user's yes,
-  record it as `D<n>` (`knowledge-base.md § Decisions`).
+  or the value proposition — is a material decision. The user's request
+  opens it; it is not the yes. First ask what motivates it and show what it
+  would change (what gets retired, which evidence no longer applies). Then,
+  on the user's confirmation, record `D<n>` (`knowledge-base.md §
+  Decisions`) and apply the change. A confirmation given with those
+  consequences in view is final: do not ask again. Until then, saved content
+  stays as it was.
 - Interviews are summarized as evidence: role, segment and date; never
   names, contact details or raw transcripts.
 - Documents follow `../../references/product-context.md § Language`; talk to
@@ -93,6 +108,36 @@ learning: the next question is the one that removes the most uncertainty.
   the user runs it.
 - Block definition: say what P1 still lacks and the risk of going on, then
   let the user go.
+
+## Close
+
+The only list of what a close must do, at either depth and however short
+the session: a user who stops at the second turn gets all of it, built from
+what is already known. It applies to what this session learned or wrote;
+saved entries it did not touch stay as they are.
+
+1. **Save** what this turn said (§ Writing).
+2. **Money.** When the user raised it (a price, or not knowing how to
+   charge), a critical viability hypothesis says who pays (a role from
+   `users.md`; the primary segment's buyer when none is named) and why. A
+   stated price goes in it with `Basis: founder statement`. `vision.md`'s
+   business-model line holds only what the user answered.
+3. **Tests.** Every critical hypothesis has a `Validate`. In deep it names
+   an `EXP` (`evidence-and-validation.md § Experiments`); one `EXP` may test
+   several; a price gets a pricing test or a purchase commitment.
+4. **Assessment** per `evidence-and-validation.md § Assessment`.
+5. **Check.** Run `python3 <this skill's folder>/scripts/check.py <product
+   repository>` (`--deep` in deep; `python` where there is no `python3`).
+   Fix each error in what this session wrote; name the others in `warnings`
+   or the summary, unchanged. Its `P1:` line is P1 for `.kickoff/`
+   documents; a legacy source is judged per `workflow-states.md`. Without
+   Python, say so and judge by reading.
+6. **Summary** (§ Summary). In a quick session, when a deep trigger holds,
+   the recommendation also proposes deep and names the trigger: a
+   high-impact hypothesis with contradicting evidence; several candidate
+   segments and no primary; no business model; an established competitor;
+   a large investment about to be made.
+7. **End** per § Result.
 
 ## Summary
 
@@ -117,14 +162,16 @@ Recommendation: <an outcome from evidence-and-validation.md § Assessment, and w
 
 Discovery is complete when P1 holds. Neither depth adds a condition.
 
-- **Delegated** (`run` sent a brief): end with one `kickoff-result` block and
-  offer no next phase. `status`: `completed` when the session's work is
-  saved; `needs_input` when the user stops with a question of theirs pending;
-  `skipped` when there was nothing to change. `summary` states P1 and the
-  evidence strength; `warnings` names the critical hypotheses and main risks;
-  `next: define` when P1 holds and the recommendation is to proceed or to
-  validate, otherwise `none`. Everything in the block is already saved in the
-  documents.
+- **Delegated** (`run` sent a brief or loaded this skill): one
+  `kickoff-result` block at the close, never after an interview turn.
+  `status`: `skipped` when nothing was written; `needs_input` when P1 is
+  missing or a decision this skill asked for (a segment change, a conflict)
+  is still open; otherwise `completed`. `summary` gives the `P1:` line and
+  the evidence strength; `warnings` names the critical hypotheses, the main
+  risks and any check error left; `next: define` when P1 holds and the
+  recommendation is to proceed or to validate, otherwise `none`. Everything
+  in the block is already saved. Offer no next phase: the same reply goes on
+  with `run` (`delegation-contract.md § Hand-back`).
 - **Direct**: end with § Summary and one next step: `/kickoff:run`
   (`$kickoff:run` in Codex) to continue to definition, or the experiment to
   run first.
