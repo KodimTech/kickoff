@@ -14,8 +14,8 @@ Default root: `.kickoff/` in the product repository.
 | --- | --- | --- |
 | `README.md` | One paragraph: what this folder is, link to each existing doc | the first skill that creates `.kickoff/` |
 | `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish` |
-| `product/vision.md` | Problem, who feels it, current alternatives, why now | `discovery` |
-| `product/users.md` | Roles, segments, who pays and who decides | `discovery` |
+| `product/vision.md` | Problem (primary, secondary), who feels it, current alternatives, why now, value proposition, vision | `discovery` |
+| `product/users.md` | Segments `SEG1…`, roles, who pays and who decides | `discovery` |
 | `product/glossary.md` | Domain terms (`domain-model.md`) | any skill, as terms resolve |
 | `product/prd.md` | Goal, requirements `H1…` with `AC1…`, non-goals, constraints | `define` |
 | `product/mvp.md` | What ships first, what waits, and why | `mvp` |
@@ -23,7 +23,7 @@ Default root: `.kickoff/` in the product repository.
 | `domains/<domain>.md` | Business rules of one domain, `R1…` | `define` |
 | `features/<slug>.md` | One feature after the initial definition, `F1…` | `feature` |
 | `decisions/D<n>-<slug>.md` | One material decision or approval (§ Decisions) | the skill that collected it |
-| `research/competitors.md`, `hypotheses.md`, `validation.md` | Evidence and what is still to validate | `discovery` |
+| `research/competitors.md`, `hypotheses.md`, `evidence.md`, `validation.md` | Alternatives, hypotheses `HYP1…`, evidence `EV1…`, experiments `EXP1…` and the current assessment | `discovery` |
 | `planning/roadmap.md` | Order of releases after the MVP | `mvp` |
 | `planning/backlog.md` | Epics `E1…` and stories `S1…` before and after publication | `breakdown`, `review`, `publish` |
 

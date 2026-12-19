@@ -45,23 +45,31 @@ installed.**
      present the targets and non-goals for correction this turn.
    - Unmarked metrics with targets and measurements → already confirmed.
      If only third-party questions remain, stop at step 5 (rule 8).
-   Check installation only for the selected skill. If missing, follow
+   Check installation by testing for the selected skill's sibling
+   `SKILL.md` without reading it. For a new product use installed
+   `discovery` first. If the selected skill is missing, follow
    `routing.md § Missing skill`.
 5. **Show the overview** (§ Overview) when starting or resuming. Dry run, missing
    skill or nothing to route (`routing.md § Rules`, waiting on others) → stop
    here.
-6. **Delegate**: write the `kickoff-brief`, load the skill, let it work. A
-   conversational skill owns the conversation until it returns; then go on to
-   step 7 in the same reply.
-7. **Re-derive** state from the saved artifacts exactly as in steps 1–2,
-   whatever the skill returned; the same artifacts give the same state as a
-   fresh run or a dry run. Read its `kickoff-result` for what changed and
-   whether to stop for the user; apply the loop guard.
+6. **Delegate**: write the `kickoff-brief` in a message before loading the
+   skill, then load it and let it work. A conversational skill owns the
+   conversation, over as many turns as it needs, until it closes; then go
+   on to step 7 in that same reply (`delegation-contract.md § Hand-back`).
+7. **Re-derive** state from the saved artifacts, exactly as in steps 1–2:
+   when `.kickoff/` exists, P1 comes from `python3 <this skill's
+   folder>/../discovery/scripts/check.py <product repository>` (its output from after
+   the reply's last write counts: `delegation-contract.md § Hand-back`), then
+   read what the next decision needs. Never from the block or from memory of
+   what the skill wrote; the same artifacts
+   give the same state as a fresh run or a dry run. Read the
+   `kickoff-result` only for what changed and whether to stop for the user;
+   apply the loop guard.
 8. **Continue or pause** per `routing.md § Automatic progression`, routing from
    the re-derived state, never from the result's `next`. Approvals
    and authorizations are collected in one batch, recorded as decisions
    (`knowledge-base.md § Decisions`) and passed in the next brief.
-9. **Report** (§ After) when the chain stops.
+9. **Report** (§ After) when the chain stops: the reply ends with it.
 
 ## What run writes itself
 
@@ -86,8 +94,9 @@ skill's instructions here or improvise its output.
   in the owning document, not in your head. It keeps that phase open.
 - Speak the user's language; documents follow the repository's documentation
   language (`product-context.md § Language`).
-- Do not explain kickoff's internals (states, skills, contracts) unless asked.
-  Say what you found, what you recommend and what you need.
+- Do not explain kickoff's internals (states, skills, contracts) unless asked;
+  still write the brief and result blocks (`delegation-contract.md`), without
+  comment. Say what you found, what you recommend and what you need.
 - Challenge complexity: name the simpler option and its trade-off before
   accepting a larger one. Distinguish facts, inferences, hypotheses and
   decisions; never invent a requirement or decide for the user.
@@ -125,15 +134,20 @@ Product name: from the PRD or vision title, else the README title, else
 "unnamed". `Completed` lists the predicates that hold and the approvals that
 are current; stale or inferred items go under `Attention`. Only items backed
 by evidence. No percentages, scores or invented progress. Omit an empty
-section. For existing code without a product definition, always include
-the documentation gap under `Attention`, even when a feature can proceed.
+section. With no product documents and no code, when the selected skill runs
+next, the overview is only the `Product` and `Current phase` lines. For
+existing code without a product definition, always include the documentation
+gap under `Attention`, even when a feature can proceed.
 
 ## After
 
-Report in a few lines: what was completed, what changed (every file and
-tracker item written), what remains pending, which decisions are needed, and
-what happens next — or the exact reason the chain stopped. When `status` is
-not installed, this report and the overview are the status view; say that a
+Report in a few lines what the reply has not yet told the user outside the
+`kickoff-result` block, never repeating the skill's close: what was completed
+(from the re-derived state), what changed (every file and tracker item
+written), what remains pending, which decisions are needed, and what happens
+next — or the exact reason the chain stopped. The reply ends with that next
+step or reason. When the user asked for status and `status` is not
+installed, this report and the overview are the status view; say that a
 detailed report needs `status`.
 
 ## Never

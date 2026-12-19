@@ -19,7 +19,7 @@ predicate on its own.
 
 | # | Predicate | Required evidence | Approval |
 | --- | --- | --- | --- |
-| P1 | Discovery complete | The problem (what fails, for whom, with evidence or marked as hypothesis), the primary user or segment, and the current alternative are stated; no open question about them | None |
+| P1 | Discovery complete | The problem (what fails, for whom, with evidence or marked as hypothesis), the primary user or segment, and the current alternative are stated; no open question about them. For `.kickoff/` documents, the `P1:` line of `skills/discovery/scripts/check.py` | None |
 | P2 | Definition complete | A falsifiable goal; requirements with acceptance criteria and stable IDs; non-goals; metrics (in `metrics.md` or the PRD's metrics section) not marked `proposed`; no requirement that points to a business rule that is not written down ("per the cancellation policy"); open-question count 0 (§ Open questions); no `conflict` on these docs | None |
 | P3 | MVP approved | Doc `mvp` names what is in and out, each in-scope item traced to a requirement ID; current approval per `knowledge-base.md § Status front matter` (including legacy) | **Explicit scope approval** (decision record) |
 | P4 | Backlog generated | Backlog with epics and stories covering its `source`. For an MVP approval, every in-scope requirement has a story. For a feature approval, require only that feature's coverage. Check every included feature per `knowledge-base.md § Backlog` | None |

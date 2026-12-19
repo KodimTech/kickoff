@@ -23,6 +23,9 @@ to find out what to answer.
   `.kickoff/product/prd.md`. If another path owns the PRD or ownership is
   unclear, name the path and stop without writing. This skill can only
   maintain `.shipit/product/prd.md`.
+- `.kickoff/product/vision.md` and `users.md`, when `discovery` wrote them:
+  read them first and do not ask again what they answer. A hypothesis there
+  stays one in the PRD, never a confirmed fact or a requirement.
 - `../../references/senior-pm.md` — owns the stance: how answers are weighed
   and how requirements are written.
 - `../../references/product-context.md` — owns the file set, language and IDs.

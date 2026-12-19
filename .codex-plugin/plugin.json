@@ -1,6 +1,6 @@
 {
   "name": "kickoff",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "AI-assisted product management: from an idea or an existing product to a documented, ready-to-build backlog. run is the entry point: it reads the product's knowledge, works out where it stands and runs the right step, pausing for your decisions. Product documents and tracker items only — no product code.",
   "author": {
     "name": "Kodim Tech",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "kickoff",
     "shortDescription": "Take a product from an idea or its current state to a ready-to-build backlog",
-    "longDescription": "AI-assisted product management. run reads the product knowledge in .kickoff/ and any existing docs, works out where the product stands and runs the right kickoff skill, pausing for product decisions and approvals. prd interviews you one question at a time and writes the PRD. Writes documents and tracker items only, never product code.",
+    "longDescription": "AI-assisted product management. run reads the product knowledge in .kickoff/ and any existing docs, works out where the product stands and runs the right kickoff skill, pausing for product decisions and approvals. discovery works out who the product is for, what problem it solves and which beliefs still need evidence. prd interviews you one question at a time and writes the PRD. Writes documents and tracker items only, never product code.",
     "developerName": "Kodim Tech",
     "category": "Developer Tools",
     "capabilities": [

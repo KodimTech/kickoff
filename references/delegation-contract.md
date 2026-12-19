@@ -33,7 +33,9 @@ dry_run: false
 
 ## Result (skill → run)
 
-Every delegated skill ends its work with exactly one block:
+A delegation lasts until the skill closes. A conversational skill may take
+several turns: each interview turn ends with its question and carries no
+block. At its close the skill writes exactly one block:
 
 ```kickoff-result
 status: completed             # completed | needs_input | needs_approval | blocked | failed | skipped
@@ -48,17 +50,29 @@ next: breakdown               # a skill name, or none
 needs_user: false
 ```
 
-The block is the skill's last word: it offers the user no next phase.
-`run` takes over in the same reply, so the user never has to say "continue".
+The block is the skill's last word, not the reply's: the skill offers the
+user no next phase, and `run` takes over (§ Hand-back).
 
 | Status | Meaning | run does |
 | --- | --- | --- |
 | `completed` | The skill's own work is done and saved — not that a phase is complete | re-derive state, route from it |
-| `needs_input` | A question is pending with the user | stop; the conversation continues in the skill |
+| `needs_input` | The skill closed with something only the user can answer still open | stop; report what is pending and where it is recorded |
 | `needs_approval` | A draft awaits the user's approval | present it, collect a batch approval |
 | `blocked` | A prerequisite or capability is missing | stop, report the blocker and the next action |
 | `failed` | It tried and could not finish | stop, report; never retry the same call blindly |
 | `skipped` | Nothing to do (already up to date) | re-derive state, route from it |
+
+## Hand-back
+
+In the same reply, after the block, `run` resumes at its step 7
+(`skills/run/SKILL.md`): it re-derives state from the saved files and ends the
+reply with its report or the next delegation. Run and the skill are the same
+agent in one reply, so a `check.py` output from after the last write of the
+reply already is the check of the saved files: `run` uses it and runs the
+check itself only when there is none or something was written after it. This
+holds in whatever turn the skill closes, also when the user's last message was
+an answer to the skill. The reply never ends on the block, and the user never
+has to say "continue".
 
 ## Rules
 

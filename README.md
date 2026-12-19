@@ -10,8 +10,8 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.3.0 ships `run` and `prd`.** The other skills are planned; `run`
-> reports a planned skill as missing instead of imitating it.
+> **Status: 0.4.0 ships `run`, `prd` and `discovery`.** The other skills are
+> planned; `run` reports a planned skill as missing instead of imitating it.
 
 ## Start here: `run`
 
@@ -42,13 +42,67 @@ conflict; and it publishes to your tracker only after one batch approval.
 How it works: `skills/run/SKILL.md` and its `references/` (context detection,
 workflow states, routing). Acceptance scenarios: `evals/run-scenarios.md`.
 
+## Discovery
+
+`discovery` works out who the product is for, what fails for them today, what
+they use instead, why they would switch and which beliefs still lack evidence.
+It interviews like a Senior PM: it asks about real past events, challenges weak
+assumptions and keeps what the founder believes apart from what customers have
+shown. `run` starts it for a new idea; you can also call it directly.
+
+| You want to | Claude Code (Codex: `$kickoff:discovery`) |
+| --- | --- |
+| Start from an idea | `/kickoff:discovery I want to build an AI assistant that takes restaurant orders on WhatsApp.` |
+| Start from a problem | `/kickoff:discovery Small businesses lose customers because they can't answer messages fast enough.` |
+| Resume | `/kickoff:discovery Continue our previous discovery session.` |
+| Understand an existing product | `/kickoff:discovery Analyze the current product and help me understand its positioning.` |
+| Bring new evidence | `/kickoff:discovery I interviewed five customers; inventory is their biggest concern.` |
+| Go deeper | `/kickoff:discovery Let's do a deep discovery: competitors, pricing and experiments.` |
+
+Quick by default: the problem, the primary customer, today's alternatives, a
+working value proposition and the critical assumptions. Deep, on request or
+when it recommends it, adds competitive research, segmentation, jobs to be
+done, business viability and validation experiments. Discovery is complete when
+the problem, the primary customer and the current alternative are clear; it
+never blocks definition, it names the risks. It writes `vision.md`, `users.md`
+and `research/` (hypotheses `HYP1…`, evidence `EV1…`, experiments `EXP1…`), and
+never contacts customers, publishes or spends on your behalf.
+
+How it works: `skills/discovery/SKILL.md` and its `references/`. Acceptance
+scenarios: `evals/discovery-scenarios.md`.
+
+### Direct discovery models
+
+In Claude Code, `/kickoff:discovery` requests Opus 5.5 at medium effort for
+the invocation turn. To keep both for follow-up answers, start the session
+with `claude --model claude-opus-5-5 --effort medium` before invoking the
+skill.
+
+In Codex, launch from the product directory with a local kickoff checkout
+to use GPT-6.3 Astra at low reasoning effort for the interview:
+
+```sh
+/path/to/kickoff/bin/kickoff-discovery "I want to build an AI app for restaurants."
+```
+
+With only the Codex plugin installed, use the equivalent CLI invocation:
+
+```sh
+codex --model gpt-6.3-astra -c 'model_reasoning_effort="low"' '$kickoff:discovery I want to build an AI app for restaurants.'
+```
+
+Codex selects the model at session start. The skill's `codex_direct_*`
+metadata describes the launch settings for integrations. Calling
+`$kickoff:discovery` in an existing session keeps its current settings.
+Discovery delegated by `run` stays in the caller's session on both platforms.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
 | --- | --- | --- | --- |
 | `run` | Entry point and orchestrator | — | Shipped |
 | `prd` | One interview, one question at a time, that writes the PRD for a new product | Conversational | Shipped |
-| `discovery` | Product discovery and problem identification | Conversational | Planned |
+| `discovery` | Product discovery and problem identification | Conversational | Shipped |
 | `define` | Product definition and business knowledge | Conversational | Planned |
 | `mvp` | MVP scope and prioritization | Conversational | Planned |
 | `feature` | Feature definition and refinement | Conversational | Planned |
@@ -58,8 +112,8 @@ workflow states, routing). Acceptance scenarios: `evals/run-scenarios.md`.
 | `sync` | Product knowledge synchronization | Automatic | Planned |
 | `status` | Progress and context report | Consultative | Planned |
 
-Until `discovery` and `define` ship, `run` offers `prd` for new products with no
-code. Every skill `run` delegates to follows `references/delegation-contract.md`.
+Until `define` ships, `run` offers `prd` to define new products with no code.
+Every skill `run` delegates to follows `references/delegation-contract.md`.
 
 ## Product knowledge
 
@@ -74,7 +128,7 @@ version-controlled with the code. Files appear only when they get content:
 ├── domains/               business rules per domain
 ├── features/              features added after the first definition
 ├── decisions/             approvals and material decisions, D1, D2, …
-├── research/              competitors, hypotheses, validation
+├── research/              competitors, hypotheses, evidence, validation
 └── planning/              roadmap, backlog
 ```
 
