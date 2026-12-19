@@ -45,7 +45,9 @@ installed.**
      present the targets and non-goals for correction this turn.
    - Unmarked metrics with targets and measurements → already confirmed.
      If only third-party questions remain, stop at step 5 (rule 8).
-   Check installation only for the selected skill. If missing, follow
+   Check installation by testing for the selected skill's sibling
+   `SKILL.md` without reading it. For a new product use installed
+   `discovery` first. If the selected skill is missing, follow
    `routing.md § Missing skill`.
 5. **Show the overview** (§ Overview) when starting or resuming. Dry run, missing
    skill or nothing to route (`routing.md § Rules`, waiting on others) → stop
@@ -55,9 +57,11 @@ installed.**
    conversation, over as many turns as it needs, until it closes; then go
    on to step 7 in that same reply (`delegation-contract.md § Hand-back`).
 7. **Re-derive** state from the saved artifacts, exactly as in steps 1–2:
-   first run `python3 ../discovery/scripts/check.py <product repository>`
-   when `.kickoff/` exists, then read what the next decision needs. Never
-   from the block or from memory of what the skill wrote; the same artifacts
+   when `.kickoff/` exists, P1 comes from `python3 <this skill's
+   folder>/../discovery/scripts/check.py <product repository>` (its output from after
+   the reply's last write counts: `delegation-contract.md § Hand-back`), then
+   read what the next decision needs. Never from the block or from memory of
+   what the skill wrote; the same artifacts
    give the same state as a fresh run or a dry run. Read the
    `kickoff-result` only for what changed and whether to stop for the user;
    apply the loop guard.
@@ -137,11 +141,13 @@ gap under `Attention`, even when a feature can proceed.
 
 ## After
 
-Report in a few lines, without repeating the skill's summary: what was
-completed, what changed (every file and tracker item written), what remains
-pending, which decisions are needed, and what happens next — or the exact
-reason the chain stopped. When `status` is
-not installed, this report and the overview are the status view; say that a
+Report in a few lines what the reply has not yet told the user outside the
+`kickoff-result` block, never repeating the skill's close: what was completed
+(from the re-derived state), what changed (every file and tracker item
+written), what remains pending, which decisions are needed, and what happens
+next — or the exact reason the chain stopped. The reply ends with that next
+step or reason. When the user asked for status and `status` is not
+installed, this report and the overview are the status view; say that a
 detailed report needs `status`.
 
 ## Never

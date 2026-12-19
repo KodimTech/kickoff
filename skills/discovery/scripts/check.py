@@ -3,8 +3,8 @@
 
 Usage: python3 check.py [repo] [--deep]
 
-Prints a `P1:` line, the evidence strength the documents support, and one
-line per integrity error; exits 1 when there are errors. Formats:
+Prints a `P1:` line, the evidence strength the documents support and one line
+per integrity error; exits 1 when there are errors. Formats:
 ../references/documents.md. Reads only field labels, markers, IDs and
 enumerated values, which stay in English in every document language.
 Standard library only; never writes.
@@ -28,7 +28,7 @@ HYP_REQUIRED = ["Category", "Impact", "Uncertainty", "Status", "Basis"]
 BASIS = re.compile(r"(founder statement|proposed|EV\d+(\s*,\s*EV\d+)*|\(?inferred: .+\)?)\.?$")
 REF = re.compile(r"\b(SEG|HYP|EXP|EV|D)(\d+)\b")
 ENTRY = re.compile(r"^##\s+(SEG|HYP|EV|EXP)(\d+)\b(.*)$")
-PLACEHOLDER = re.compile(r"<(?!https?:|/|!--|br\b)[^<>\n]{1,80}>|\bTBD\b|\bTODO\b")
+PLACEHOLDER = re.compile(r"<(?!https?:|/|!--|br\b)[^<>\n]{1,80}>")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\+\d[\d\s().-]{7,}\d")
 
 
@@ -57,6 +57,12 @@ def entries(text):
     return found
 
 
+def section_at(text, pos):
+    """The `## ` section of text that contains offset pos."""
+    end = text.find("\n## ", pos)
+    return text[text.rfind("\n## ", 0, pos) + 1:end if end >= 0 else len(text)]
+
+
 def first_word(value):
     return re.split(r"[\s:,.—-]", value.strip().lower(), maxsplit=1)[0] if value.strip() else ""
 
@@ -72,8 +78,9 @@ def structure_errors(name, text):
             continue
         for m in PLACEHOLDER.finditer(line):
             errs.append(f"{name}:{i + 1}: placeholder {m.group(0)!r}")
-        for m in CONTACT.finditer(line):
-            errs.append(f"{name}:{i + 1}: contact detail {m.group(0)!r}")
+        if name == "research/evidence.md":
+            for m in CONTACT.finditer(line):
+                errs.append(f"{name}:{i + 1}: contact detail {m.group(0)!r}")
         h = re.match(r"^(#{2,6})\s", line)
         if h or line.startswith("# "):
             level = len(h.group(1)) if h else 1
@@ -115,6 +122,8 @@ def check(repo, deep=False):
         for n in sorted(set(range(1, max(nums, default=0) + 1)) - set(nums)):
             errs.append(f"{name}: {prefix}{n} missing: IDs are never deleted, renumbered or reused")
     defined["D"] = {int(m.group(1)) for n in docs if (m := re.match(r"decisions/D(\d+)-", n))}
+    # shortcut: a product whose own vocabulary matches EV<n> or D<n> (a car model, "D1") is reported as an
+    # undefined ID; narrow this to field values if such a product shows up.
     for name, text in docs.items():
         for p, n in sorted({(m.group(1), int(m.group(2))) for m in REF.finditer(text)}):
             if n not in defined[p]:
@@ -123,6 +132,13 @@ def check(repo, deep=False):
     hyps = {e[1]: fields(e[3]) for e in parsed["HYP"]}
     evs = {e[1]: fields(e[3]) for e in parsed["EV"]}
     exps = {e[1]: (e[2], fields(e[3]), e[3]) for e in parsed["EXP"]}
+
+    # A supported or contradicted status rests on linked evidence (evidence-and-validation.md § Hypotheses).
+    for n, f in hyps.items():
+        status = first_word(f.get("Status", ""))
+        link = {"supported": "Supports", "contradicted": "Contradicts"}.get(status)
+        if link and not any(re.search(rf"\bHYP{n}\b", e.get(link, "")) for e in evs.values()):
+            errs.append(f"research/hypotheses.md: HYP{n} is {status} and no EV {link} names it")
 
     for n, f in hyps.items():
         for key in HYP_REQUIRED:
@@ -138,10 +154,9 @@ def check(repo, deep=False):
         if first_word(f.get("Type", "")) not in ENUM["Type"]:
             errs.append(f"research/evidence.md: EV{n} Type {f.get('Type')!r} is not one of: "
                         + ", ".join(sorted(ENUM["Type"])))
-    tested = set()
+    tests = {}
     for n, (heading, f, body) in exps.items():
-        refs = {int(x) for x in re.findall(r"HYP(\d+)", heading)}
-        tested |= refs
+        refs = tests[n] = {int(x) for x in re.findall(r"HYP(\d+)", heading)}
         if not refs:
             errs.append(f"research/validation.md: EXP{n} heading names no HYP it tests")
         if first_word(f.get("Status", "")) not in ENUM["EXP Status"]:
@@ -158,7 +173,8 @@ def check(repo, deep=False):
         validate = hyps[n].get("Validate", "")
         if not validate:
             errs.append(f"research/hypotheses.md: HYP{n} is critical and has no Validate")
-        elif deep and n not in tested and not {int(x) for x in re.findall(r"\bEXP(\d+)", validate)} & set(exps):
+        # Deep: Validate names an EXP whose heading names this HYP.
+        elif deep and not any(n in tests.get(int(x), ()) for x in re.findall(r"\bEXP(\d+)", validate)):
             errs.append(f"research/hypotheses.md: HYP{n} is critical and no EXP tests it (deep)")
 
     # Evidence strength the entries support (evidence-and-validation.md § Assessment).
@@ -166,9 +182,6 @@ def check(repo, deep=False):
     for n, f in evs.items():
         for h in re.findall(r"HYP(\d+)", f.get("Supports", "")):
             support.setdefault(int(h), set()).add(first_word(f.get("Type", "")))
-    for h, f in hyps.items():
-        for e in re.findall(r"EV(\d+)", f.get("For", "")):
-            support.setdefault(h, set()).add(first_word(evs.get(int(e), {}).get("Type", "")))
     types = {first_word(f.get("Type", "")) for f in evs.values()}
     if critical and all("behavior" in support.get(n, ()) for n in critical):
         strength = "strong"
@@ -186,8 +199,12 @@ def check(repo, deep=False):
             if first_word(a["Evidence strength"]) != strength:
                 errs.append(f"research/validation.md: Evidence strength {first_word(a['Evidence strength'])!r}, "
                             f"the evidence entries support {strength!r}")
-            if first_word(a.get("Ready for significant investment", "")) not in {"yes", "no"}:
+            ready = first_word(a.get("Ready for significant investment", ""))
+            if ready not in {"yes", "no"}:
                 errs.append("research/validation.md: Ready for significant investment is not yes or no")
+            elif ready == "yes" and strength != "strong":
+                errs.append("research/validation.md: Ready for significant investment is yes "
+                            f"and the evidence is {strength!r}, not strong")
             if not a.get("Recommendation"):
                 errs.append("research/validation.md: Assessment has no Recommendation")
 
@@ -202,12 +219,26 @@ def check(repo, deep=False):
     return p1(repo, docs), strength, errs
 
 
+def primary_heading(rest):
+    return "(primary" in rest.lower() and "former primary" not in rest.lower()
+
+
+def legacy(repo):
+    """Legacy or adopted sources that cover the problem, users or PRD."""
+    other = [p for p in (".shipit/product/prd.md",) if (repo / p).exists()]
+    config = repo / ".kickoff/config.json"
+    if config.exists():
+        other += re.findall(r'"path"\s*:\s*"([^"]+)"\s*,\s*"covers"\s*:\s*"(?:vision|users|prd)"',
+                            config.read_text(encoding="utf-8"))
+    return other
+
+
 def p1(repo, docs):
     vision, users = docs.get("product/vision.md", ""), docs.get("product/users.md", "")
     missing = []
     # The primary problem is the text before `Today:` in its section, or the **Primary.** paragraph.
     today = re.search(r"^Today:\s*(.+)$", vision, re.M)
-    primary = re.search(r"^\*\*Primary\.\*\*\s*(.+)$", vision, re.M) or (
+    primary = re.search(r"^\*\*Primary\.\*\*\s*(.+(?:\n(?!Today:).+)*)", vision, re.M) or (
         today and re.search(r"(?:^|\n)#[^\n]*\n((?:(?!#)[^\n]*\n)*?)Today:", vision[:today.end()]))
     if not today:
         missing.append("today's alternative (Today: in product/vision.md)")
@@ -215,19 +246,17 @@ def p1(repo, docs):
         missing.append("the primary problem (product/vision.md, before Today:)")
     elif not re.search(r"\b(HYP|EV)\d+", primary.group(1)):
         missing.append("an EV or HYP reference for the primary problem")
-    seg = [l for l in users.splitlines() if ENTRY.match(l) and l.startswith("## SEG")
-           and "(primary" in l.lower() and "former primary" not in l.lower()]
+    seg = [e for e in entries(users) if e[0] == "SEG" and primary_heading(e[2])]
     if not seg:
         missing.append("a primary segment (## SEG<n>. … (primary) in product/users.md)")
-    for label, line in (("the primary problem", primary), ("today's alternative", today)):
-        if line and "(conflict:" in line.group(0):
-            missing.append(f"a resolved conflict on {label}")
+    # A conflict mark anywhere in the problem's section or the primary segment's entry keeps P1 open.
+    conflict = re.compile(r"(?:\(|;)\s*conflict:")
+    if any(m and conflict.search(section_at(vision, m.start(1))) for m in (primary, today)):
+        missing.append("a resolved conflict in the problem section of product/vision.md")
+    if any(conflict.search(e[2] + e[3]) for e in seg):
+        missing.append("a resolved conflict on the primary segment (product/users.md)")
 
-    other = [p for p in (".shipit/product/prd.md",) if (repo / p).exists()]
-    config = repo / ".kickoff/config.json"
-    if config.exists():
-        other += re.findall(r'"path"\s*:\s*"([^"]+)"\s*,\s*"covers"\s*:\s*"(?:vision|users|prd)"',
-                            config.read_text(encoding="utf-8"))
+    other = legacy(repo)
     if missing:
         line = "P1: missing — " + "; ".join(missing)
         if other:

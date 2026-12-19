@@ -24,7 +24,9 @@ decided it, not that customers behave that way.**
 - **Evidence** is an `EV` entry with a type, strongest first:
   - `behavior` — what customers did, captured in data or in a planned
     observation: usage, payment, sign-up, commitment, an observation session
-    or experiment.
+    or experiment. Counts of actual payments, usage or cancellations
+    reported by the founder are `behavior` too. Record the limitation
+    “reported by the founder, not inspected” and keep motives separate.
   - `interview` — what customers told about past events. Stated intent ("I
     would pay") is recorded with that limitation.
   - `source` — a published source, with name, URL and access date.
@@ -47,7 +49,7 @@ or low, and a status:
 - `supported` / `contradicted` / `inconclusive` — by the evidence linked to
   it. One source never makes a hypothesis "validated".
 - `retired` — no longer applies (for example after repositioning), with the
-  reason and decision.
+  reason and decision (`Status: retired — D2`).
 
 Critical means high impact and high uncertainty; these come first, then high
 impact with medium uncertainty. No numeric scores.
@@ -56,8 +58,10 @@ impact with medium uncertainty. No numeric scores.
 
 When new evidence goes against a hypothesis or a conclusion:
 
-1. Log the `EV` entry.
-2. Update the hypothesis's status with a dated history line. Never rewrite or
+1. Log the `EV` entry. When it points to another cause or problem, add a
+   hypothesis for it, which the entry `Supports`.
+2. In the contradicted hypothesis's own entry, update its status with the
+   `EV` as its reason (`Status: <new status> — EV4`). Never rewrite or
    delete its original statement.
 3. Mark each affected conclusion (problem, segment, value proposition)
    `(conflict: <EV> vs <its source>)` until the user decides.

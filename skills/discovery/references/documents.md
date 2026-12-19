@@ -87,7 +87,9 @@ Principles: <…> · Non-goals: <…>
 
 Only the sections that have content appear. Statements carry the marks of
 `knowledge-base.md § Classification`; a legacy source that already covers a
-section is linked there instead of restated.
+section is linked there — a Markdown link to its section, such as
+`[PRD § Problem](../../.shipit/product/prd.md#1-problem)` — instead of
+restated.
 
 ## product/users.md
 
@@ -104,7 +106,6 @@ Context: <B2B: industry, size, workflow, tools, purchasing authority, budget · 
 Roles: user <…> · buyer <…> · decides <…> · administers <…>
 Jobs: When <situation>, I want to <motivation>, so I can <outcome>.
 Adoption barriers: <…>
-Hypotheses: HYP<n>, …
 
 ## SEG2. <Segment name> (secondary)
 
@@ -121,8 +122,9 @@ Hypotheses: HYP<n>, …
 One entry with its own ID per segment the user names, primary or secondary,
 however little is known about it; combining two is the user's call. A
 secondary entry holds only what was said about it, and each claim about it is
-a hypothesis whose `Segment` names it. A claim made about several segments at
-once becomes one hypothesis per segment, besides the critical assumptions.
+a hypothesis whose `Segment` names it. A claim made about several segments,
+or several roles (buyer and user), at once becomes one hypothesis per segment
+or role, besides the critical assumptions.
 
 After repositioning, the earlier primary keeps its ID and reads
 `(former primary, D<n>)`.
@@ -137,18 +139,17 @@ After repositioning, the earlier primary keeps its ID and reads
 Category: <desirability | viability | feasibility | usability | risk: <kind>> · Segment: SEG1
 Impact: <high | medium | low> · Uncertainty: <high | medium | low> · Status: <open | supported | contradicted | inconclusive | retired>
 Basis: <founder statement | proposed | EV<n> | (inferred: <source>)>
-For: EV<n> · Against: EV<n>
 If wrong: <what changes>
 Validate: <EXP<n>, or a one-line method>
-History:
-- <YYYY-MM-DD> — <old status> → <new status>, <EV or D ref>
 ```
 
 `Basis` is where the belief comes from, in exactly one of those forms: the
 user said it, kickoff drafted it (a value-proposition claim, a working
-assumption), evidence raised it, or a source suggests it. Commentary goes to
-`For`, `Against` or `If wrong`. Critical means `Impact: high` and
-`Uncertainty: high`.
+assumption), evidence raised it, or a source suggests it. Evidence for or
+against a hypothesis is stored once, on the `EV` entry (`Supports`,
+`Contradicts`). A status change adds its reason after the value (`Status:
+retired — D2`); dates of changes live in git history. Critical means
+`Impact: high` and `Uncertainty: high`.
 
 ## research/evidence.md
 

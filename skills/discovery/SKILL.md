@@ -116,28 +116,41 @@ the session: a user who stops at the second turn gets all of it, built from
 what is already known. It applies to what this session learned or wrote;
 saved entries it did not touch stay as they are.
 
-1. **Save** what this turn said (§ Writing).
+1. **Save** what this turn said (§ Writing). In adoption, usage and payment
+   are `behavior` evidence with the source limitation. If neither the user
+   nor a source has said what goes wrong for them, save the workflow
+   under `Today:` alone. Leave the primary problem open and report P1
+   missing. Keep possible reasons for
+   retention in hypotheses, out of the primary problem.
 2. **Money.** When the user raised it (a price, or not knowing how to
    charge), a critical viability hypothesis says who pays (a role from
-   `users.md`; the primary segment's buyer when none is named) and why. A
-   stated price goes in it with `Basis: founder statement`. `vision.md`'s
-   business-model line holds only what the user answered.
-3. **Tests.** Every critical hypothesis has a `Validate`. In deep it names
+   `users.md`; the primary segment's buyer when none is named) and why.
+   `Basis: founder statement` when the user stated its claim (a price, who
+   pays), `proposed` when this skill drafted it. `vision.md`'s business-model
+   line holds only what the user answered; with no answer there is no line.
+3. **Competitor.** When the user named one, a hypothesis says why the
+   segment would leave it for this product (differentiation), besides any on
+   switching costs.
+4. **Tests.** Every critical hypothesis has a `Validate`. In deep it names
    an `EXP` (`evidence-and-validation.md § Experiments`); one `EXP` may test
    several; a price gets a pricing test or a purchase commitment.
-4. **Assessment** per `evidence-and-validation.md § Assessment`.
-5. **Check.** Run `python3 <this skill's folder>/scripts/check.py <product
+5. **Assessment** per `evidence-and-validation.md § Assessment`.
+6. **Check.** Run `python3 <this skill's folder>/scripts/check.py <product
    repository>` (`--deep` in deep; `python` where there is no `python3`).
-   Fix each error in what this session wrote; name the others in `warnings`
-   or the summary, unchanged. Its `P1:` line is P1 for `.kickoff/`
-   documents; a legacy source is judged per `workflow-states.md`. Without
-   Python, say so and judge by reading.
-6. **Summary** (§ Summary). In a quick session, when a deep trigger holds,
+   Fix each error in what this session wrote and run it again: the last
+   check of the turn comes after its last write. Name the errors left in
+   `warnings` or the summary, unchanged. Its `P1:` line is P1 for `.kickoff/`
+   documents; a legacy source is judged per `workflow-states.md`. An error
+   that matches the product's own wording rather than a document defect (a
+   model name such as `EV6`) is left as written and named as a false match;
+   never reword a document to satisfy the check. Without Python, say so and
+   judge by reading.
+7. **Summary** (§ Summary). In a quick session, when a deep trigger holds,
    the recommendation also proposes deep and names the trigger: a
    high-impact hypothesis with contradicting evidence; several candidate
    segments and no primary; no business model; an established competitor;
    a large investment about to be made.
-7. **End** per § Result.
+8. **End** per § Result.
 
 ## Summary
 
@@ -170,8 +183,19 @@ Discovery is complete when P1 holds. Neither depth adds a condition.
   the evidence strength; `warnings` names the critical hypotheses, the main
   risks and any check error left; `next: define` when P1 holds and the
   recommendation is to proceed or to validate, otherwise `none`. Everything
-  in the block is already saved. Offer no next phase: the same reply goes on
-  with `run` (`delegation-contract.md § Hand-back`).
+  in the block is already saved and checked (§ Close step 6).
+  **After the block, finish as `run`** (delegation-contract.md § Hand-back).
+  Reserve P1 and the file list for this report. The user must be able to
+  hide the entire block and still read the exact P1 line and every path in
+  `created` and `updated`. A passed check alone says nothing about P1.
+  Keep experiments and validation advice in the summary before the block.
+  On a requested pause with P1 met and no open decision, finish with these
+  two lines in the user's language (substitute the actual paths):
+
+  > P1: met. Saved `.kickoff/README.md`, `.kickoff/product/vision.md`,
+  > `.kickoff/product/users.md`, `.kickoff/research/evidence.md`,
+  > `.kickoff/research/hypotheses.md` and `.kickoff/research/validation.md`.
+  > Paused as requested. Next: product definition (`define`).
 - **Direct**: end with § Summary and one next step: `/kickoff:run`
   (`$kickoff:run` in Codex) to continue to definition, or the experiment to
   run first.
