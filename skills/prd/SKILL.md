@@ -1,6 +1,6 @@
 ---
 name: prd
-description: Use when the user has an idea for a new product and no PRD yet ("I have an idea", "let's write the PRD", "start a new project"). Interviews the user in the chat, one question at a time, and writes `.shipit/product/prd.md`. Not for an app that already has code (`/shipit:product-discovery`), MVP scoping (`mvp`), tickets (`plan`) or code.
+description: Use only when the user asks for `prd` by name, or when `define` is not installed — the legacy interview that writes `.shipit/product/prd.md` for a new product with no code, one question at a time. Product definition, including continuing an existing `.shipit/product/prd.md`, belongs to `define`. Not for an app that already has code, MVP scoping (`mvp`), tickets (`plan`) or code.
 metadata:
   input: interview
   output: .shipit/product/prd.md
