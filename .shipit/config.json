@@ -1,0 +1,148 @@
+{
+  "shipit_version": "0.36.3",
+  "generated_at": "2026-12-19",
+  "handoff": {
+    "allow": ["branch", "commit", "push", "pr_body", "pr_ready", "tracker_status", "thread_replies"]
+  },
+  "run": {
+    "models": {},
+    "metrics": true
+  },
+  "repo": {
+    "name": "kickoff",
+    "default_branch": "main",
+    "remote": "origin"
+  },
+  "language": {
+    "plan": "es",
+    "task": "es",
+    "pr": "es",
+    "code": "en"
+  },
+  "docs": {
+    "agent_docs": [],
+    "pointer": "AGENTS.md",
+    "owned_by_shipit": [".shipit/"]
+  },
+  "stack": {
+    "languages": ["markdown", "python"],
+    "frameworks": ["claude-code-plugin", "codex-plugin"],
+    "package_manager": null
+  },
+  "commands": {
+    "setup": null,
+    "test_all": "python3 -m unittest discover -s tests",
+    "test_one": "python3 -m unittest {path}",
+    "lint": null,
+    "lint_fix": null,
+    "typecheck": null,
+    "security": null,
+    "coverage_gate": null,
+    "build": null
+  },
+  "commands_verified": {
+    "test_all": {
+      "exit": 0,
+      "at": "2026-12-19",
+      "proof": "real",
+      "command": "python3 -m unittest discover -s tests"
+    },
+    "test_one": {
+      "exit": 0,
+      "at": "2026-12-19",
+      "proof": "real",
+      "command": "python3 -m unittest tests/test_discovery_check.py"
+    }
+  },
+  "paths": {
+    "plans": ".shipit/plans",
+    "tasks": ".shipit/tasks",
+    "rules": ".shipit/rules",
+    "src": ["skills", "references"],
+    "tests": ["tests", "evals"]
+  },
+  "tests": {
+    "framework": "unittest",
+    "location": "mirrored",
+    "naming": "test_*.py",
+    "kinds": ["unit"],
+    "coverage_gates_merge": false
+  },
+  "layers": [
+    {
+      "key": "skills",
+      "dirs": ["skills"],
+      "exemplar": "skills/run/SKILL.md:1",
+      "test_kind": "unit",
+      "rule": ".shipit/rules/skills.md"
+    },
+    {
+      "key": "references",
+      "dirs": ["references"],
+      "exemplar": "references/decision-boundaries.md:1",
+      "test_kind": null,
+      "rule": ".shipit/rules/references.md"
+    },
+    {
+      "key": "evals",
+      "dirs": ["evals"],
+      "exemplar": "evals/run-scenarios.md:1",
+      "test_kind": null,
+      "rule": ".shipit/rules/evals.md"
+    }
+  ],
+  "tracker": {
+    "adapter": "plane",
+    "workspace": "kodim-tech",
+    "issue_pattern": "KICKOFF-\\d+",
+    "branch_from_tracker": false,
+    "create": {
+      "supported": true,
+      "team": null,
+      "project": "KICKOFF",
+      "initial_state": "Backlog",
+      "default_labels": [],
+      "epic_kind": "parent-issue",
+      "fields": {
+        "priority": "priority",
+        "size": null
+      }
+    }
+  },
+  "graph": {
+    "tool": "graphify",
+    "out": "graphify-out",
+    "query": "graphify query \"{q}\"",
+    "path": "graphify path \"{a}\" \"{b}\"",
+    "explain": "graphify explain \"{node}\"",
+    "update": "graphify update ."
+  },
+  "markers": {
+    "debt": "ponytail:"
+  },
+  "companions": {
+    "ponytail": "present",
+    "graphify_cli": "present",
+    "graphify_graph": "present",
+    "caveman": "absent"
+  },
+  "worktree": {
+    "enabled": false,
+    "root": "../worktrees/kickoff",
+    "base": "main",
+    "link": [],
+    "share_graph": true,
+    "setup": null,
+    "credentials": null,
+    "database": null
+  },
+  "qa": {
+    "serve": null,
+    "url": null
+  },
+  "ci": {
+    "config": null,
+    "required_jobs": []
+  },
+  "unknown": ["qa.serve"]
+}
