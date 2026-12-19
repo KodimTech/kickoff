@@ -1,13 +1,20 @@
 ---
 name: discovery
+model: claude-opus-5-5
+effort: medium
 description: Use to understand a product opportunity before defining it — a new idea, a customer problem, an existing product's positioning, new customer evidence, or "continue discovery" ("I want to build X", "small businesses lose customers because…", "I interviewed five customers", "analyze the current product's opportunity"). Interviews like a Senior PM, separates customer evidence from founder belief, and keeps `.kickoff/product/vision.md`, `users.md` and `.kickoff/research/`. Quick by default, deep on request. Not for the PRD or requirements (`define`, `prd`), MVP scope (`mvp`), tickets or code.
 metadata:
+  codex_direct_model: gpt-6.3-astra
+  codex_direct_reasoning_effort: low
   input: an idea, a problem, new evidence, or nothing (resume)
   output: .kickoff/product/vision.md, .kickoff/product/users.md, .kickoff/research/*
   writes_product_code: false
 ---
 
 # kickoff discovery
+
+The model settings above are for direct launches only. When handed a
+`kickoff-brief`, stay in the calling session. Never start a nested CLI.
 
 Take an idea, a problem or an existing product to an opportunity the user
 understands: who it is for, what fails for them today, what they do instead,

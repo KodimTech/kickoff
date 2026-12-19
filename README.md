@@ -71,6 +71,31 @@ never contacts customers, publishes or spends on your behalf.
 How it works: `skills/discovery/SKILL.md` and its `references/`. Acceptance
 scenarios: `evals/discovery-scenarios.md`.
 
+### Direct discovery models
+
+In Claude Code, `/kickoff:discovery` requests Opus 5.5 at medium effort for
+the invocation turn. To keep both for follow-up answers, start the session
+with `claude --model claude-opus-5-5 --effort medium` before invoking the
+skill.
+
+In Codex, launch from the product directory with a local kickoff checkout
+to use GPT-6.3 Astra at low reasoning effort for the interview:
+
+```sh
+/path/to/kickoff/bin/kickoff-discovery "I want to build an AI app for restaurants."
+```
+
+With only the Codex plugin installed, use the equivalent CLI invocation:
+
+```sh
+codex --model gpt-6.3-astra -c 'model_reasoning_effort="low"' '$kickoff:discovery I want to build an AI app for restaurants.'
+```
+
+Codex selects the model at session start. The skill's `codex_direct_*`
+metadata describes the launch settings for integrations. Calling
+`$kickoff:discovery` in an existing session keeps its current settings.
+Discovery delegated by `run` stays in the caller's session on both platforms.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
