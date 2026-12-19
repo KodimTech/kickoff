@@ -136,6 +136,18 @@ class CheckTest(unittest.TestCase):
         p1, *_ = self.run_check(**{"product/vision.md": vision})
         self.assertTrue(p1.startswith("P1: missing — today's alternative"), p1)
 
+    def test_unresolved_today_keeps_p1_open(self):
+        for today in ("TBD", "revisan el teléfono entre mesas (proposed)."):
+            vision = DOCS["product/vision.md"].replace("revisan el teléfono entre mesas.", today)
+            p1, *_ = self.run_check(**{"product/vision.md": vision})
+            self.assertTrue(p1.startswith("P1: missing — a confirmed alternative"), p1)
+
+    def test_proposed_primary_problem_keeps_p1_open(self):
+        vision = DOCS["product/vision.md"].replace("(HYP1, EV1).", "(HYP1, EV1) (proposed).")
+        p1, *_ = self.run_check(**{"product/vision.md": vision})
+        self.assertEqual(p1, "P1: missing — a confirmed primary problem "
+                             "(product/vision.md has it TBD, TODO or (proposed))")
+
     def test_proposed_primary_segment_keeps_p1_open(self):
         users = DOCS["product/users.md"].replace("(primary)", "(primary) (proposed)")
         p1, *_ = self.run_check(**{"product/users.md": users})

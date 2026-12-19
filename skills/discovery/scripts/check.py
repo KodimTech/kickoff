@@ -30,6 +30,7 @@ BASIS = re.compile(r"(founder statement|proposed|EV\d+(\s*,\s*EV\d+)*|\(?inferre
 REF = re.compile(r"\b(SEG|HYP|EXP|EV|D)(\d+)\b")
 ENTRY = re.compile(r"^##\s+(SEG|HYP|EV|EXP)(\d+)\b(.*)$")
 PLACEHOLDER = re.compile(r"<(?!https?:|/|!--|br\b)[^<>\n]{1,80}>")
+UNRESOLVED = re.compile(r"\b(TBD|TODO)\b|\(proposed\)")  # open questions per workflow-states.md
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\+\d[\d\s().-]{7,}\d")
 
 
@@ -243,10 +244,14 @@ def p1(repo, docs):
         today and re.search(r"(?:^|\n)#[^\n]*\n((?:(?!#)[^\n]*\n)*?)Today:", vision[:today.end()]))
     if not today:
         missing.append("today's alternative (Today: in product/vision.md)")
+    elif UNRESOLVED.search(today.group(1)):
+        missing.append("a confirmed alternative (Today: in product/vision.md is TBD, TODO or (proposed))")
     if not primary or not primary.group(1).strip():
         missing.append("the primary problem (product/vision.md, before Today:)")
     elif not re.search(r"\b(HYP|EV)\d+", primary.group(1)):
         missing.append("an EV or HYP reference for the primary problem")
+    elif UNRESOLVED.search(primary.group(1)):
+        missing.append("a confirmed primary problem (product/vision.md has it TBD, TODO or (proposed))")
     seg = [e for e in entries(users) if e[0] == "SEG" and primary_heading(e[2])]
     if not seg:
         missing.append("a primary segment (## SEG<n>. … (primary) in product/users.md)")
