@@ -9,6 +9,7 @@ per integrity error; exits 1 when there are errors. Formats:
 enumerated values, which stay in English in every document language.
 Standard library only; never writes.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -228,8 +229,8 @@ def legacy(repo):
     other = [p for p in (".shipit/product/prd.md",) if (repo / p).exists()]
     config = repo / ".kickoff/config.json"
     if config.exists():
-        other += re.findall(r'"path"\s*:\s*"([^"]+)"\s*,\s*"covers"\s*:\s*"(?:vision|users|prd)"',
-                            config.read_text(encoding="utf-8"))
+        sources = json.loads(config.read_text(encoding="utf-8")).get("sources", [])
+        other += [s["path"] for s in sources if s.get("covers") in {"vision", "users", "prd"}]
     return other
 
 
@@ -237,7 +238,7 @@ def p1(repo, docs):
     vision, users = docs.get("product/vision.md", ""), docs.get("product/users.md", "")
     missing = []
     # The primary problem is the text before `Today:` in its section, or the **Primary.** paragraph.
-    today = re.search(r"^Today:\s*(.+)$", vision, re.M)
+    today = re.search(r"^Today:[ \t]*(\S.*)$", vision, re.M)
     primary = re.search(r"^\*\*Primary\.\*\*\s*(.+(?:\n(?!Today:).+)*)", vision, re.M) or (
         today and re.search(r"(?:^|\n)#[^\n]*\n((?:(?!#)[^\n]*\n)*?)Today:", vision[:today.end()]))
     if not today:
@@ -249,6 +250,8 @@ def p1(repo, docs):
     seg = [e for e in entries(users) if e[0] == "SEG" and primary_heading(e[2])]
     if not seg:
         missing.append("a primary segment (## SEG<n>. … (primary) in product/users.md)")
+    elif any("(proposed)" in e[2] for e in seg):
+        missing.append("a confirmed primary segment (product/users.md has it (proposed))")
     # A conflict mark anywhere in the problem's section or the primary segment's entry keeps P1 open.
     conflict = re.compile(r"(?:\(|;)\s*conflict:")
     if any(m and conflict.search(section_at(vision, m.start(1))) for m in (primary, today)):

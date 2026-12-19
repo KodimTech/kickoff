@@ -78,9 +78,11 @@ learning: the next question is the one that removes the most uncertainty.
   user. Rewording, reordering, filling an empty format field, refreshing a
   date or restating the same conclusion is not a change. The same inputs
   leave every file byte for byte as it was.
-- A legacy or adopted document that covers a topic stays the authoritative
-  copy: link to it and write only what it lacks. Never edit, copy or migrate
-  it; adopting it is the user's yes, collected by `run`.
+- An adopted source (`.kickoff/config.json` `sources`) or the PRD `prd`
+  wrote at `.shipit/product/prd.md` stays the authoritative copy of what it
+  covers: link to it and write only what it lacks. Any other legacy document
+  is an inferred input (`(inferred: <path>)`) until adopted; adopting it is
+  the user's yes, collected by `run`. Never edit, copy or migrate either.
 - A change to confirmed content — the primary segment, the primary problem
   or the value proposition — is a material decision. The user's request
   opens it; it is not the yes. First ask what motivates it and show what it

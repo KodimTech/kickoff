@@ -130,6 +130,22 @@ class CheckTest(unittest.TestCase):
         users = DOCS["product/users.md"].replace("Roles:", "Who: dueños (D1; conflict: EV1 vs D1)\nRoles:")
         self.assertIn("missing — a resolved conflict", self.run_check(**{"product/users.md": users})[0])
 
+    def test_empty_today_does_not_count(self):
+        vision = DOCS["product/vision.md"].replace("Today: revisan el teléfono entre mesas.\n",
+                                                   "Today:\n## Propuesta\n\nAhorra tiempo.\n")
+        p1, *_ = self.run_check(**{"product/vision.md": vision})
+        self.assertTrue(p1.startswith("P1: missing — today's alternative"), p1)
+
+    def test_proposed_primary_segment_keeps_p1_open(self):
+        users = DOCS["product/users.md"].replace("(primary)", "(primary) (proposed)")
+        p1, *_ = self.run_check(**{"product/users.md": users})
+        self.assertEqual(p1, "P1: missing — a confirmed primary segment (product/users.md has it (proposed))")
+
+    def test_adopted_source_found_whatever_the_key_order(self):
+        config = '{"sources": [{"covers": "prd", "path": "docs/product/prd.md"}]}'
+        p1, *_ = self.run_check(**{"config.json": config, "product/vision.md": None})
+        self.assertIn("also judge docs/product/prd.md", p1)
+
     def test_status_rests_on_linked_evidence(self):
         hyps = DOCS["research/hypotheses.md"]
         *_, errs = self.run_check(**{"research/hypotheses.md": hyps.replace(

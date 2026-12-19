@@ -86,8 +86,8 @@ Principles: <…> · Non-goals: <…>
 ```
 
 Only the sections that have content appear. Statements carry the marks of
-`knowledge-base.md § Classification`; a legacy source that already covers a
-section is linked there — a Markdown link to its section, such as
+`knowledge-base.md § Classification`; an authoritative source that already
+covers a section (`../SKILL.md § Writing`) is linked there — a Markdown link to its section, such as
 `[PRD § Problem](../../.shipit/product/prd.md#1-problem)` — instead of
 restated.
 
