@@ -4,7 +4,7 @@
 # Test kind: unit
 
 Framework: `unittest`
-Location: `mirrored` (`tests/` for `skills/*/scripts/`) · Naming: `test_*.py`
+Location: `mirrored` (`tests/` for `skills/*/scripts/` and `evals/audit.py`) · Naming: `test_*.py`
 Exemplar: `tests/test_discovery_check.py:1`
 Run one: `python3 -m unittest tests/test_discovery_check.py`
 

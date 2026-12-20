@@ -5,7 +5,7 @@
 
 Directories: `evals/`
 Exemplar: `evals/run-scenarios.md:1`
-Test kind: `none`
+Test kind: `unit` → `rules/tests/unit.md` (`evals/audit.py` only)
 
 ## What lives here
 
@@ -21,6 +21,9 @@ a record of what was actually run.
   **Writes**, **Status**, **Next**, **Prohibited** — `evals/run-scenarios.md:16`.
 - `## Executed checks` records only what was really run —
   `evals/run-scenarios.md:273`.
+- `evals/audit.py` is eval tooling: it decides, over a saved run directory, the
+  Must criteria code can decide. Its test is `tests/test_audit.py`. A
+  scenarios file's preamble says which criteria it decides; the rest is read.
 
 ## Rules
 
@@ -30,3 +33,10 @@ a record of what was actually run.
    `evals/discovery-scenarios.md:8-10`.
 3. Evals are run by the maintainer; an agent writes or updates scenarios but
    does not run them or report them as passed.
+4. A scenarios file states its run rule: two runs per model, a third only when
+   they disagree on a Must criterion; on a change run the scenarios whose
+   guarded risk it touches, with the full set and holdouts before a merge;
+   iterate on the cheapest model and run the full matrix once before a merge
+   — `evals/discovery-scenarios.md § How to score`.
+5. A Must criterion that code can decide goes in `evals/audit.py` and its
+   test, not in the reading; a judgment stays in prose.
