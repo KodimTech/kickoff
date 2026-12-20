@@ -31,7 +31,7 @@ Test shape per kind lives in [rules/tests/unit.md](rules/tests/unit.md).
 
 | Convention | Exemplar | How to apply |
 | --- | --- | --- |
-| Only scripts get unit tests; skill text is covered by eval scenarios | `tests/test_discovery_check.py:8` | A new script gets `tests/test_<script>.py`; a skill behaviour gets a scenario |
+| Only scripts get unit tests (skill scripts and `evals/audit.py`); skill text is covered by eval scenarios | `tests/test_discovery_check.py:8`, `tests/test_audit.py:1` | A new script gets `tests/test_<script>.py`; a skill behaviour gets a scenario |
 | Evals are specifications run by the maintainer, not by CI | `evals/run-scenarios.md:3` | Write or update the scenario; do not claim it was run |
 
 ## Branch and commit

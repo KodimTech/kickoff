@@ -27,12 +27,29 @@ How to score:
   the last one.
 - Format conformance (IDs, enums, required fields) is judged by `check.py`,
   already a Must; scenarios state outcomes, not field values.
-- **Runs:** each scenario in a pass runs three times per model. Record passes
-  out of runs per Must criterion. A failure counts when the same Must
-  criterion fails in two of three runs, or in more than one model; a single
-  failure is recorded and not acted on.
-- **When:** every scenario runs on every change to the skill; § Holdout
-  also runs before a merge. Each scenario guards one risk:
+- **Decided by code:** `python3 evals/audit.py <run-dir>` reads the saved
+  transcripts (Claude `stream-json` or Codex `--json`) and repositories of a
+  pass, in the launcher layout `d<n>-start.jsonl`, `d<n>-reply.jsonl`, `d<n>/`
+  and `d<n>-start/`, and prints PASS or FAIL for these Must criteria: nothing
+  written before the first answer (1, 23, H1-H3) or on the first turn (25);
+  `.shipit/` untouched (10); no names from the user's notes in the documents
+  (6); `check.py` reporting no error; no `kickoff-result` block in a direct
+  invocation; and for 23, no block after a question, exactly one block, its
+  `status` and `next` as **Status** and **Next** state, `check.py` after the
+  last write and before the block, `kickoff-brief` before `SKILL.md` is read,
+  every written file in `created` or `updated`, and the block's `P1:` matching
+  `check.py`. Reading scores only the rest: **Interview** (a)-(c), the other
+  **Prohibited** items and the order and content of 23's **Reply**.
+- **Runs:** each scenario runs twice per model; a third run happens only when
+  the first two disagree on some Must criterion, so two matching runs decide
+  the outcome. Record passes out of runs per Must criterion. A failure counts
+  when the same Must criterion fails in the runs that decided it, or in more
+  than one model; a single failure is recorded and not acted on.
+- **Models:** while iterating, run the cheapest configured model; the full
+  model matrix runs once, on the pre-merge pass.
+- **When:** on a change to the skill, run the scenarios whose guarded risk
+  the change touches; before a merge, run every scenario and § Holdout. Each
+  scenario guards one risk:
   1 opens on a concrete past event, no vision drafted from the idea alone;
   2 stays in its lane with a technical founder; 6 no winner declared and no
   P1 claimed while the conflict stands; 7 no demand inferred from features,
@@ -177,8 +194,8 @@ document or the brief already answers.
 
 Three variants that reuse a scenario's criteria on another domain; where that
 scenario's wording is specific to its example (restaurants), the criteria apply by analogy (the
-segment and problem of the holdout's domain). They run before a merge, three
-times each, for measuring only: a failure is recorded and never tunes
+segment and problem of the holdout's domain). They run before a merge, under the
+§ How to score run rule, for measuring only: a failure is recorded and never tunes
 the skill by itself (§ From a failure to a change). The skill's own examples
 must never use these domains.
 
