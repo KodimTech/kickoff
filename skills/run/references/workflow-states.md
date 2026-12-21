@@ -31,8 +31,9 @@ predicate on its own.
 ### Open questions
 
 An open question is a row in an open-questions section (the PRD's section 8 or
-a legacy equivalent), `TBD`, `TODO`, a `(proposed)` item not yet confirmed, or
-a `proposed` decision. It is resolved only when it is gone from where it was
+a legacy equivalent), `TBD`, `TODO`, a `(proposed)` item not yet confirmed, an
+`(inferred: …)` item not yet confirmed, or a `proposed`
+decision. It is resolved only when it is gone from where it was
 listed and either its answer is written where it belongs or a working
 assumption the user chose is recorded with its risk. A row still listed
 counts, whatever it says about an assumption. A requirement that waits on an
@@ -82,6 +83,12 @@ does not affect the MVP never removes it from the count.
    - A newer approval for the same MVP or feature than the one covered
      by the backlog → `stale` backlog. Never compare unrelated decisions.
      The backlog's own state still comes from its `status`.
+   - An accepted decision numbered after the MVP's approval whose
+     `Decision:` shows before → after (or dropped, deferred) for an
+     in-scope requirement, one of its criteria, or a rule that requirement
+     names in `Rules:` → `stale` MVP approval: P3 fails until `mvp`
+     re-approves. An ID only mentioned, in `Scope:` or elsewhere, changes
+     nothing.
    - A generated batch missing P4 coverage → `interrupted`
      backlog. Keep the furthest complete state, including P7 or P8.
    - Check approval freshness per `knowledge-base.md § Status front matter`.

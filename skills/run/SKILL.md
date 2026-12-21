@@ -40,9 +40,10 @@ installed.**
 4. **Route** per `routing.md § Rules`. When resuming definition for an
    eligible `.shipit/product/prd.md` (§ Skill registry in `routing.md`),
    check the saved metrics section, including on dry runs:
-   - Metrics marked `(proposed)` → select `prd` even if `define` is absent.
-     In step 6 read and follow `../prd/SKILL.md` now. Let the interview
-     present the targets and non-goals for correction this turn.
+   - Metrics marked `(proposed)` → select `define` (`prd` when `define` is
+     not installed). In step 6 read and follow the selected skill's
+     `SKILL.md` now. Let the interview present the targets and non-goals
+     for correction this turn.
    - Unmarked metrics with targets and measurements → already confirmed.
      If only third-party questions remain, stop at step 5 (rule 8).
    Check installation by testing for the selected skill's sibling

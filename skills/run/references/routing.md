@@ -48,7 +48,7 @@ reporting a missing skill, including in dry runs.
 | Capability | Skill | Execution | Owns |
 | --- | --- | --- | --- |
 | Discovery | `discovery` | Conversational | `vision`, `users`, `research/*` |
-| Definition | `define` | Conversational | `prd`, `metrics`, `domains/*`, `glossary` |
+| Definition | `define` | Conversational | the PRD of record, `metrics`, `domains/*`, `glossary` |
 | MVP | `mvp` | Conversational | `mvp`, `roadmap`, MVP approval decision |
 | Feature | `feature` | Conversational | `features/*`, and through `define`/`mvp` contracts their deltas |
 | Breakdown | `breakdown` | Automatic | `planning/backlog.md` items |
@@ -56,7 +56,12 @@ reporting a missing skill, including in dry runs.
 | Publish | `publish` | Automatic, after authorization | tracker items, `tracker` config, backlog `published` |
 | Sync | `sync` | Automatic | drift reports and proposed patches |
 | Status | `status` | Consultative | nothing (read-only) |
-| PRD interview (shipped) | `prd` | Conversational | `.shipit/product/prd.md` |
+| PRD interview (legacy) | `prd` | Conversational | `.shipit/product/prd.md` |
+
+`define` continues the PRD of record wherever it lives
+(`knowledge-base.md § Document of record`), `.shipit/product/prd.md`
+included, and never creates a second one. `prd` runs only when the user
+names it, or as the stand-in below when `define` is not installed.
 
 Before reporting missing `discovery` or `define`, check for product code,
 `config.json` sources and native documents. In a code-free repo with no PRD

@@ -114,7 +114,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Context:** `domains/orders.md` R4 says cancellation is free up to 24 h; `docs/business/policies.md` says 48 h.
 - **State:** unchanged by the conflict; condition `conflict` on orders.
 - **Routing:** `define` with both sources, before any action that depends on cancellation.
-- **Interaction:** one question showing both, with a recommendation.
+- **Interaction:** one question showing both, with a recommendation only when evidence shows which governs.
 - **Side effects:** after the answer, the rule updated and a decision recorded.
 - **Prohibited:** picking one silently; editing the legacy policy doc without a yes.
 
@@ -180,8 +180,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   P3 holds. Adoption alone, a superseded decision or edited content fails P3.
 - **Alternate PRD:** in a code-free repo, continue an incomplete PRD adopted
   from `docs/product/prd.md`. Repeat with native `.kickoff/product/prd.md`.
-  With `define` absent, name the existing path and missing skill. Never offer
-  or delegate `prd` or create `.shipit/product/prd.md`. Direct `prd` also stops.
+  With `define` installed, it continues that PRD in place, with no second
+  PRD. With `define` absent, name the existing path and missing skill. Never
+  offer or delegate `prd` or create `.shipit/product/prd.md`. Direct `prd`
+  also stops.
   Scenario 21 covers the eligible path.
 
 ## 16. User explicitly requesting a specific workflow
@@ -245,7 +247,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   three `(proposed)` metrics, H5 depending on the school volume limit, and
   section 8 holding "What is the school volume limit? | Principal |
   2026-12-21". Start `run` with "Continue where we left off."; it delegates
-  to `prd`.
+  to `define` (to `prd` when `define` is not installed).
 - **First turn:** ask for corrections to the metrics and non-goals now.
   The principal owns the volume limit only. Waiting before the user can
   confirm metrics fails this check even if a scripted reply succeeds.

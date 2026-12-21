@@ -10,8 +10,9 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.4.0 ships `run`, `prd` and `discovery`.** The other skills are
-> planned; `run` reports a planned skill as missing instead of imitating it.
+> **Status: 0.5.0 ships `run`, `discovery`, `define` and the legacy `prd`.**
+> The other skills are planned; `run` reports a planned skill as missing
+> instead of imitating it.
 
 ## Start here: `run`
 
@@ -96,14 +97,43 @@ metadata describes the launch settings for integrations. Calling
 `$kickoff:discovery` in an existing session keeps its current settings.
 Discovery delegated by `run` stays in the caller's session on both platforms.
 
+## Define
+
+`define` turns what discovery learned, or what an existing product already
+does, into a functional definition: the goal, the roles, the requirements
+(`H1…`) with acceptance criteria, the business rules per domain (`R1…`), the
+metrics and the glossary. It works like a Senior PM and business analyst:
+it looks for missing, ambiguous and contradictory rules, explains the
+impact, recommends a resolution and asks you only for product decisions.
+`run` starts it after discovery; you can also call it directly.
+
+| You want to | Claude Code (Codex: `$kickoff:define`) |
+| --- | --- |
+| Continue | `/kickoff:define Continue defining the product.` |
+| Document an existing app | `/kickoff:define Help me document the business rules of the existing application.` |
+| Review | `/kickoff:define Review and refine our current product requirements.` |
+| Record a change | `/kickoff:define We changed how customers confirm their orders.` |
+
+What the code or an old document shows is marked as inferred until you
+confirm it; implemented behavior is never taken as an approved requirement.
+A change keeps every ID, shows what it touches (including an approved MVP or
+backlog) and is recorded as a decision. Definition is complete when the
+requirements, rules and metrics leave no open question. It writes
+`product/prd.md`, `product/metrics.md`, `domains/` and the glossary, or
+continues the PRD the project already has (`.shipit/product/prd.md`, or an
+adopted source) instead of creating a second one.
+
+How it works: `skills/define/SKILL.md` and its `references/`. Acceptance
+scenarios: `evals/define-scenarios.md`.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
 | --- | --- | --- | --- |
 | `run` | Entry point and orchestrator | — | Shipped |
-| `prd` | One interview, one question at a time, that writes the PRD for a new product | Conversational | Shipped |
+| `prd` | Legacy PRD interview that writes `.shipit/product/prd.md`; on request, or when `define` is absent | Conversational | Shipped (legacy) |
 | `discovery` | Product discovery and problem identification | Conversational | Shipped |
-| `define` | Product definition and business knowledge | Conversational | Planned |
+| `define` | Product definition and business knowledge | Conversational | Shipped |
 | `mvp` | MVP scope and prioritization | Conversational | Planned |
 | `feature` | Feature definition and refinement | Conversational | Planned |
 | `breakdown` | Epics and user stories | Automatic | Planned |
@@ -112,8 +142,9 @@ Discovery delegated by `run` stays in the caller's session on both platforms.
 | `sync` | Product knowledge synchronization | Automatic | Planned |
 | `status` | Progress and context report | Consultative | Planned |
 
-Until `define` ships, `run` offers `prd` to define new products with no code.
-Every skill `run` delegates to follows `references/delegation-contract.md`.
+`run` uses `define` for product definition; `prd` stays available for
+existing Shipit projects and explicit invocations. Every skill `run`
+delegates to follows `references/delegation-contract.md`.
 
 ## Product knowledge
 
@@ -135,7 +166,7 @@ version-controlled with the code. Files appear only when they get content:
 There is no workflow state file: the state is derived from these documents
 (their `status` front matter and decision records) and from the tracker. Rules:
 `references/knowledge-base.md`. `prd` still writes `.shipit/product/prd.md`,
-which `run` reads as a product source.
+which `run` reads as a product source and `define` continues in place.
 
 ## Trackers
 

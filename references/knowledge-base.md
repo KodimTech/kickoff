@@ -13,7 +13,7 @@ Default root: `.kickoff/` in the product repository.
 | Path | Holds | Written by |
 | --- | --- | --- |
 | `README.md` | One paragraph: what this folder is, link to each existing doc | the first skill that creates `.kickoff/` |
-| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish` |
+| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish`; `define` for a definition source the user adopts |
 | `product/vision.md` | Problem (primary, secondary), who feels it, current alternatives, why now, value proposition, vision | `discovery` |
 | `product/users.md` | Segments `SEG1…`, roles, who pays and who decides | `discovery` |
 | `product/glossary.md` | Domain terms (`domain-model.md`) | any skill, as terms resolve |
@@ -29,15 +29,33 @@ Default root: `.kickoff/` in the product repository.
 
 - Create a file only when it receives real content. No empty files, no empty
   folders, no placeholder sections.
-- One authoritative copy per topic. When a legacy document already covers a
-  topic and is adopted (§ Config `sources`), kickoff links to it and does not
-  create its own copy.
+- One authoritative copy per topic (§ Document of record). When a legacy
+  document already covers a topic and is adopted (§ Config `sources`),
+  kickoff links to it and does not create its own copy.
 - Product only: what and why. No architecture, stack, data models or
   implementation plans; those belong to the engineering toolkit.
 - Link related documents (`see ../product/prd.md#h3`) instead of repeating them.
 - Before changing an existing document, read it whole. Never overwrite,
   migrate, move or delete a document, legacy or not, without the user's yes.
 - Language follows `product-context.md § Language`.
+
+## Document of record
+
+Each topic has one authoritative document, found in this order:
+
+1. The `sources` entry in `config.json` that covers the topic.
+2. The native `.kickoff/` file.
+3. Written by `prd`: `.shipit/product/prd.md` for `prd`, `.shipit/glossary.md`
+   for `glossary`.
+
+- With no adopted source, a native file and its `.shipit/` counterpart both
+  present → ownership is unclear: name both and ask; never pick one.
+- Any other legacy document on the topic is an inferred input until the
+  user adopts it. Before creating a native document for a topic such a
+  document covers, propose adopting it.
+- The owning skill writes in the document of record, in place, keeping its
+  structure, headings and IDs. It never creates a second copy, and never
+  restructures, reformats or translates an existing one.
 
 ## Status front matter
 

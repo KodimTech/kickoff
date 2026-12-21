@@ -31,7 +31,7 @@ for the phase being evaluated.
 
 | Location | Usually holds |
 | --- | --- |
-| `.shipit/product/prd.md`, `.shipit/product/mvp.md` | PRD with `H…` and MVP cut (`prd` writes the PRD here) |
+| `.shipit/product/prd.md`, `.shipit/product/mvp.md` | PRD with `H…` and MVP cut (`prd` writes the PRD here; `define` continues it) |
 | `.shipit/glossary.md`, `.shipit/backlog.md` | Glossary, backlog |
 | `.konstruct/` | Engineering contract; product facts only as inferred evidence |
 | `docs/product/`, `docs/business/`, `docs/prd*`, `docs/requirements*` | PRD, business rules |

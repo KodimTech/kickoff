@@ -1,16 +1,20 @@
 # Domain model
 
-The domain's vocabulary. Owned by this file; `prd` points here instead of
-restating it.
+The domain's vocabulary. Owned by this file; `define` and `prd` point here
+instead of restating it.
 
 ## Files
 
 | Path | Holds | Written by |
 | --- | --- | --- |
-| `.shipit/glossary.md` | Canonical domain terms: definition, terms to avoid, code counterpart, relationships | `prd` |
+| `.kickoff/product/glossary.md` | Canonical domain terms: definition, terms to avoid, code counterpart, relationships | `define`, and any skill as terms resolve |
+| `.shipit/glossary.md` | The same, for a product whose PRD `prd` wrote | `prd`; `define` continues it |
 
-Committed and optional, created lazily with its first entry. An absent file is
-skipped silently, never reported as a gap. The path is fixed.
+One glossary per product: its document of record
+(`knowledge-base.md § Document of record`). A new one goes to `.shipit/`
+when the PRD of record is `.shipit/product/prd.md`, else to
+`.kickoff/product/`. Committed and optional, created lazily with its first
+entry. An absent file is skipped silently, never reported as a gap.
 
 The glossary is a glossary and nothing else: no implementation details, specs,
 plans or scratch notes. Its prose follows the language of the product docs
