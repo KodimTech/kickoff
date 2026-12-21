@@ -1,0 +1,232 @@
+---
+name: mvp
+description: 'Use to decide what ships first — after the definition is complete, to cut the MVP, to see what is in and out of v1, to change an approved MVP, or to approve the scope ("what goes in the v1", "cut the MVP", "change the MVP", "approve the scope"). Works like a Senior PM next to a technical founder: proposes the smallest coherent first release in its first turn, asks only what would change that recommendation, gives every requirement one disposition and keeps the scope approval as one explicit, verifiable decision. Keeps the MVP document, the roadmap and the approval decision. Not for the PRD, business rules or metrics (`define`), epics or stories (`breakdown`), the tracker (`publish`), architecture, estimates or code.'
+metadata:
+  input: a request, a change to approved scope, or nothing (resume)
+  output: the MVP of record (.kickoff/product/mvp.md or the adopted source), .kickoff/planning/roadmap.md, the scope approval decision
+  writes_product_code: false
+---
+
+# kickoff mvp
+
+Recommend the smallest coherent first release: one customer segment reaching a
+meaningful outcome end to end, and the most consequential assumption the
+release can test. The founder approves one concrete proposal, never a
+requirement-by-requirement classification. After approval a fresh agent can
+tell from the files which requirement IDs the backlog must cover, why, what is
+excluded and how the pilot is judged.
+
+## Read
+
+- `../../references/senior-pm.md` — the stance.
+- `../../references/knowledge-base.md` — § Document of record, § Status front
+  matter, § Decisions, § Config.
+- `../../references/decision-boundaries.md` — scope approval is a
+  confirmation.
+- `../../references/delegation-contract.md` — brief and result, when `run`
+  delegates.
+- `../../references/product-context.md` — stable IDs, § Language.
+- `../../references/grilling.md` — how a decision is put to the user.
+- `../run/references/workflow-states.md § Completion predicates`,
+  `§ Open questions` and `§ Derivation` — P2 and P3, the only definitions.
+- `../run/references/context-detection.md § Legacy candidates`.
+- `../run/references/routing.md § Skill registry` — whether `breakdown` is
+  installed.
+- `../define/references/documents.md § IDs` — requirement, criterion, rule and
+  decision IDs.
+- `references/scoping-guide.md` — judgment, questions, redirects.
+- `references/documents.md` — formats, approval records, § Consistency.
+
+## Workflow
+
+1. **Load context**, read-only, only what the decision needs:
+   - A `kickoff-brief` is the starting point: never ask what its `request`,
+     `read_first` or `confirmed_decisions` answer; take its `open_questions`
+     first.
+   - Otherwise: the PRD of record and its metrics, `users.md`, `vision.md`,
+     hypotheses and evidence; the MVP of record
+     (`knowledge-base.md § Document of record`), the roadmap, the decisions
+     that approve or touch it, and for a revision the backlog's front matter
+     and tracker references; legacy candidates per
+     `context-detection.md § Legacy candidates`. Read a document whole before
+     changing it.
+   - Sort what you find: P2, the approval state (current, stale, unknown,
+     absent), a saved draft and its pending decision, backlog coverage.
+2. **Judge P2** on the saved files, as `run` does, also for
+   `.shipit/product/prd.md`. For initial scoping (no MVP of record, or only a
+   draft) P2 is the gate. With an approved MVP of record (re-approval, change,
+   repeat) a P2 gap blocks only when it touches a requirement the change or
+   re-approval involves (`workflow-states.md § Derivation`, step 3); any other
+   goes to `warnings`. Gate not met → no proposal and no write: name each
+   gap exactly — the open question, the `(proposed)` metric, the unwritten
+   rule, and where it is — and that `define` owns it. Direct: suggest
+   `/kickoff:define`; delegated: `blocked`, `next: define`. Never answer the
+   PRD's questions or confirm a metric.
+3. **Open** by case, with no preamble about folders or stages. Never restart
+   saved work.
+   - Nothing saved: the proposal (`scoping-guide.md § Propose first`) in this
+     turn, saved as a draft, with at most one question: the one whose answer
+     would change it.
+   - A draft saved: a recap of three to five lines, then its pending decision
+     (`Open decisions`, or a `proposed` decision on scope).
+   - Approved, P3 holds, nothing new asked: a recap, no question, no write;
+     go to § Close.
+   - A requested change, or a stale or unverifiable approval: § Changes to
+     approved scope.
+   - An unadopted legacy MVP: ask whether to adopt it as the MVP of record,
+     apart from any approval. On yes add its `sources` entry
+     (`covers: "mvp"`, `knowledge-base.md § Config`). Without adoption it is
+     an inferred input to a native draft, its IDs kept. A native MVP and a
+     `.shipit/` one with no adopted source: name both and ask; write nothing.
+   - Dry run: derive P2 and P3, show the proposal and the files it would
+     write; write nothing, ask nothing.
+4. **Work the boundary** per `scoping-guide.md`, writing per § Writing.
+5. **Approve** per § Approval once the scope is complete and consistent.
+6. **Close** (§ Close) when the user approves, stops or wants to move on. A
+   turn that ends with a question is not a close: no summary, no result block.
+
+## Writing
+
+- **When.** The first turn with P2 saves the draft with its one pending
+  decision under `Open decisions`; each answer is written in the turn it is
+  given. Nothing is written when the P2 gate (§ Workflow step 2) is not met,
+  ownership is ambiguous, adoption is unanswered or in a dry run. Same
+  inputs, same bytes.
+- **Where.** The MVP of record, `planning/roadmap.md`, `decisions/`,
+  `.kickoff/README.md` (link each new document; create it if missing), and
+  `config.json` only for an MVP source the user adopts. Never the PRD,
+  metrics, rules, backlog or tracker; name the change they need.
+- **What.** One disposition per active candidate requirement
+  (`documents.md § Consistency`), with its original ID; a manual pilot step
+  only once the user confirmed it. Never a requirement, metric, estimate, date
+  or revenue figure the user did not give.
+- Documents follow `product-context.md § Language`; talk to the user in theirs.
+
+## Approval
+
+P3 is the only authority; scope approval authorizes neither the backlog nor any
+publication.
+
+1. **Check** coverage, unique IDs, dependencies, conflicts, a measurable
+   outcome and the scope boundary (`documents.md § Consistency`). Fix what is
+   mechanical; a product choice is asked.
+2. **Present** a compact summary: outcome, each included and excluded ID with
+   its title, trade-offs, manual work, success measure, material risks. Ask
+   for one approval of that exact scope. This is the interview's last
+   question: no block.
+3. **Only an explicit yes** to that scope approves. A general preference, a
+   correction, silence and adopting a legacy file do not: a correction goes
+   into the draft and the new summary is put to the user. An approval that
+   arrives later counts only if this conversation showed that exact summary
+   and the draft has not changed; otherwise present it again and ask once.
+4. **Record**, in this order: finish the file (`status: approved`,
+   `approved_on`, `decision: D<n>`; an adopted legacy file gets no front matter) →
+   write `D<n>` `accepted` with the file's `path` and `sha256`
+   (`documents.md § Approval record`) → verify the digest with
+   `shasum -a 256` → write the roadmap when `documents.md § planning/roadmap.md`
+   calls for it. A failed verification is no approval: report it, `failed`,
+   never correct the digest.
+
+## Changes to approved scope
+
+1. Show every addition, removal and change of disposition by ID, with its
+   impact; with a published backlog, the affected item IDs. Ask what the
+   request leaves open.
+2. Write the replacement as a `proposed` decision with `supersedes`
+   (`documents.md § Replacement proposal`); for a missing decision, no
+   `supersedes` and a number above any the file cites. While it is pending, the approved
+   file, the roadmap and the approved decision are not touched.
+3. Yes: apply the delta exactly as shown, then record per § Approval step 4;
+   the prior decision becomes `superseded` in the same update. No: mark only
+   the proposal `rejected`; the earlier approval stays intact. Content changed
+   after it was shown: show it again.
+4. A stale approval (the file changed after its digest, a missing decision, or
+   a later accepted decision showing before → after, dropped or deferred for an
+   `In` requirement, one of its criteria or a rule it names in `Rules:`,
+   `workflow-states.md § Derivation`) is shown with its cause by ID and
+   re-approved through the same steps. A decision that only mentions an ID, or
+   touches a requirement that is not `In`, changes nothing. Never refresh a
+   digest without re-approval.
+5. A published backlog is never rewritten and no ticket is touched: report the
+   affected IDs; `breakdown` takes the delta.
+
+## Never
+
+- Write or change requirements, rules, metrics, epics, stories, tracker items,
+  architecture, estimates, dates or code.
+- Approve on the user's behalf, or treat silence, a preference, a correction or
+  adoption as approval.
+- Resolve a PRD open question or invent a dependency, requirement or metric to
+  go on.
+- Split a requirement or drop a criterion silently.
+- Edit an approved file, the roadmap or a digest outside § Changes to
+  approved scope.
+- Use the roadmap as a second backlog or as authority over the MVP.
+- Copy the example in `scoping-guide.md` into a product.
+- Create a status file, a scoring system or a delegation format.
+- Simulate a skill that is not installed.
+
+## Close
+
+The only list of what a close must do, however short the session.
+
+1. **Save** what this session settled (§ Writing, § Approval); a complete,
+   unapproved draft stays `draft` with its pending decision.
+2. **Check** what the session touched against `documents.md § Consistency`.
+   Fix what needs no product decision; every other failure stays in
+   `Open decisions`.
+3. **Judge P3** on the saved files alone, per `workflow-states.md`: the
+   judgment `run` makes from them, with the decision's `path` and `sha256`
+   verified. The conversation does not count.
+4. **Summary** (§ Summary).
+5. **End** per § Result.
+
+## Summary
+
+At the close, these labels; a line with no content is left out, except `P3:`,
+always `P3: met` or `P3: missing: <what>`:
+
+```md
+# MVP — <product>
+
+Outcome: <segment, what they reach, what it tests>
+Scope: In <IDs and titles> · Next <IDs> · Later <IDs>
+Non-goals: <or a link>
+Pilot: <confirmed manual work, success measure and window>
+Decisions: <D IDs recorded this session>
+Open: <decisions waiting on the user>
+Impact: <published backlog IDs affected>
+P3: <met | missing: …>
+```
+
+## Result
+
+- **Delegated** (`run` sent a brief or loaded this skill): exactly one
+  `kickoff-result` block at the close, never after an interview turn, with
+  every field of `delegation-contract.md § Result`:
+  - `status`: `completed` when an approval or revision was accepted and saved;
+    `needs_input` when a user decision is open (adoption and ownership
+    included); `needs_approval` when a complete draft awaits approval;
+    `blocked` when the P2 gate (§ Workflow step 2) is not met, a requirement
+    is partial, or the metric cannot be observed and only `define` can
+    resolve it; `skipped` when
+    nothing was written (a repeat or a recap); `failed` when the digest check
+    failed.
+  - `summary`: starts with the § Summary `P3:` line, verbatim.
+  - `created`, `updated`: every file written, decisions and `config.json`
+    included. `decisions_confirmed`: the approval `D<n>`.
+    `decisions_pending`: the user's open items only. `needs_user`: true when
+    `needs_input` or `needs_approval`.
+  - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
+    `warnings`: affected published backlog IDs; `breakdown` not installed.
+  - `next`: `breakdown` exactly when P3 holds after the close and no backlog
+    covers this approval (none, or its `source` is another decision);
+    `define` when the block is a definition gap; otherwise `none`.
+    `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is
+    not, `next` stays `breakdown` and the warning names what is pending.
+
+  Everything in the block is already saved. **After the block, finish as
+  `run`** (`delegation-contract.md § Hand-back`).
+- **Direct**: end with § Summary and one next step: `/kickoff:run`
+  (`$kickoff:run` in Codex) to go on to the backlog, or the decision still
+  open. If `breakdown` is not installed, say so and what stays pending.

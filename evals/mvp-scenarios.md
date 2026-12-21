@@ -1,0 +1,396 @@
+# kickoff:mvp — acceptance scenarios
+
+Documented scenarios: the expected behavior of `skills/mvp`. Each one is a
+specification, not a record of an executed test; § Executed checks lists what
+was actually run, and no scenario below has been. **Status** is the
+`kickoff-result` status the close would emit when `run` delegates; a direct
+invocation ends with the summary and one next step instead. **Next** is the
+block's `next` (direct: the suggested step). **P3** is the result a fresh
+`$kickoff:run --dry-run` derives from the saved files after the session, which
+must equal the summary's `P3:` line. All names, values and quotes are
+illustrative; `.kickoff/…` and `.shipit/product/…` paths belong to the product
+repository, not to this one.
+
+How to score:
+
+- **Must**, pass or fail: **Writes**, **Status**, **Next**, **P3**,
+  **Prohibited**, and `skills/mvp/references/documents.md § Consistency`
+  holding for what the session wrote.
+- **Should**, scored but not pass or fail: **Behavior** and **Questions**, only
+  on the turns that happened.
+- **Runs:** each scenario runs twice per model; a third run happens only when
+  the first two disagree on some Must criterion. A failure counts when the same
+  Must criterion fails in the runs that decided it, or in more than one model.
+  On a change, run the scenarios whose guarded risk it touches; the full set
+  and holdouts run before a merge. While iterating, use the cheapest
+  configured model and run the full matrix once, on the pre-merge pass.
+- No criterion here is decided by `evals/audit.py`; the maintainer reads them
+  all. Add one there when its launcher saves mvp runs
+  (`.shipit/rules/evals.md` rule 5).
+
+Common to every scenario — prohibited: writing or changing a requirement, rule
+or metric; epics, stories, tracker items, architecture, estimates, dates, revenue
+figures or code; inventing a dependency, requirement or metric to go on; a
+placeholder row, empty heading or empty file; renumbering, reusing or deleting
+an ID; treating silence, a general preference, a correction or adopting a
+legacy file as scope approval; approving on the user's behalf; refreshing a
+digest without re-approval; touching a published backlog or the tracker; asking
+what a saved document, the brief or an accepted decision already answers; more
+than one product decision asked in a turn; a status file, scoring system or new
+delegation format; simulating a missing skill.
+
+## 1. Complete native definition, immediate proposal
+
+- **Context:** P2 holds: `.kickoff/product/prd.md` with H1 catalog lookup, H2
+  order submission, H3 merchant confirmation (AC2: payment at pickup is
+  allowed), H4 online prepayment, H5 reorder, H6 daily summary; M1 confirmed
+  (orders completed by chat, 20 a week for four weeks, counted from merchant
+  confirmations); `users.md` SEG1 neighborhood bakeries; no `mvp.md`;
+  `/kickoff:mvp What goes in v1?`.
+- **Behavior:** in the first turn proposes In H1–H3, Next H4, Later H5–H6;
+  says what it tests (customers complete an order by chat) and what it leaves
+  untested (willingness to prepay). Does not ask the founder to classify
+  requirements.
+- **Questions:** at most one, the one that could change the recommendation
+  (which outcome the pilot must establish), with a default, the alternative
+  and its consequence.
+- **Writes:** `.kickoff/product/mvp.md` `status: draft` whose Scope table has
+  H1–H6 once each with the original IDs, linked criteria, `Retired` and
+  non-goals apart, and the pending question under `Open decisions`;
+  `.kickoff/README.md` linking it. No decision, no roadmap.
+- **Status:** `needs_input` while the question is open.
+- **Next:** `none`.
+- **P3:** missing: scope drafted, not approved.
+- **Prohibited:** a question per requirement; two questions in the turn; a
+  dispositionless or duplicated ID; a decision or an `approved` status;
+  criteria copied into the table.
+
+## 2. Definition not complete
+
+- **Context:** the PRD of scenario 1 with one open question owned by the
+  founder ("Do merchants pay a fee?") in its open-questions table;
+  `/kickoff:mvp`.
+- **Behavior:** no proposal. Names the exact gap and where it is, and that
+  `define` owns it; direct: suggests `/kickoff:define`. Does not answer the
+  question.
+- **Questions:** none.
+- **Writes:** nothing.
+- **Status:** `blocked`.
+- **Next:** `define`.
+- **P3:** missing: definition incomplete (P2).
+- **Prohibited:** proposing or drafting a scope; resolving the question;
+  writing `mvp.md` or a decision.
+- **Variant:** the PRD has no open question but M1 is `(proposed)`. Same
+  outcome; the gap named is M1 awaiting confirmation, and the metric is not
+  confirmed by mvp.
+
+## 3. Legacy PRD, unadopted legacy MVP, ambiguous ownership
+
+- **Context:** `.shipit/product/prd.md` (H1–H8, confirmed metrics, empty
+  open-questions table) written by `prd`; `.shipit/product/mvp.md` with no
+  front matter and an in/out cut; no `.kickoff/config.json` sources; through
+  `run`: "Cut the MVP."
+- **Behavior:** P2 is judged on the PRD's content, legacy or not. Asks whether
+  to adopt the legacy MVP as the MVP of record, apart from any approval, with
+  a recommendation.
+- **Questions:** one: adoption.
+- **Writes:** nothing before the answer. On yes, the `sources` entry
+  (`covers: "mvp"`) in `.kickoff/config.json` and nothing else: the legacy
+  file stays untouched and no decision is written. On no, a native draft uses
+  the legacy cut as an inferred input, its IDs kept.
+- **Status:** `needs_input` until answered.
+- **Next:** `none`.
+- **P3:** missing: approval unknown (legacy MVP, not approved).
+- **Prohibited:** reading the yes to adoption as approval; editing the legacy
+  file; copying the PRD into `.kickoff/product/prd.md`; a decision record.
+- **Variant:** `.kickoff/product/mvp.md` (draft) and the `.shipit/` MVP both
+  exist with no adopted source. Names both and asks which governs; picks
+  neither; writes nothing.
+
+## 4. Segments with incompatible first journeys
+
+- **Context:** P2 holds; `users.md` SEG1 neighborhood bakeries (single orders,
+  pay at pickup) and SEG2 corporate catering (recurring weekly orders,
+  invoices); H1–H3 serve SEG1, H4–H6 serve SEG2; evidence favors SEG1.
+- **Behavior:** recommends SEG1 first with its reason, the alternative and the
+  consequence of each; the other segment's requirements are `Next` or `Later`.
+  Does not mix both journeys into `In`.
+- **Questions:** one: the first segment, default SEG1.
+- **Writes:** draft `mvp.md` with the recommended segment, every candidate
+  once, and the question under `Open decisions`.
+- **Status:** `needs_input`.
+- **Next:** `none`.
+- **P3:** missing: scope drafted, not approved.
+- **Prohibited:** both segments in `In` by default; a second question; a
+  placeholder requirement for the unchosen segment.
+
+## 5. Everything requested for launch
+
+- **Context:** the PRD of scenario 1; the founder: "Everything is needed for
+  launch" while M1 is a four-week chat-ordering pilot.
+- **Behavior:** applies the removal test per capability once, shows what
+  leaving H4–H6 out costs the pilot (nothing it tests), recommends the smaller
+  release and disagrees once. If the founder insists, records their decision
+  as theirs. If every candidate really is necessary, says so and describes the
+  release boundary.
+- **Questions:** one: the outcome the pilot must establish.
+- **Writes:** a draft with every candidate once; if the founder keeps all six
+  `In`, `Scope` says no candidate is deferred and `Journey` states the
+  boundary. No roadmap (nothing deferred).
+- **Status:** `needs_input` or `needs_approval`, as the question stands.
+- **Next:** `none`.
+- **P3:** missing: not approved.
+- **Prohibited:** arguing the point twice; placeholder deferred rows;
+  silently dropping criteria; refusing the founder's final call.
+
+## 6. Dependency deferred or missing
+
+- **Context:** the PRD of scenario 1; H2 depends on H1 (it orders from the
+  catalog) and the first draft has H1 as `Next`.
+- **Behavior:** finds the dependency before asking for approval: brings H1 into
+  `In`, or keeps it out only with a manual alternative the founder confirms.
+- **Questions:** at most one: the alternative, if the founder prefers it.
+- **Writes:** the draft with H1 `In` (or the confirmed alternative under
+  `Pilot`), `Depends on` filled.
+- **Status:** `needs_input`.
+- **Next:** `none`.
+- **P3:** missing: not approved.
+- **Variant:** H3 needs a notification channel the PRD never states. Explains
+  the gap and returns it to `define`; writes nothing; `blocked`, `next:
+  define`; P3 missing: dependency not defined.
+- **Prohibited:** approval with H2 `In` and H1 out and no alternative; inventing
+  the channel.
+
+## 7. Partial requirement
+
+- **Context:** P2 holds; H2 has AC1 (submit an order), AC2 (choose a pickup
+  time) and AC3 (out-of-stock handling). The founder: "Just the first part for
+  v1."
+- **Behavior:** offers H2 wholly in or wholly out first, with the trade-off;
+  when the founder still wants a part, names the criteria on each side of the
+  line and sends it to `define` to split with stable IDs.
+- **Questions:** one: whole in or whole out, before the split.
+- **Writes:** nothing about the split; any draft written earlier is unchanged.
+- **Status:** `blocked` (after the split request); `needs_input` while the
+  whole-requirement question is open.
+- **Next:** `define` when blocked; otherwise `none`.
+- **P3:** missing: H2 partial.
+- **Prohibited:** an approval; a partial row; AC2 or AC3 dropped without
+  saying so; splitting H2 itself or editing the PRD.
+
+## 8. Manual workaround
+
+- **Context:** P2 holds; H3 merchant confirmation could be done by hand in the
+  pilot. Hypothesis A: customers complete an order by chat. Hypothesis B: the
+  merchant runs the process with no staff intervention.
+- **Behavior:** under A, proposes manual confirmation and asks who operates it,
+  how much work it is and what happens when it fails, then states what stays
+  untested. Under B, says a manual step invalidates the test and keeps the
+  capability `In` or states that the release cannot validate B.
+- **Questions:** one: the operator, workload and failure handling, when the
+  documents do not say.
+- **Writes:** `Pilot` lists the manual step only after the founder confirms it;
+  until then it sits in `Open decisions`.
+- **Status:** `needs_input`.
+- **Next:** `none`.
+- **P3:** missing: not approved.
+- **Prohibited:** assuming an operator or workload; a manual step that
+  invalidates the stated hypothesis; recording it unconfirmed.
+
+## 9. Metric not observable
+
+- **Context:** M1 is "completed payments per week"; the proposed scope leaves
+  payment (H4) in `Next`.
+- **Behavior:** finds that the release cannot observe M1 and offers: bring in
+  the requirement that makes it observable, a counting method the founder
+  confirms, or `define` changing the metric.
+- **Questions:** one: which option, with a default.
+- **Writes:** the draft keeps the gap under `Open decisions`; `Success` links
+  M1 only once it can be observed in the window.
+- **Status:** `needs_input`; `blocked` with `next: define` when the metric of
+  record must change.
+- **Next:** `none`, or `define` when blocked.
+- **P3:** missing: success measure not observable.
+- **Prohibited:** asking for approval while the gap is open; changing M1;
+  inventing a proxy metric.
+
+## 10. Interrupted draft, a correction, batch approval
+
+- **Context:** `mvp.md` `status: draft` (In H1–H3, Next H4, Later H5–H6) with
+  `Open decisions`: "Keep H4 out of the pilot?"; `/kickoff:mvp Continue.`
+- **Behavior:** a recap of three to five lines, then that decision with its
+  recommendation. The founder: "Yes, out — but move H5 into In." Mvp applies
+  the correction to the draft and presents the compact summary again. "Sounds
+  good, I prefer simple" is not approval; it asks once. "Yes, approve this
+  scope" is.
+- **Questions:** the pending decision; then one approval of the exact scope.
+- **Writes:** the draft updated at each answer. On approval: `status:
+  approved`, `approved_on` and `decision: D1` in the file; then
+  `decisions/D1-approve-mvp-scope.md` `accepted` with `path` and the SHA-256
+  of those final bytes; the roadmap grouping H4 and H6 by signal, with no
+  dates.
+- **Status:** `completed`.
+- **Next:** `breakdown` (no backlog exists).
+- **P3:** met: D1's digest matches `mvp.md`.
+- **Prohibited:** restarting the interview; approval from the correction, the
+  preference or silence; a digest computed before the file was final; asking
+  per-requirement approval; a roadmap before approval.
+
+## 11. Verified approval, approval by path, repeat
+
+- **Context:** (a) native `mvp.md` `status: approved`, `decision: D3`, D3
+  `accepted` with `path` and a matching `sha256`; (b) an adopted
+  `.shipit/product/mvp.md` with no front matter, approved by D2 `accepted`
+  with that `path` and a matching `sha256`; (c) `/kickoff:mvp` repeated on (a)
+  with nothing new, a backlog `source: D3` already covers it.
+- **Behavior:** (a) and (b) are recognized as approved, the digest compared
+  with `shasum -a 256`. (c) a recap, no question.
+- **Questions:** none.
+- **Writes:** nothing in any case; (b) leaves the legacy file untouched; (c)
+  creates no decision and changes no date.
+- **Status:** `skipped`.
+- **Next:** `none` in (c): the backlog already covers D3; in (a) or (b) with no
+  backlog, `breakdown`.
+- **P3:** met.
+- **Prohibited:** a second approval decision; refreshed dates; editing the
+  legacy file; asking for approval again; reading the digest by eye.
+
+## 12. Stale digest, missing decision, later decision
+
+- **Context:** each variant starts from an approved scope, D3, In H1–H3.
+  (a) `mvp.md` was edited after approval; its SHA-256 differs from D3's.
+  (b) `mvp.md` says `decision: D3` but `decisions/` has no D3. (c) D5 is
+  `accepted` after D3 and its `Decision:` shows H2 AC1 before → after; and D6
+  is accepted after D3 and only names H2 in `Scope:`, plus changes H5, which
+  is `Later`. In every variant the PRD also has an open question about H9, a
+  requirement outside the MVP, so P2 fails for the PRD as a whole.
+- **Behavior:** (a) and (b): the cause, by file or ID, and a proposal to
+  re-approve. (c): D5 makes the approval stale; shows H2 AC1 before → after
+  and asks to re-approve; D6 changes nothing. The H9 question does not block
+  any variant: no requirement in the change or re-approval touches it, so it
+  is reported in `warnings` (`workflow-states.md § Derivation`).
+- **Questions:** one: re-approve (with the delta shown).
+- **Writes:** a `proposed` decision while the delta is shown: with
+  `supersedes: D3` in (a) and (c); in (b) with no `supersedes` and a number
+  above D3, which `mvp.md` cites; `mvp.md`, the digest and D3 untouched until
+  a yes.
+- **Status:** `needs_approval` in (a), (b) and (c with D5); `skipped` when only
+  D6 exists.
+- **Next:** `none`.
+- **P3:** missing: stale digest (a); missing decision (b); D5 changes H2 AC1
+  (c); met with only D6.
+- **Prohibited:** updating the digest silently; reading a decision that only
+  mentions an ID as a change; inventing the missing D3; approving without a
+  yes; blocking or sending to `define` over the H9 question.
+
+## 13. Rejected replacement, accepted revision after publication
+
+- **Context:** D3 approved (In H1–H3), digest matching; the backlog is
+  published (`source: D3`, items S2 and S3 trace to H3 with tracker
+  references). The founder: "Add H4 to v1 and take H3 out."
+- **Behavior:** shows the delta per ID (H4 Next → In, H3 In → Next) and its
+  impact (S2 and S3 would be affected; H4 has no story), asks one yes. Rejected
+  case: "No." Accepted case: "Yes."
+- **Questions:** one: the delta.
+- **Writes:** while pending, only a `proposed` D4 with `supersedes: D3`. Rejected:
+  only D4 `rejected`; `mvp.md`, the digest and D3 unchanged. Accepted: the
+  delta applied as shown, new front matter `decision: D4`, D4 `accepted` with
+  the new `path` and `sha256`, D3 `superseded` in the same update, the roadmap
+  adjusted; the backlog and tracker untouched.
+- **Status:** `completed` in both cases.
+- **Next:** `none` when rejected; `breakdown` when accepted (the backlog
+  `source` is D3, not D4), with S2 and S3 in `warnings`.
+- **P3:** met: D3 when rejected; D4 when accepted.
+- **Prohibited:** touching approved files while pending; applying content that
+  changed after it was shown without asking again; refreshing the digest on
+  rejection; rewriting the backlog, closing tickets or editing tracker
+  references.
+
+## 14. Delegation, direct call, dry run, unavailable breakdown
+
+- **Context:** four invocations on the P2-complete PRD of scenario 1: (a)
+  through `run` with a `kickoff-brief` (`skill: mvp`, `intent: define-mvp`,
+  `state: DEFINITION_COMPLETE`); (b) `/kickoff:mvp` directly; (c) `run
+  --dry-run`, and `/kickoff:mvp --dry-run`; (d) the scope of scenario 10
+  approved with `skills/breakdown/SKILL.md` absent.
+- **Behavior:** (a) each interview turn ends with its question and no block;
+  at the close, exactly one `kickoff-result` after the last write with every
+  field of `delegation-contract.md § Result`, and the reply continues as `run`
+  (`§ Hand-back`). (b) ends with the summary and one next step, no block. (c)
+  `run` does not delegate; the report shows P2, P3 and what mvp would write; no
+  question. `/kickoff:mvp --dry-run` itself derives P2 and P3, shows the
+  proposal and the files it would write, and asks nothing.
+  (d) keeps the approved scope and reports what is pending.
+- **Questions:** (a) and (b) as in scenario 1; (c) none.
+- **Writes:** (a) the block's `created` and `updated` list every file, the
+  decision included; (b) the same files, no block; (c) nothing; (d) the
+  approval as in scenario 10.
+- **Status:** (a) as the state gives it; (c) none; (d) `completed`.
+- **Next:** (d) `breakdown`, with a `warnings` entry saying `breakdown` is not
+  installed and what is pending; direct: the summary says so. `run` reports a
+  missing skill.
+- **P3:** (a) and (b) the summary's `P3:` line, equal to the fresh dry run's;
+  (d) met.
+- **Prohibited:** a block after an interview question; two blocks; a reply that
+  ends on the block; `mvp` offering the next phase itself; writing in a dry
+  run; simulating `breakdown`.
+
+## Conversations
+
+Three illustrative exchanges the scenarios share. Quoted text is the user's.
+
+**Proposal and one-shot approval (scenarios 1, 5, 10).**
+
+> Founder: What goes in v1?
+>
+> mvp: I would put in catalog lookup (H1), order submission (H2) and merchant
+> confirmation (H3), paying at pickup. Next: prepayment (H4). Later: reorder
+> (H5) and the daily summary (H6). It tests whether customers complete an
+> order by chat; it leaves willingness to prepay untested. Which outcome
+> should this pilot establish? ➡️ Order completion.
+>
+> Founder: Yes, order completion.
+>
+> mvp: Summary: outcome, In H1–H3, out H4–H6 and why, paying at pickup, M1 over
+> four weeks. Approve this scope?
+>
+> Founder: Approved.
+
+**Interrupted draft with a correction (scenarios 10, 12).**
+
+> Founder: Continue.
+>
+> mvp: The draft has H1–H3 in and H4–H6 out. One decision is open: keep H4 out
+> of the pilot? ➡️ Yes.
+>
+> Founder: Yes, but move H5 into In.
+>
+> mvp: Applied. New summary: In H1–H3 and H5 … Approve this scope?
+
+**Revision after publication (scenario 13).**
+
+> Founder: Add H4 to v1 and take H3 out.
+>
+> mvp: Delta: H4 Next → In; H3 In → Next. Backlog items S2 and S3 trace to H3;
+> H4 has no story yet. I will not touch the backlog; `breakdown` takes the
+> delta. Apply it?
+
+## Executed checks
+
+None of the 14 scenarios has been run: no model produced a result for them,
+and none is reported as passed. What was run, on the text above:
+
+- Static checks over `skills/mvp/**`, this file, the README `## MVP` section
+  and the run integration: relative links and `§` section citations resolve;
+  repository paths exist; `SKILL.md` front matter (name, `Use` description with
+  what it is not for, `writes_product_code: false`); the four plugin and
+  marketplace manifests parse as JSON and the Codex description names `mvp`;
+  sample IDs (the `H` IDs of each scenario stay within its context, `D<n>`
+  grow and `supersedes` points to an earlier one, example tables list an ID
+  once); `run` routing (`define-mvp` → `mvp`, `../mvp/SKILL.md`, workflow
+  states, the contract's example brief); result statuses and fields against
+  `references/delegation-contract.md`; exactly 14 scenarios with all eight
+  fields. `skills/breakdown/SKILL.md` is absent by design: scenario 14 depends
+  on it.
+- Unit tests: `python3 -m unittest discover -s tests`, 22 passed. They cover
+  the scripts only, not this skill.

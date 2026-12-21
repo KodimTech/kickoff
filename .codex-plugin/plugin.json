@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "kickoff",
     "shortDescription": "Take a product from an idea or its current state to a ready-to-build backlog",
-    "longDescription": "AI-assisted product management. run reads the product knowledge in .kickoff/ and any existing docs, works out where the product stands and runs the right kickoff skill, pausing for product decisions and approvals. discovery works out who the product is for, what problem it solves and which beliefs still need evidence. define turns that into requirements, business rules and metrics, challenging what is ambiguous or contradictory. prd remains as the legacy PRD interview. Writes documents and tracker items only, never product code.",
+    "longDescription": "AI-assisted product management. run reads the product knowledge in .kickoff/ and any existing docs, works out where the product stands and runs the right kickoff skill, pausing for product decisions and approvals. discovery works out who the product is for, what problem it solves and which beliefs still need evidence. define turns that into requirements, business rules and metrics, challenging what is ambiguous or contradictory. mvp proposes the smallest first release and records the approved scope and roadmap. prd remains as the legacy PRD interview. Writes documents and tracker items only, never product code.",
     "developerName": "Kodim Tech",
     "category": "Developer Tools",
     "capabilities": [
