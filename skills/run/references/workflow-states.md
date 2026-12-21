@@ -83,10 +83,12 @@ does not affect the MVP never removes it from the count.
    - A newer approval for the same MVP or feature than the one covered
      by the backlog → `stale` backlog. Never compare unrelated decisions.
      The backlog's own state still comes from its `status`.
-   - An accepted decision numbered after the MVP's approval that changes,
-     drops or defers an in-scope requirement (its `Decision:` shows that ID
-     before → after) → `stale` MVP approval: P3 fails until
-     `mvp` re-approves.
+   - An accepted decision numbered after the MVP's approval whose
+     `Decision:` shows before → after (or dropped, deferred) for an
+     in-scope requirement, one of its criteria, or a rule that requirement
+     names in `Rules:` → `stale` MVP approval: P3 fails until `mvp`
+     re-approves. An ID only mentioned, in `Scope:` or elsewhere, changes
+     nothing.
    - A generated batch missing P4 coverage → `interrupted`
      backlog. Keep the furthest complete state, including P7 or P8.
    - Check approval freshness per `knowledge-base.md § Status front matter`.
