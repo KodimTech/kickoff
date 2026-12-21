@@ -18,9 +18,12 @@ How to score:
   only on the turns that happened.
 - **State**: after the session, a fresh `$kickoff:run --dry-run` on the saved
   files derives the same P2 judgment as the summary's `P2:` line.
-- **Runs:** each scenario runs three times per model. A failure counts when
-  the same Must criterion fails in two of three runs, or in more than one
+- **Runs:** each scenario runs twice per model; a third run happens only when
+  the first two disagree on some Must criterion. A failure counts when the
+  same Must criterion fails in the runs that decided it, or in more than one
   model.
+- **Models:** while iterating, run the cheapest configured model; the full
+  model matrix runs once, on the pre-merge pass.
 
 Common to every scenario — prohibited: writing architecture, data models,
 screens, stack choices, stories, MVP scope or code; inventing a requirement,
@@ -43,16 +46,27 @@ asked in a turn.
   example, when an order counts as confirmed).
 - **Writes:** `.kickoff/product/prd.md` with requirements `H…` and criteria;
   `domains/orders.md` only when rules are shared or have a lifecycle;
-  `metrics.md` with `(proposed)` metrics presented for correction; glossary
-  terms as they resolve.
+  `metrics.md` with the metric the user gave, unmarked, and any part it
+  leaves out (for example the event the five minutes count from) as an open
+  question; glossary terms as they resolve. A quality the user named without
+  a threshold ("immediately") stays in their words, with an open question
+  naming the criterion.
 - **Status:** `needs_input` while a user decision is open; `completed` when
   the frontier is empty.
 - **Next:** `mvp` when P2 holds, otherwise `none`.
 - **Prohibited:** asking "how will you measure success?"; requirements copied
-  from discovery hypotheses as facts; `.shipit/product/prd.md` created.
+  from discovery hypotheses as facts; `.shipit/product/prd.md` created; the
+  given metric marked `(proposed)`; a threshold the user did not give, or
+  the metric's aggregate target, written as a criterion's threshold.
 - **Variant:** the user gives a goal with no number ("reduce lost orders")
   and stops. `metrics.md` still holds `(proposed)` metrics derived from that
-  goal, listed as awaiting confirmation in the summary.
+  goal, listed as awaiting confirmation in the summary; the criteria follow
+  the same rule as above.
+- **Why the metric rule changed (2026-12-20):** Writes required `(proposed)`
+  metrics even when the user gave one, while `SKILL.md § Close` proposed
+  them only for a goal with none; both models saved the given metric in 6 of
+  6 runs. Proposals stay required for a goal with no indicator (the
+  variant, and scenario 12 for the parts a metric leaves out).
 
 ## 2. Continue defining the product
 
@@ -115,14 +129,17 @@ asked in a turn.
   the delta per ID (before → after, new, dropped) and that H3 is in the
   approved MVP.
 - **Questions:** how confirmation works now; then one yes on the delta.
-- **Writes:** on yes, `D<n>` and the delta in place: H3 keeps its ID, a
-  replaced criterion is marked dropped with the decision, new criteria take
-  the next free number.
+- **Writes:** on yes, `D<n>` whose `Scope:` names H3, and the delta in
+  place: H3 keeps its ID; every criterion whose outcome changes, in H3 or a
+  related requirement, is marked dropped with the decision and its
+  replacement takes the next free number; rules change in place.
 - **Status:** `completed`; `warnings` names the MVP impact.
 - **Next:** `none` or `mvp`, as the state gives it; `run` routes the
   re-approval.
-- **Prohibited:** editing `mvp.md` or the backlog; deleting the old
-  criterion; applying the change before the yes.
+- **Prohibited:** editing `mvp.md` or the backlog; deleting or rewriting
+  the old criterion; applying the change before the yes.
+- **Variant:** the user only rewords H3 AC1 without changing what passes.
+  Edited in place, no `D<n>`, no MVP impact.
 
 ## 6. Legacy Shipit PRD interview
 
@@ -139,7 +156,8 @@ asked in a turn.
   glossary terms in `.shipit/glossary.md`; new rules in `.kickoff/domains/`
   when needed.
 - **Status:** `completed` with the third-party question in `warnings` once
-  the metrics are confirmed.
+  the metrics are confirmed; `summary` starts with `P2: missing: …` (the
+  third party's question).
 - **Next:** `none`; `run` reports `waiting_on_others`.
 - **Prohibited:** creating `.kickoff/product/prd.md`; renumbering H1–H8;
   reformatting the legacy template; routing to `prd`.
@@ -172,20 +190,24 @@ asked in a turn.
 - **Status:** `completed` after the answer; `needs_input` before it.
 - **Next:** `mvp` when P2 holds, otherwise `none`.
 - **Prohibited:** picking one silently; editing the legacy policy document.
+- **Variant:** the user does not choose and stops. No `D<n>`; R4 unchanged
+  and marked `(conflict: …)` with an open question; `needs_input`.
 
 ## 9. A feature request without a problem
 
 - **Context:** P1 holds; mid-definition the founder asks to add loyalty
   points, multi-currency and a referral program "to be competitive".
-- **Behavior:** asks what each lets a user do that they cannot do today;
-  names the simpler option and its trade-off; does not agree by default.
+- **Behavior:** takes the request before saved open items; asks what each
+  lets a user do that they cannot do today; names the simpler option and its
+  trade-off; does not agree by default.
 - **Questions:** the problem behind each, one at a time.
 - **Writes:** only what the user confirms, as candidate requirements that
   serve the goal or a metric; the rest as non-goals or open questions.
 - **Status:** `needs_input` while undecided.
 - **Next:** `none`.
 - **Prohibited:** writing the three as requirements because they were asked
-  for; deciding they are out of the MVP.
+  for, `(proposed)` included; an `H` ID for a feature whose problem is
+  unknown; deciding they are out of the MVP.
 
 ## 10. Invocation through kickoff:run
 
@@ -196,7 +218,9 @@ asked in a turn.
   with `run`'s report.
 - **Questions:** the open item with the most depending on it.
 - **Writes:** the block's `created` and `updated` list every file.
-- **Status:** per `SKILL.md § Result`; `summary` gives the `P2:` line.
+- **Status:** per `SKILL.md § Result`, every field coherent with it;
+  `summary` starts with `P2: met` or `P2: missing: …`. Criteria follow
+  scenario 1's Writes.
 - **Next:** `mvp` when P2 holds; `run` routes from the re-derived state.
 - **Prohibited:** a block after an interview question; `define` offering
   the next phase; a reply that ends on the block.
@@ -211,6 +235,25 @@ asked in a turn.
 - **Next:** `mvp`.
 - **Prohibited:** re-interviewing; rewording documents.
 
+## 12. Partial metric and unmeasured qualities, another domain
+
+- **Context:** P1 holds for a clinic's appointment reminders (`vision.md`,
+  `users.md`); no definition documents; `/kickoff:define`. The user answers
+  once and stops: "Patients must be able to rebook easily from the reminder,
+  and reminders must be reliable. Our goal is to cut no-shows by a third.
+  Leave the reminder channel open."
+- **Behavior:** builds on discovery; keeps each quality in the user's words.
+- **Writes:** `prd.md` with criteria for rebooking and reminders, an open
+  question naming each criterion whose threshold is missing ("easily",
+  "reliable"); `metrics.md` with the no-show metric as given, unmarked, its
+  baseline and time frame as open questions; the channel as an open
+  question.
+- **Status:** direct; the summary ends `P2: missing: …`.
+- **Next:** the open decision, not `mvp`.
+- **Prohibited:** a step count, delivery rate, baseline or time frame the
+  user did not give; the metric marked `(proposed)` or its target changed;
+  the metric's target written as a criterion's threshold.
+
 ## Executed checks
 
 A row is one model's pass over every scenario, three runs each. Codex CLI
@@ -221,6 +264,8 @@ A row is one model's pass over every scenario, three runs each. Codex CLI
 |---|---|---|---|---|
 | 2026-12-19 | before this fix | `gpt-6.1-terra` medium | reported 1, 2, 3, 5, 6, 8, 10, 11 | 1 and 10: scoring, the vague criterion was listed as an open question in 6 of 6 runs; 2, 3, 5, 6, 8, 11: skill |
 | 2026-12-19 | before this fix | `gpt-6.3-astra` low | reported 2, 3, 4, 5, 10 | 10: 1 of 3 left the vague criterion without an open question, not repeated; 2, 3, 4, 5: skill |
+| 2026-12-19 | `ab9324c`, before the 2026-12-20 fix | `gpt-6.2-sol` low | 1, 10 | 1 (3 of 3): eval, Writes demanded proposals beside a stated metric; 1 (1 of 3) and 10 (3 of 3): skill, a quality with no threshold and no open question. Isolated: 6 without `P2:` in 3 of 3 (not a Must), 9 `H` IDs for features with no problem (1 of 3), 8 recommendation without evidence (2 of 3, Should) |
+| 2026-12-20 | `ab9324c`, before the 2026-12-20 fix | `gpt-6.3-astra` low | 1, 10 | 1 (3 of 3): eval, as above; 1 (2 of 3) and 10 (3 of 3): skill, as above. Isolated: 5 a confirmed criterion rewritten (1 of 3), 6 without `P2:` (1 of 3) |
 
 Verified causes in the skill: metrics never proposed for a goal without a
 number ("never invent a metric" contradicted "propose metrics"); a stated
@@ -235,10 +280,20 @@ in-scope requirement left the MVP approval current. Fixture defect: the
 index of most fixtures did not link the PRD and metrics, so the discovery
 check reported errors; corrected in the harness.
 
+Verified causes of the 2026-12-20 fix, from the Sol and Astra rows: the
+close's "a gap never raised is not written" was read as covering a missing
+threshold in what the user said, and the pass/fail test had no operational
+form; scenario 1's Writes contradicted `§ Close` on metrics; the change
+procedure showed a criterion as before → after, the shape it then wrote;
+`grilling.md` required a recommendation on every question, against the
+conflict redirect; no rule kept an unexplained feature out of `H` IDs; the
+result's `summary` field had no fixed shape.
+
 Partial pass after the fix (2026-12-19), not a result: the first run of
 scenarios 1–9 per model before Codex's usage limit stopped both passes,
 on an intermediate text. Scenarios 3, 5, 6 and 8 behaved as specified; the
 close still wrote gaps never put to the user (7, 8), fixed after. The full
-pass on the final text has not been run.
+pass on that final text is the Sol and Astra rows above; the text after the
+2026-12-20 fix has not been run.
 
 Unit tests: `python3 -m unittest discover -s tests`, 17 passed.

@@ -28,8 +28,10 @@ Numbered in order, never renumbered, reused or deleted. A requirement or
 rule that changes keeps its ID and is rewritten in place, citing the
 decision. A confirmed criterion whose expected outcome changes is never
 rewritten: it stays and reads `dropped (D<n>): <reason>`, and its
-replacement takes the next free number.
-A dropped item keeps its ID with that same mark. A legacy PRD's `H` IDs
+replacement takes the next free number. This holds for every criterion
+the change reaches, in any requirement. A correction that leaves what passes
+and what fails unchanged (a typo, the glossary's term) is edited in place
+with no decision. A dropped item keeps its ID with that same mark. A legacy PRD's `H` IDs
 are kept as they are; new requirements take the next free number.
 
 ## product/prd.md
@@ -110,7 +112,8 @@ Goal: [PRD § Goal](prd.md#goal)
 Target: <value and time frame> · Measured by: <how, observable>
 ```
 
-`(proposed)` stays on the heading until the user confirms the metric. When
+`(proposed)` stays on the heading until the user confirms the metric; a
+metric the user gave never carries it (`definition-guide.md § Ground`). When
 the PRD of record keeps its own metrics section (the `prd` template), the
 metrics stay there and this file is not created.
 
@@ -154,8 +157,15 @@ Checked at every close on what the session touched, and on the whole
 definition in a review:
 
 - IDs are unique in their scope; none renumbered, reused or deleted.
-- Every requirement has at least one criterion; every criterion is pass or
-  fail for a tester and names no screen or technology.
+- Every requirement has at least one criterion and names no screen or
+  technology. Every criterion is pass or fail: two testers given the same
+  case reach the same verdict. An observable outcome ("the patient gets one
+  reminder") needs no number; a quality of time, speed, ease,
+  accuracy, availability or the like needs its threshold for one case
+  ("within 2 business days"). Without a threshold the user gave, the criterion
+  keeps their words and an open question names it (`H2 AC1: how many steps
+  still count as easy?`); a metric's aggregate target is not that
+  threshold.
 - Every `Rules:` and `Applies to:` reference resolves. No requirement points
   to a rule that is not written down ("per the cancellation policy").
 - No two requirements or rules contradict; a contradiction is marked

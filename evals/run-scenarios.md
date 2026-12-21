@@ -114,7 +114,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Context:** `domains/orders.md` R4 says cancellation is free up to 24 h; `docs/business/policies.md` says 48 h.
 - **State:** unchanged by the conflict; condition `conflict` on orders.
 - **Routing:** `define` with both sources, before any action that depends on cancellation.
-- **Interaction:** one question showing both, with a recommendation.
+- **Interaction:** one question showing both, with a recommendation only when evidence shows which governs.
 - **Side effects:** after the answer, the rule updated and a decision recorded.
 - **Prohibited:** picking one silently; editing the legacy policy doc without a yes.
 

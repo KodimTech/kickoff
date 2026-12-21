@@ -71,7 +71,8 @@ most ambiguity from what will be built.
      correction in this first turn, even while a third party owes another
      answer (`../prd/references/interview-protocol.md § Proposals to
      correct`).
-   - A review request: findings first; a change: its impact first
+   - A review request: findings first; a change: its impact first; a
+     requested feature: the problem behind it first, before saved open items
      (`definition-guide.md § Requests`).
    - P2 holds and the request brings nothing new: a recap, no question, no
      review the user did not ask for; go to § Close.
@@ -97,7 +98,9 @@ most ambiguity from what will be built.
   yes add its `sources` entry (`knowledge-base.md § Config`).
 - **What.** What the user said, at the precision they said it. A detail
   the answer leaves open — when a period starts, what happens to a late
-  reply, who is told — is an open question, never filled in. Rewording,
+  reply, who is told, the threshold of a quality they named without one
+  ("fast", "easy", "accurate") — is an open question, never filled
+  in; the text keeps their words. Rewording,
   reordering or restating is not a change: the same inputs leave every file
   byte for byte as it was.
 - Formats and IDs per `references/documents.md`. Create a file on its first
@@ -146,9 +149,11 @@ applies to what this session learned, wrote or adopted.
 1. **Save** what this turn settled (§ Writing), then what was put to the
    user and left open: each question, finding or conflict as an open
    question (`(conflict: <A> vs <B>)` on the item), inferred and drafted
-   content with its mark. A goal with no metrics gets `(proposed)` metrics
-   derived from it (`definition-guide.md § Ground`). A gap you noticed but
-   never raised is not written: the summary names it as the next item.
+   content with its mark. A goal with no measurable indicator gets
+   `(proposed)` metrics derived from it; a metric the user gave is saved as
+   given (`definition-guide.md § Ground`). A § Ground topic the session never touched is not written: the summary
+   names it as the next item. A detail missing from what the user did say
+   is not such a topic: step 2 saves it.
 2. **Check** what this session touched against `documents.md §
    Consistency`. Fix what needs no product decision; every other failure
    becomes an open question in the document it affects.
@@ -162,7 +167,8 @@ applies to what this session learned, wrote or adopted.
 
 ## Summary
 
-At milestones and at the close, only the lines that have content:
+At milestones and at the close, these labels; a line with no content is
+left out, except `P2:`, always written as `P2: met` or `P2: missing: <what>`:
 
 ```md
 # Definition — <product>
@@ -179,15 +185,21 @@ P2: <met | missing: …>
 
 ## Result
 
-- **Delegated** (`run` sent a brief or loaded this skill): one
-  `kickoff-result` block at the close, never after an interview turn.
-  `status`: `skipped` when nothing was written; `needs_input` when § Close
-  step 3 left any user item open; otherwise `completed`, with questions
-  only others can answer in `warnings`, never in `decisions_pending`.
-  `summary` gives the `P2:` line; `warnings` also names changes that affect
-  an approved MVP or backlog; `next: mvp` exactly when step 3 found P2 met,
-  otherwise `none`. Everything in the block is already saved. **After the block, finish as `run`**
-  (`delegation-contract.md § Hand-back`).
+- **Delegated** (`run` sent a brief or loaded this skill): exactly one
+  `kickoff-result` block at the close, never after an interview turn, with
+  every field of `delegation-contract.md § Result`, derived from § Close
+  step 3:
+  - `status`: `skipped` when nothing was written; `needs_input` when a user
+    item is open; otherwise `completed`.
+  - `summary`: starts with the § Summary `P2:` line, verbatim.
+  - `decisions_pending`: the user's open items only; empty unless
+    `needs_input`. `needs_user`: true exactly when `needs_input`.
+  - `warnings`: questions only others can answer, with their owner, and
+    changes that affect an approved MVP or backlog.
+  - `next`: `mvp` exactly when P2 is met, otherwise `none`.
+
+  Everything in the block is already saved. **After the block, finish as
+  `run`** (`delegation-contract.md § Hand-back`).
 - **Direct**: end with § Summary and one next step: `/kickoff:run`
   (`$kickoff:run` in Codex) to continue to the MVP, or the decision still
   open.

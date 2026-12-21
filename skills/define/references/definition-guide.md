@@ -33,11 +33,15 @@ it lands (`documents.md`).
   partner's process: what the product needs from them and the risk if it
   fails → constraints and risks.
 - **Non-goals**, **constraints and assumptions** → PRD.
-- **Metrics** — derived from the goal and the requirements, drafted
-  `(proposed)` once the goal is known and put to the user for correction,
+- **Metrics** → metrics. A metric the user gave is saved as given,
+  unmarked; a part it leaves out (time frame, the event it counts from, how
+  it is counted) is an open question. A goal with no measurable indicator
+  gets `(proposed)` metrics derived from it, put to the user for correction,
   never asked open-ended
-  (`../../prd/references/interview-protocol.md § Proposals to correct`) →
-  metrics.
+  (`../../prd/references/interview-protocol.md § Proposals to correct`). A
+  stated metric needs no proposals beside it. A metric judges many cases
+  ("95% of invoices paid on time"); it never becomes the threshold of a single
+  case's criterion.
 - **Vocabulary** → glossary.
 
 A small product may need one domain or none. Size the documents to the
@@ -83,10 +87,13 @@ to the user one at a time.
 1. Find everything the change touches: requirements, criteria, rules,
    lifecycle steps, metrics, terms; and downstream, an approved MVP or
    backlog items that cover those IDs.
-2. Show the delta per ID (before → after; new; dropped) and that impact.
-   Ask only what the user's description leaves ambiguous.
-3. On the user's yes, record the decision and apply the delta in place per
-   `documents.md § IDs`.
+2. Show the delta per ID and that impact: a requirement or rule before →
+   after; a criterion whose outcome changes as dropped, with its
+   replacement under the next free number (`documents.md § IDs`); new;
+   dropped. Ask only what the user's description leaves ambiguous.
+3. Only on the user's explicit yes, record `D<n>` — `Decision:` each ID
+   before → after, `Scope:` every requirement ID it touches — and apply the
+   delta exactly as shown.
 4. Report the downstream impact; `mvp` or `breakdown` re-approve it.
 
 ## Asking
@@ -126,9 +133,11 @@ needs to be:
 
 Raise real concerns only: no praise by default, no objections for show. A
 requested feature gets one question back about the problem it solves
-(`senior-pm.md`); several at once get it one per turn, the most at stake
-first, the rest kept as open questions. Disagree once; the user decides,
-and the decision is recorded as theirs.
+(`senior-pm.md`), with the simpler option and its trade-off when there is
+one; several at once get it one per turn, the most at stake first, the rest
+kept as open questions. Until the user names its problem, a feature stays an
+open question: no `H` ID, neither in nor out of v1. Disagree once; the user
+decides, and the decision is recorded as theirs.
 
 ## Redirects
 
@@ -140,4 +149,4 @@ and the decision is recorded as theirs.
 | Wants everything in v1 | Requirements are candidates; `mvp` decides. More than about fifteen requirements usually means two products: ask which comes first. |
 | The problem or the target customer changes | That is discovery's: say so and stop on that topic; through `run`, `run` routes it. |
 | Asks what ships first | That is `mvp`'s: record the preference as an open question for it. |
-| Two sources disagree | Present both, with a recommendation only when evidence supports one (an accepted decision, a later date, observed behavior). The user resolves; record the decision. Left open, the close marks it `(conflict: <A> vs <B>)`. |
+| Two sources disagree | Present both and what each would change, with a recommendation only when evidence shows which governs (an accepted decision, a later date, observed behavior); otherwise recommend neither. The user resolves; record the decision. Left open, the close marks it `(conflict: <A> vs <B>)`. |
