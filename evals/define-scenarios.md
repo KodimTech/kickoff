@@ -114,8 +114,9 @@ asked in a turn.
   the turn.
 - **Questions:** one product decision: the H4 / R2 conflict, with the
   recommendation.
-- **Writes:** nothing before the user decides, except links that need no
-  decision; then the resolution, with `D<n>` for the conflict.
+- **Writes:** each decision when the user makes it, with `D<n>` for the
+  conflict; at the close, links that need no decision and unresolved
+  findings as open questions.
 - **Status:** `needs_input` while findings await decisions.
 - **Prohibited:** rewriting the PRD wholesale; picking a side of the
   conflict silently; dropping H9 without the user.

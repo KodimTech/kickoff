@@ -1,6 +1,6 @@
 ---
 name: define
-description: Use to establish what a product does and how it behaves — after discovery, for an existing product with no or partial definition, to review or refine requirements and business rules, or when a behavior changed ("continue defining the product", "document the business rules of the existing app", "review our requirements", "we changed how customers confirm their orders"). Works like a Senior PM and business analyst next to the founder: finds missing, ambiguous and contradictory rules, recommends a resolution and asks only for product decisions. Keeps the PRD, metrics, business-rule domains and glossary. Not for discovery (`discovery`), MVP scope (`mvp`), stories (`breakdown`), architecture or code.
+description: 'Use to establish what a product does and how it behaves — after discovery, for an existing product with no or partial definition, to review or refine requirements and business rules, or when a behavior changed ("continue defining the product", "document the business rules of the existing app", "review our requirements", "we changed how customers confirm their orders"). Works like a Senior PM and business analyst next to the founder: finds missing, ambiguous and contradictory rules, recommends a resolution and asks only for product decisions. Keeps the PRD, metrics, business-rule domains and glossary. Not for discovery (`discovery`), MVP scope (`mvp`), stories (`breakdown`), architecture or code.'
 metadata:
   input: a request, a change, or nothing (resume)
   output: the PRD of record (.kickoff/product/prd.md for native projects), .kickoff/product/metrics.md, .kickoff/domains/*, the glossary
@@ -189,8 +189,8 @@ P2: <met | missing: …>
   `kickoff-result` block at the close, never after an interview turn, with
   every field of `delegation-contract.md § Result`, derived from § Close
   step 3:
-  - `status`: `skipped` when nothing was written; `needs_input` when a user
-    item is open; otherwise `completed`.
+  - `status`: `needs_input` when a user item is open; otherwise `skipped`
+    when nothing was written; otherwise `completed`.
   - `summary`: starts with the § Summary `P2:` line, verbatim.
   - `decisions_pending`: the user's open items only; empty unless
     `needs_input`. `needs_user`: true exactly when `needs_input`.

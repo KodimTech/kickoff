@@ -77,10 +77,11 @@ product, never to a count.
 Read the definition whole and check it against § Ground and
 `documents.md § Consistency`. Present the findings ranked by impact, each in
 the § Challenging shape — at most five in the turn, the rest listed in one
-line each. Nothing is written until the user decides; the close fixes what
-needs no product decision, such as a missing link to a rule that already
-exists. A duplicated ID is reported, never renumbered. Product decisions go
-to the user one at a time.
+line each. Writing follows `SKILL.md § Writing`: each decision when the user
+makes it; at the close, fixes that need no product decision (such as a
+missing link to a rule that already exists) and the findings still open. A
+duplicated ID is reported, never renumbered. Product decisions go to the
+user one at a time.
 
 ### Changes
 
@@ -123,8 +124,8 @@ needs to be:
    the business, or for whoever builds it.
 3. **Recommend** a resolution when the context supports one, with its
    trade-off; name the simpler option before accepting a larger one.
-4. **Ask** only when the resolution is a product decision; otherwise apply
-   it and say so.
+4. **Ask** only when the resolution is a product decision; otherwise say
+   the fix; § Close applies it (`SKILL.md § Writing`).
 
 > H4 lets customers cancel "any time", but orders R2 sends the order to the
 > kitchen on confirmation. Impact: a cancellation after the kitchen starts
