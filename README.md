@@ -10,7 +10,7 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.5.0 ships `run`, `discovery`, `define` and the legacy `prd`.**
+> **Status: 0.6.0 ships `run`, `discovery`, `define`, `mvp` and the legacy `prd`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -126,6 +126,53 @@ adopted source) instead of creating a second one.
 How it works: `skills/define/SKILL.md` and its `references/`. Acceptance
 scenarios: `evals/define-scenarios.md`.
 
+## MVP
+
+`mvp` decides what ships first. Given a complete definition, it works like a
+Senior PM next to the founder: in its first turn it proposes the smallest
+coherent release, asks only what would change that recommendation, and gives
+every requirement one disposition (`In`, `Next` or `Later`). It does not
+change requirements; it orders them. `run` starts it once the definition is
+complete; you can also call it directly.
+
+| You want to | Claude Code (Codex: `$kickoff:mvp`) |
+| --- | --- |
+| Cut the MVP | `/kickoff:mvp What goes in v1?` |
+| Continue a draft | `/kickoff:mvp Continue.` |
+| Change an approved scope | `/kickoff:mvp Add H4 to v1 and take H3 out.` |
+| Approve the scope | `/kickoff:mvp Approve the scope.` |
+
+It writes `product/mvp.md`, `planning/roadmap.md` (only when work is deferred
+with a reason to revisit it) and the approval decision. Scope is approved only
+by an explicit yes to the exact scope shown; the decision records the file's
+path and SHA-256, so a later edit makes the approval stale instead of silently
+valid. A change to approved scope is shown per ID with its impact and
+supersedes the old approval only on your yes. If the definition is not
+complete, `mvp` names the gap and sends you to `define`. An existing
+`.shipit/product/mvp.md` is adopted only when you say so, and adopting it
+approves nothing.
+
+How it works: `skills/mvp/SKILL.md` and its `references/`. Acceptance
+scenarios: `evals/mvp-scenarios.md`.
+
+### Direct MVP models
+
+In Claude Code, `/kickoff:mvp` requests Sonnet 5.6 at high effort for the
+invocation turn. To keep both for follow-up answers, or when `run` delegates
+to `mvp`, start the session with `claude --model claude-sonnet-5-6 --effort high`.
+
+In Codex, use GPT-6.3 Astra at high reasoning effort. Launch from
+the product directory with a local kickoff checkout, or with only the plugin
+installed:
+
+```sh
+/path/to/kickoff/bin/kickoff-mvp "What goes in v1?"
+codex --model gpt-6.3-astra -c 'model_reasoning_effort="high"' '$kickoff:mvp What goes in v1?'
+```
+
+As with discovery, Codex selects the model at session start: calling
+`$kickoff:mvp` in an existing session keeps its current settings.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
@@ -134,7 +181,7 @@ scenarios: `evals/define-scenarios.md`.
 | `prd` | Legacy PRD interview that writes `.shipit/product/prd.md`; on request, or when `define` is absent | Conversational | Shipped (legacy) |
 | `discovery` | Product discovery and problem identification | Conversational | Shipped |
 | `define` | Product definition and business knowledge | Conversational | Shipped |
-| `mvp` | MVP scope and prioritization | Conversational | Planned |
+| `mvp` | MVP scope and prioritization | Conversational | Shipped |
 | `feature` | Feature definition and refinement | Conversational | Planned |
 | `breakdown` | Epics and user stories | Automatic | Planned |
 | `review` | Backlog quality and readiness | Automatic | Planned |

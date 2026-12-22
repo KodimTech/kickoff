@@ -45,5 +45,5 @@ Test shape per kind lives in [rules/tests/unit.md](rules/tests/unit.md).
 
 | Pattern | Split | Verdict |
 | --- | --- | --- |
-| Every skill has an eval file | `run`, `discovery` yes; `prd` no | no convention — ask |
+| Every skill has an eval file | `run`, `discovery`, `define`, `mvp` yes; `prd` no | no convention — ask |
 | Skill sections | `run` and `discovery` open with `## Read` + `## Workflow`; `prd` uses `## Required` / `## Rules` / `## Done` | follow the newer `## Read` shape for new skills; ask before reshaping `prd` |

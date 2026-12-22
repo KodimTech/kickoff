@@ -13,7 +13,7 @@ What the plugin is, its skills and the product-knowledge layout are in
 | Language | Markdown skills and references; one Python script | `skills/run/SKILL.md:1`, `skills/discovery/scripts/check.py:1` |
 | Runtime version | Python 3, unpinned (no pin file); 3.15.2 locally | `python3 --version`, exit 0 |
 | Package manager | none — the script uses the standard library only | `skills/discovery/scripts/check.py:10` |
-| Framework | Claude Code plugin and Codex plugin, version 0.4.0 | `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` |
+| Framework | Claude Code plugin and Codex plugin, version 0.6.0 | `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` |
 | Database | none | — |
 | Test framework | unittest | `tests/test_discovery_check.py:1` |
 | Lint | none | — |

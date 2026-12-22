@@ -13,7 +13,7 @@ Default root: `.kickoff/` in the product repository.
 | Path | Holds | Written by |
 | --- | --- | --- |
 | `README.md` | One paragraph: what this folder is, link to each existing doc | the first skill that creates `.kickoff/` |
-| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish`; `define` for a definition source the user adopts |
+| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish`; `define` for a definition source the user adopts; `mvp` for an MVP source the user adopts |
 | `product/vision.md` | Problem (primary, secondary), who feels it, current alternatives, why now, value proposition, vision | `discovery` |
 | `product/users.md` | Segments `SEG1…`, roles, who pays and who decides | `discovery` |
 | `product/glossary.md` | Domain terms (`domain-model.md`) | any skill, as terms resolve |

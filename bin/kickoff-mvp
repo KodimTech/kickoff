@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+exec codex --model gpt-6.3-astra -c 'model_reasoning_effort="high"' \
+  "Run kickoff:mvp directly by reading and following $root/skills/mvp/SKILL.md and its references. The current directory is the product repository. User request: $*"
