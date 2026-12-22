@@ -95,8 +95,11 @@ that vocabulary and structure (`knowledge-base.md § Document of record`).
 
 ## planning/roadmap.md
 
-Written only on approval, and only when `Next` or `Later` rows exist that have
-a signal or prerequisite to revisit them. No front matter: it governs nothing
+Written only on approval. Created only when `Next` or `Later` rows exist that
+have a signal or prerequisite to revisit them. An existing roadmap is
+reconciled on every approval: rows whose IDs are no longer `Next` or `Later`
+are removed; with none left it keeps only its heading and `Release scope`
+line. No front matter: it governs nothing
 (`knowledge-base.md § Status front matter`).
 
 ```md

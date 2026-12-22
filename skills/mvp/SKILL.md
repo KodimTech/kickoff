@@ -67,10 +67,11 @@ excluded and how the pilot is judged.
    - Nothing saved: the proposal (`scoping-guide.md § Propose first`) in this
      turn, saved as a draft, with at most one question: the one whose answer
      would change it.
-   - A draft saved: a recap of three to five lines, then its pending decision
-     (`Open decisions`, or a `proposed` decision on scope).
-   - Approved, P3 holds, nothing new asked: a recap, no question, no write;
-     go to § Close.
+   - A draft or a `proposed` scope decision saved: a recap of three to five
+     lines, then its pending decision (`Open decisions`, or the `proposed`
+     decision under its existing ID).
+   - Approved, P3 holds, no `proposed` scope decision, nothing new asked: a
+     recap, no question, no write; go to § Close.
    - A requested change, or a stale or unverifiable approval: § Changes to
      approved scope.
    - An unadopted legacy MVP: ask whether to adopt it as the MVP of record,
@@ -220,8 +221,10 @@ P3: <met | missing: …>
   - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
     `warnings`: affected published backlog IDs; `breakdown` not installed.
   - `next`: `breakdown` exactly when P3 holds after the close and no backlog
-    covers this approval (none, or its `source` is another decision);
-    `define` when the block is a definition gap; otherwise `none`.
+    covers this approval: none, or no batch in it — the current `source` or
+    a retained one (`knowledge-base.md § Backlog`) — traces to this approval;
+    a feature's approval is never compared with it. `define` when the block
+    is a definition gap; otherwise `none`.
     `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is
     not, `next` stays `breakdown` and the warning names what is pending.
 
