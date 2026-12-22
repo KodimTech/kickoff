@@ -67,12 +67,12 @@ user no next phase, and `run` takes over (§ Hand-back).
 In the same reply, after the block, `run` resumes at its step 7
 (`skills/run/SKILL.md`): it re-derives state from the saved files and ends the
 reply with its report or the next delegation. Run and the skill are the same
-agent in one reply, so a `check.py` output from after the last write of the
-reply already is the check of the saved files: `run` uses it and runs the
-check itself only when there is none or something was written after it. This
-holds in whatever turn the skill closes, also when the user's last message was
-an answer to the skill. The reply never ends on the block, and the user never
-has to say "continue".
+agent in one reply, so a `discovery/scripts/check.py` output from after the
+last write of the reply already is the check of the saved files: `run` uses it
+and runs the check itself only when there is none or something was written
+after it. This holds in whatever turn the skill closes, also when the user's
+last message was an answer to the skill. The reply never ends on the block,
+and the user never has to say "continue".
 
 ## Rules
 

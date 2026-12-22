@@ -10,7 +10,8 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.6.0 ships `run`, `discovery`, `define`, `mvp` and the legacy `prd`.**
+> **Status: 0.7.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown` and the
+> legacy `prd`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -173,6 +174,32 @@ codex --model gpt-6.3-astra -c 'model_reasoning_effort="high"' '$kickoff:mvp Wha
 As with discovery, Codex selects the model at session start: calling
 `$kickoff:mvp` in an existing session keeps its current settings.
 
+## Breakdown
+
+`breakdown` turns an approved scope into a local backlog: epics by capability
+and vertical stories, each with its outcome, pass or fail acceptance, sources
+and dependencies. You approve the scope once; it does not ask you to write,
+slice or approve stories, only for a product decision the documents do not
+settle. `run` starts it once the scope is approved; you can also call it
+directly.
+
+| You want to | Claude Code (Codex: `$kickoff:breakdown`) |
+| --- | --- |
+| Create the stories | `/kickoff:breakdown Create the stories.` |
+| Finish an interrupted backlog | `/kickoff:breakdown Continue.` |
+| Take a re-approved scope | `/kickoff:breakdown Update the backlog.` |
+| See the changes first | `/kickoff:breakdown --dry-run` |
+
+It writes `planning/backlog.md`, or continues the backlog you adopt, and only
+for scope with a current approval: an MVP or a single feature. Repeating it
+changes nothing; a new approval adds, drops or follows up by ID and never
+rewrites a published story. It reports which stories cover each requirement and
+which criteria no story covers. It never writes to your tracker and does not
+review the backlog: that is `review`, still planned.
+
+How it works: `skills/breakdown/SKILL.md` and its `references/`. Acceptance
+scenarios: `evals/breakdown-scenarios.md`.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
@@ -183,7 +210,7 @@ As with discovery, Codex selects the model at session start: calling
 | `define` | Product definition and business knowledge | Conversational | Shipped |
 | `mvp` | MVP scope and prioritization | Conversational | Shipped |
 | `feature` | Feature definition and refinement | Conversational | Planned |
-| `breakdown` | Epics and user stories | Automatic | Planned |
+| `breakdown` | Epics and user stories | Automatic | Shipped |
 | `review` | Backlog quality and readiness | Automatic | Planned |
 | `publish` | Publication to the configured tracker | Automatic | Planned |
 | `sync` | Product knowledge synchronization | Automatic | Planned |

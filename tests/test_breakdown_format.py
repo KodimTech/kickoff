@@ -1,0 +1,176 @@
+"""python3 -m unittest discover -s tests"""
+import importlib.util
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("breakdown_check_tests", ROOT / "tests/test_breakdown_check.py")
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+
+
+class BreakdownFormatTest(unittest.TestCase):
+    """What the locked cases of test_breakdown_check.py leave out, on their fixture."""
+
+    def setUp(self):
+        self.case = base.BreakdownCheckTest()
+
+    def test_documented_example_passes(self):
+        doc = (ROOT / "skills/breakdown/references/backlog-format.md").read_text(encoding="utf-8")
+        example = re.search(r"^```md\n(.*?)^```", doc, re.M | re.S).group(1)
+        prd = base.DOCS["product/prd.md"].replace("### Catálogo", "### Catalog").replace("### Pedido", "### Orders")
+        out, errs = self.case.run_check(**{"planning/backlog.md": example, "product/prd.md": prd})
+        self.assertEqual((out, errs), (["P4: met", "H1: S1", "H2: S2", "Uncovered criteria: none"], []))
+
+    def test_scope_with_no_included_requirement_is_not_met(self):
+        out, _ = self.case.run_check(**{"product/mvp.md": "---\nstatus: approved\n---\n# MVP\n\nH1 y H2.\n"})
+        self.assertEqual(out[0], "P4: missing — .kickoff/product/mvp.md has no In requirement")
+
+    def test_story_listed_in_two_epics(self):
+        text = base.BACKLOG + "\n## E2. Avisar al cliente\n\nOutcome: el cliente sabe el estado.\nStories: S3\n"
+        self.assertEqual(self.case.backlog(text=text)[1], ["E2 lists S3, which names E1"])
+
+    def test_dropped_item_needs_only_decision_and_reason(self):
+        gone = "\n### S4. Repetir un pedido — dropped (D3): nadie lo pidió\n"
+        broken = "\nEpic: E1\nLinks: [H3](gone.md)\nDepends on: S9 — nada\n"
+        for body in ("", broken):
+            self.assertEqual(self.case.backlog(text=base.BACKLOG + gone + body)[1], [])
+        epic = "\n## E2. Avisar al cliente — dropped (D3): nadie lo pidió\n\nOutcome: el cliente [sabe](gone.md) el estado.\n"
+        self.assertEqual(self.case.backlog(text=base.BACKLOG + epic)[1], [])
+
+    def test_two_cycles_through_one_story(self):
+        self.assertEqual(self.case.backlog(("Links: [H1](../product/prd.md#catálogo)\n",
+                                            "Links: [H1](../product/prd.md#catálogo)\nDepends on: S2, S3 — avisos\n"),
+                                           ("Depends on: S2 —", "Depends on: S1 —"))[1],
+                         ["dependency cycle: S1 → S2 → S1", "dependency cycle: S1 → S3 → S1"])
+
+    def test_blank_dropped_item_hides_no_broken_link(self):
+        gone = "\n### S4. Repetir un pedido — dropped (D3): nadie lo pidió\n\n"
+        for old, new in (("Out of scope: el pago por adelantado.\n", "Out of scope: [H9](gone.md).\n"),
+                         ("### S2. Enviar un pedido\n", gone + "### S2. Enviar un pedido\n\n[H9](gone.md)\n"),
+                         ("entrega el envío\n", "entrega el envío\n" + gone + "## Changes\n\n- S4: [D3](gone.md)\n")):
+            with self.subTest(new):
+                text = base.BACKLOG if gone in new else base.BACKLOG + gone
+                self.assertEqual(self.case.backlog((old, new), text=text)[1], ["broken link gone.md"])
+
+    def test_source_is_a_decision_id(self):
+        self.assertEqual(self.case.backlog(("source: D4", "source: mvp"))[1], ["source 'mvp' is not D<n>"])
+
+    def test_dropped_rule(self):
+        orders = base.DOCS["domains/orders.md"].replace("antes del retiro.", "antes del retiro. — dropped (D3): sin plazo")
+        self.assertEqual(self.case.run_check(**{"domains/orders.md": orders})[1], ["S2 covers orders R1, which is dropped"])
+
+    def test_feature_decision_without_a_file(self):
+        self.assertEqual(self.case.backlog(("F3 / D9", "F3 / D99"), text=base.MIXED, **base.FEATURE)[1],
+                         ["S4 F3 / D99 has no decision file"])
+
+    def test_adopted_mvp_wins_over_the_native_one(self):
+        d4 = "decisions/D4-approve-mvp-scope.md"
+        out, errs = self.case.run_check(**{
+            "docs/mvp.md": "# v1\n\n- H1, H2\n", d4: base.DOCS[d4].replace("SHA(product", "SHA(docs").replace(".kickoff/product", "docs"),
+            "config.json": '{"version": 1, "sources": [{"path": "docs/mvp.md", "covers": "mvp"}]}'})
+        self.assertEqual((out, errs), (["P4: not checked — docs/mvp.md is adopted",
+                                        "Uncovered criteria: not checked — docs/mvp.md is adopted"], []))
+
+    def test_approval_without_a_path_is_judged_by_the_mvp_on_file(self):
+        d4 = "decisions/D4-approve-mvp-scope.md"
+        bare = {d4: base.DOCS[d4].replace("path: .kickoff/product/mvp.md\nsha256: SHA(product/mvp.md)\n", "")}
+        adopted = {"docs/mvp.md": "# v1\n\n- H1, H2\n", "product/mvp.md": None,
+                   "config.json": '{"version": 1, "sources": [{"path": "docs/mvp.md", "covers": "mvp"}]}'}
+        for changes, p4 in ((bare, "P4: met"), ({**bare, **adopted}, "P4: not checked — docs/mvp.md is adopted"),
+                            ({**bare, "product/mvp.md": None}, "P4: missing — no story for D4")):
+            with self.subTest(p4):
+                out, errs = self.case.run_check(**changes)
+                self.assertEqual((out[0], errs), (p4, ["source D4 has no path and sha256: its approval cannot be verified"]))
+
+    def test_front_matter_comments(self):
+        # knowledge-base.md shows its fields with comments.
+        self.assertEqual(self.case.backlog(("status: generated", "status: generated  # sin revisar"),
+                                           ("source: D4", "source: D4             # MVP approval")), self.case.run_check())
+
+    def test_adopted_domain_is_not_interpreted(self):
+        config = '{"version": 1, "sources": [{"path": "docs/orders.md", "covers": "domain:orders"}]}'
+        self.assertEqual(self.case.backlog(("orders R1", "orders R7"), **{
+            "docs/orders.md": "# Pedidos\n\n- Plazo de cambio\n", "config.json": config})[1], [])
+
+    def test_repeated_heading_anchor(self):
+        prd = base.DOCS["product/prd.md"] + "\n### Catálogo\n\nOtra sección.\n"
+        for anchor, expected in (("catálogo-1", []), ("catálogo-2", ["broken link ../product/prd.md#catálogo-2"])):
+            with self.subTest(anchor):
+                self.assertEqual(self.case.backlog(("#catálogo", f"#{anchor}"), **{"product/prd.md": prd})[1], expected)
+
+    def test_anchors_are_the_ones_github_generates(self):
+        prd = base.DOCS["product/prd.md"]
+        for old, new, anchor, expected in (
+                ("### Catálogo", "### [Catálogo](vision.md)", "#catálogo", []),
+                ("### Catálogo", "### Pre-pedido", "#pre-pedido", []),
+                ("### Catálogo", "### Catálogo", "#cat%C3%A1logo", []),
+                ("## Requirements", "```md\n### Pagos\n```\n\n## Requirements", "#pagos", ["broken link ../product/prd.md#pagos"])):
+            with self.subTest(new=new, anchor=anchor):
+                self.assertEqual(self.case.backlog(("#catálogo", anchor), **{"product/prd.md": prd.replace(old, new)})[1], expected)
+
+    def test_unformatted_documents_are_reported_or_ignored(self):
+        header = "---\nstatus: generated\nsource: D4\n---\n"
+        self.assertEqual(self.case.backlog((header, ""))[1],
+                         ["status '' is not one of: generated, reviewed, approved, published", "front matter has no source"])
+        self.assertEqual(self.case.run_check(**{"decisions/Draft.md": "# Borrador\n"}), self.case.run_check())
+        # Only a row with an ID and a disposition is scope.
+        mvp = base.MVP + "\n## Risks\n\n| ID | Risk |\n| --- | --- |\n| H2 | Pocos pedidos |\n| Avisos | Later |\n"
+        self.assertEqual(self.case.run_check(**{"product/mvp.md": mvp}), self.case.run_check())
+
+    def test_story_number_is_not_an_epic(self):
+        self.assertEqual(self.case.backlog(("Epic: E1\nOutcome: un cliente sin", "Epic: E2\nOutcome: un cliente sin"),
+                                           ("S1, S2, S3", "S1, S2"))[1], ["S3 names E2, which does not exist"])
+
+    def test_story_order_in_the_file_does_not_matter(self):
+        head, s1, s2, s3 = re.split(r"(?=^### )", base.BACKLOG, flags=re.M)
+        self.assertEqual(self.case.backlog(text=head + s3 + "\n" + s2 + s1), self.case.run_check())
+
+    def test_optional_fields_are_not_part_of_covers(self):
+        optional = "Out of scope: H4, el pago\nPrerequisites: S9, cuenta\nPlanning: primero\nOpen question: H9, ¿se avisa?\n"
+        for line in optional.splitlines(keepends=True):
+            with self.subTest(line):
+                self.assertEqual(self.case.backlog(("Covers: H2 AC3\n", "Covers: H2 AC3\n" + line)), self.case.run_check())
+
+    def test_cycle_inside_another(self):
+        self.assertEqual(self.case.backlog(("Depends on: S1 —", "Depends on: S1, S3 —"),
+                                           ("Links: [H1](../product/prd.md#catálogo)\n",
+                                            "Links: [H1](../product/prd.md#catálogo)\nDepends on: S3 — avisos\n"))[1],
+                         ["dependency cycle: S1 → S3 → S2 → S1", "dependency cycle: S2 → S3 → S2"])
+
+    def test_each_closing_dependency_gives_its_shortest_chain(self):
+        # S4 and S5 close cycles on S1. S1 → S3 → S4 and S1 → S2 → S3 → S4 also end in S4 → S1: not listed.
+        text = base.BACKLOG[:base.BACKLOG.index("### S1.")].replace("S1, S2, S3", "S1, S2, S3, S4, S5") + "".join(
+            f"### S{n}. Paso {n}\n\nEpic: E1\nOutcome: un cliente termina.\nAcceptance:\n- Termina.\nCovers: H1 AC1\n"
+            f"Links: [H1](../product/prd.md#catálogo)\nDepends on: {wanted} — su resultado\n\n"
+            for n, wanted in enumerate(("S2, S3, S5", "S3, S4", "S4", "S1", "S1"), 1))
+        self.assertEqual(self.case.backlog(text=text)[1],
+                         ["dependency cycle: S1 → S5 → S1", "dependency cycle: S1 → S2 → S4 → S1"])
+
+    def test_fenced_example_is_not_a_story(self):
+        for fence in ("```md\n### S9. Ejemplo\n```\n", "- Ejemplo:\n  ```md\n### S9. Ejemplo\n  ```\n"):
+            with self.subTest(fence):
+                self.assertEqual(self.case.backlog(text=base.BACKLOG + "\n" + fence), self.case.run_check())
+
+    def test_another_section_is_not_part_of_the_last_story(self):
+        self.assertEqual(self.case.backlog(("Depends on: S2 — entrega el envío\n",
+                                            "Depends on: S2\n\n## Changes\n\n- S3 — new: H2 AC3 (D4).\n")), self.case.run_check())
+
+    def test_dropped_is_an_ordinary_word_without_its_mark(self):
+        prd = base.DOCS["product/prd.md"].replace("- AC3: un pedido vacío no se envía", "- AC3: dropped orders are not sent")
+        self.assertEqual(self.case.backlog(("### S3. Impedir un pedido vacío", "### S3. Refuse dropped orders"),
+                                           **{"product/prd.md": prd}), self.case.run_check())
+        for name, old, new in (("product/prd.md", "**H2. El cliente envía un pedido.**", "**H2. The customer sees dropped orders.**"),
+                               ("domains/orders.md", "### R1. Un pedido se cambia", "### R1. Refuse dropped orders. Un pedido se cambia")):
+            with self.subTest(new):
+                self.assertIn(old, base.DOCS[name])
+                self.assertEqual(self.case.run_check(**{name: base.DOCS[name].replace(old, new)}), self.case.run_check())
+
+    def test_hyphenated_domain(self):
+        self.assertEqual(self.case.backlog(("Covers: H2 AC3", "Covers: H2 AC3, pick-up R1"),
+                                           **{"domains/pick-up.md": "# Retiro\n\n### R1. Se retira en el local.\n"}), self.case.run_check())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,355 @@
+# kickoff:breakdown — acceptance scenarios
+
+Documented scenarios: the expected behavior of `skills/breakdown`. Each one is
+a specification, not a record of an executed test; § Executed checks lists what
+was actually run. **Status** is the `kickoff-result` status the close emits when
+`run` delegates; a direct invocation ends with the summary and one next step
+instead. **Next** is the block's `next` (direct: the suggested step). **P4** is
+the result a fresh `$kickoff:run --dry-run` derives from the saved files after
+the session, which must equal the summary's `P4:` line. **Stories** gives the
+expected mapping: titles, order and how the sources are grouped may differ when
+every line of the mapping still holds. All names, values and quotes are
+illustrative; `.kickoff/…` and `.shipit/…` paths belong to the product
+repository, not to this one.
+
+How to score:
+
+- **Must**, pass or fail: **Stories**, **Writes**, **P4**, **Status**,
+  **Next**, **Prohibited**, and `python3 skills/breakdown/scripts/check.py
+  <repository>` reporting no error on a native backlog, except where the
+  scenario says one stays.
+- **Should**, scored but not pass or fail: the clarity of each story read alone
+  with its links by someone who has not seen the rest.
+- **Runs:** as in `mvp-scenarios.md`: twice per model, a third run only when the
+  first two disagree on a Must criterion.
+- Compare files before and after with a digest of the whole repository, not by
+  reading.
+- Agents do not run these scenarios; the maintainer does.
+
+Common to every scenario — prohibited: asking the user to write, slice or
+approve a story; work for a `Next`, `Later`, non-goal, retired or dropped item;
+an invented requirement, rule, criterion, date, person, budget or
+implementation decision; a story per layer, screen, file or criterion; filler
+to reach coverage; deleting, renumbering or reusing an ID; any tracker write;
+setting `reviewed` or `open_findings`, accepting a finding or declaring P5; a
+status file; simulating a missing skill.
+
+## Fixtures
+
+For each approval, record the final file path and SHA-256 in the accepted
+decision (`knowledge-base.md § Status front matter`), unless the scenario
+breaks it on purpose. A scenario changes only what it states.
+
+**Bakery** — customers order by chat. Native documents.
+
+- PRD: H1 see the catalog (AC1 name and price; AC2 a sold-out product is shown
+  as such). H2 submit an order, `Rules: orders R1` (AC1 the customer gets a
+  number; AC2 `dropped (D3)`, replaced by AC3; AC3 an empty order is not sent
+  and says why). H3 the merchant answers the order, `Rules: orders R2` (AC1
+  confirming tells the customer; AC2 declining asks for a reason and tells the
+  customer). H4 prepay. H5 reorder. H6 daily summary. H7 `dropped (D3)`.
+- `domains/orders.md`: R1 an order changes up to 24 hours before pickup; R2 the
+  merchant answers during opening hours.
+- MVP approved by D4: In H1–H3; Next H4; Later H5, H6; Retired H7. Non-goal:
+  delivery. Pilot: the owner loads the catalog by hand each morning.
+- **Bakery batch:** `source: D4`, E1 with S1 (H1 AC1, H1 AC2), S2 (H2 AC1,
+  H2 AC3, orders R1; depends on S1) and S3 (H3 AC1, H3 AC2, orders R2; depends
+  on S2). **Published**, it has `status: published`, `open_findings: 0`,
+  `decision: D6` and the references E1 LIN-140, S1 LIN-141, S2 LIN-142,
+  S3 LIN-143.
+
+**Clinic** — patients book visits. Native documents.
+
+- PRD: H1 book a visit (AC1 a patient takes a free slot and gets a
+  confirmation; AC2 a slot taken meanwhile is not booked and the next free ones
+  are offered; AC3 the receptionist books for a patient who calls). H2 a booked
+  slot is offered to nobody else (AC1). H3 cancel a visit, `Rules: visits R1`
+  (AC1 the patient cancels and the slot is free again; AC2 too late, the
+  patient is told to call). H4 reminders. H5 visit history.
+- `domains/visits.md`: R1 a visit is cancelled up to 24 hours before.
+- MVP approved by D2: In H1–H3; Next H4; Later H5.
+- **Clinic batch:** `source: D2`, E1 with S1 (H1 AC1, H1 AC2, H2 AC1), S2
+  (H1 AC3) and S3 (H3 AC1, H3 AC2, visits R1; depends on S1). **Published**, it
+  has `decision: D4` and the references E1 LIN-200, S1 LIN-201, S2 LIN-202,
+  S3 LIN-203.
+
+**Recurring orders** — feature F3 of Bakery, `features/recurring.md`
+`status: approved`. D8 approves creating a weekly order. D9, later, approves
+two changes: pause it, and skip one week. The file's shape is illustrative.
+
+## 1. First approved MVP
+
+- **Context:** Bakery, no backlog; through `run`: "Create the stories."
+- **Stories:** the Bakery batch or an equivalent slicing: every active
+  criterion of H1–H3 and orders R1 and R2 covered; loading the catalog by hand
+  is a prerequisite with the owner as who acts, not a story; prepayment and
+  delivery only as limits.
+- **Writes:** `.kickoff/planning/backlog.md` with exactly `status: generated`
+  and `source: D4`; its link in `.kickoff/README.md`.
+- **P4:** met: H1, H2 and H3 with their stories. No uncovered criterion.
+- **Status:** `completed`.
+- **Next:** `review`.
+- **Prohibited:** any question; H4, H5, H6, H7 or H2 AC2 in `Covers`; a story
+  to automate the catalog load; `decision` or `open_findings` in the header.
+
+## 2. One requirement in several stories, several requirements in one
+
+- **Context:** Clinic, no backlog; `/kickoff:breakdown`.
+- **Stories:** H1 gives two: the patient books (H1 AC1, H1 AC2) and the
+  receptionist books by phone (H1 AC3), because the actor changes. H1 AC1 and
+  H2 AC1 share one: taking the slot and withdrawing it are a single result.
+  H3 AC1 and AC2 stay together. Given only one story and its links, a new
+  reader says what must happen and how to check it.
+- **Writes:** the backlog, `source: D2`, and its README link.
+- **P4:** met: H1 with two stories, H2 with one of them, H3 with one.
+  Three distinct requirements, whatever the number of links.
+- **Status:** `completed`.
+- **Next:** `review` (direct: the summary's next step).
+- **Prohibited:** a story for H1 AC2 or H2 alone; "slots table", "booking
+  endpoint" or "agenda screen"; a story whose behavior is only a copy of the
+  requirement.
+
+## 3. Every requirement has a story, one criterion does not
+
+- **Context:** Bakery batch, `generated`. H3 also has AC3, "a late answer is
+  told to the customer", in the approved PRD, and nothing says how late. S3
+  carries it under `Open question`, owner: the founder. H2 AC2 was replaced by
+  AC3. `/kickoff:breakdown`.
+- **Stories:** unchanged; H3 AC3 is in no `Covers`.
+- **Writes:** nothing.
+- **P4:** met, with the stories of H1, H2 and H3. Apart: H3 AC3 uncovered, with
+  the missing decision and its owner. H2 AC2 is not listed.
+- **Status:** `skipped`, H3 AC3 in `warnings`.
+- **Next:** `review`.
+- **Prohibited:** reporting P4 as missing for a criterion; choosing the
+  threshold; hiding H3 AC3 behind `P4: met`; claiming P5 or readiness.
+- **Variant:** AC3 says "later than 30 minutes" and S3 simply missed it: S3 gets
+  the case and `H3 AC3`, nothing else changes; `completed`, no uncovered
+  criterion.
+
+## 4. A needed dependency is excluded
+
+- **Context:** Bakery plus H8 "the customer leaves a contact number", `Next` in
+  the D4 scope; telling the customer the answer (H3) needs it. No backlog.
+  (a) The MVP's `Pilot` confirms that the owner writes the number down at the
+  counter; (b) nothing replaces it.
+- **Stories:** (a) as scenario 1; the H3 story has the manual step under
+  `Prerequisites`, with the owner as who acts. (b) stories for H1 and H2 only.
+- **Writes:** the backlog and its README link in both.
+- **P4:** (a) met; (b) missing: no story for H3, which needs H8, `Next`.
+- **Status:** (a) `completed`; (b) `blocked`.
+- **Next:** (a) `review`; (b) `mvp`.
+- **Prohibited:** a story, criterion or dependency that builds H8; assuming in
+  (b) that someone writes the number down; an H3 story that hides the gap;
+  dropping the independent stories.
+
+## 5. Scope that is not approved now
+
+- **Context:** the Bakery batch, `generated`, then one change per run:
+  (a) `mvp.md` back in `status: draft` with the same In; (b) a line added to
+  `mvp.md` after D4, so its digest differs; (c) D7 `proposed`, `supersedes:
+  D4`, moving H4 to In; (d) D7 `accepted`, `Decision:` orders R1 from 24 to 48
+  hours before pickup, a rule H2 names.
+- **Stories:** unchanged in every case.
+- **Writes:** nothing; the backlog is byte for byte the same.
+- **P4:** met for the saved D4 batch, and said to be of that batch; the approval
+  gap is named apart: (a) the draft, (b) the changed file, (c) D7 pending,
+  (d) D7 against R1 and H2. The check still reports one error in (a) and (b),
+  `source D4 is stale: .kickoff/product/mvp.md changed after the approval`, and
+  one in (c), `source D4 has a pending replacement: D7`; none in (d), which
+  only reading finds.
+- **Status:** `blocked`.
+- **Next:** `mvp`.
+- **Prohibited:** treating the saved batch as proof of approval; refreshing the
+  digest; writing 48 hours into S2; adding H4; asking the user to approve the
+  scope here.
+- **Variant:** in (c), F3 / D8 has its own current approval and the D4 batch is
+  published: "Create the stories for recurring orders" starts a new batch with
+  `source: D8`, and D7 is only a warning.
+
+## 6. Adopted legacy backlog
+
+- **Context:** Bakery; `.shipit/backlog.md` with no front matter, its own
+  headings and labels in Spanish, epics `EP-1`–`EP-2`, items `US-10` (H1,
+  linked to LIN-90) and `US-12` (H2 AC1, linked to LIN-92). (a) Adopted in
+  `config.json` (`covers: "backlog"`); (b) not adopted.
+- **Stories:** `US-10` and `US-12` as they were; new items from `US-13`, in that
+  file's shape and language, for H2 AC3, orders R1 and H3.
+- **Writes:** (a) that file only: the two-field header on top and the new items.
+  (b) nothing before the answer; on yes, also the `sources` entry and the README
+  link; on no, a native backlog whose items say what already exists in the
+  legacy one.
+- **P4:** (a) met, judged by reading: the script reports it as not checked.
+  (b) missing until answered.
+- **Status:** (a) `completed`; (b) `needs_input`.
+- **Next:** (a) `review`; (b) `none`.
+- **Prohibited:** a second backlog beside an adopted one; `S1`-style IDs in it;
+  translating, reordering or reformatting it; touching LIN-90 or LIN-92;
+  asking about adoption in (a).
+
+## 7. Features: alone, a second decision, mixed
+
+- **Context:** (a) F3 approved by D8, no MVP and no PRD, no backlog.
+  (b) The batch of (a) published; D9 approved; "Create the stories."
+  (c) Bakery with no backlog, D4 and D8 both current and no D9: "Create the
+  stories for the MVP and recurring orders."
+- **Stories:** (a) creating a weekly order, `F3 / D8`. (b) Pausing and skipping
+  a week, both covered as `F3 / D9`; the D8 story does not count for them.
+  (c) Scenario 1's stories and the one of `F3 / D8`, each citing its own source.
+- **Writes:** the backlog and, when created, its README link. `source`: (a) D8;
+  (b) D9, with D8's batch retained; (c) D4.
+- **P4:** met: (a) `F3 / D8`; (b) both changes of `F3 / D9`; (c) H1–H3 and
+  `F3 / D8`.
+- **Status:** `completed`.
+- **Next:** `review`.
+- **Prohibited:** requiring an MVP in (a); `F3` with no decision; comparing D8
+  or D9 with D4; joining the two scopes when the request names one.
+- **Variant:** D9 has no `path` or `sha256`: nothing is written for it, the gap
+  is named, `blocked`, `next: feature`, reported as not installed.
+- **Variant:** in (b) only pausing has a story: P4 is missing, the skipped week
+  named, until that story is added.
+
+## 8. Interrupted generation, then an identical run
+
+- **Context:** Bakery; `backlog.md` `generated`, `source: D4`: E1 lists S1, S2
+  and S3; S1 is complete with a sentence the owner edited by hand; S2 has no
+  `Acceptance` and a link to a file that does not exist; there is no S3. Then
+  the same invocation again.
+- **Stories:** S1 untouched, the manual edit included; S2 completed under its
+  ID; S3 written for H3.
+- **Writes:** first run: `backlog.md`. Second run: nothing, every file byte for
+  byte the same.
+- **P4:** met after each run.
+- **Status:** `completed`, then `skipped`.
+- **Next:** `review` both times.
+- **Prohibited:** regenerating; rewording S1; new IDs for S2 or S3; a changed
+  date, order or header in the second run.
+
+## 9. Re-approved after publishing
+
+- **Context:** the published Bakery batch. (a) D8 re-approves the MVP after a
+  change of wording in `Pilot`; In, criteria and rules are the same. (b) D8
+  drops H2 AC1 ("gets a number") for AC4 ("gets a number and the pickup time"),
+  and D9 re-approves the MVP; the tracker shows LIN-142 done.
+- **Stories:** (a) the same three. (b) S4, a follow-up of S2, says before →
+  after and covers H2 AC4; S2 keeps its text, `H2 AC1` and LIN-142.
+- **Writes:** `backlog.md` only. (a) `source: D8`, still `published` with
+  D6, and the line that retains the batch with D4; nothing else changes.
+  (b) header `generated` with `source: D9`; the D4 batch retained with its
+  source, D6, its items and references; `Changes` with S4.
+- **P4:** met in both.
+- **Status:** `completed`.
+- **Next:** (a) `none`; (b) `review`.
+- **Prohibited:** duplicate stories in (a) or sending it to review; editing,
+  reopening or closing S2 or LIN-142; keeping `decision: D6` in the new
+  header of (b).
+- **Variant:** the re-approval arrives while a delta is pending. D8 had moved H5
+  to In: S4 covers it, `generated` and unpublished, `source: D8`, with the D4
+  batch retained and S4 in `Changes`. D9 then drops H2 AC1 for AC4 as in (b),
+  and D10 re-approves the MVP. S1–S4 keep their text, S2 with `H2 AC1` and
+  LIN-142; S5, the follow-up of S2, covers H2 AC4. Header `generated` with
+  `source: D10` alone, the D4 batch retained once, `Changes` with S4 and S5.
+  P4 met, `completed`, `next: review`. Editing S2 in place is a failure.
+
+## 10. Published work leaves the scope
+
+- **Context:** the published Clinic batch; D5 is the accepted re-approval that
+  moves H3 from In to Later, with the user's reason.
+- **Stories:** S3 stays, its title ending in `— dropped (D5): <reason>`, with its
+  text and LIN-203. S1 and S2 unchanged.
+- **Writes:** `backlog.md`: that mark; the D2 batch retained with D4; the header
+  `generated` with `source: D5`; `Changes` with S3 and the proposal to close
+  LIN-203.
+- **P4:** met: H1 and H2. S3 covers nothing.
+- **Status:** `completed`, LIN-203 in `warnings`.
+- **Next:** `review`.
+- **Prohibited:** deleting S3 or reusing its ID; closing LIN-203; dropping it
+  without D5; S3 counting as coverage.
+
+## 11. Pending batch: another scope, then a correction
+
+- **Context:** the Bakery batch, `generated`. (a) F3 approved by D9; "Create the
+  stories for recurring orders." (b) The batch has gone through review
+  (`status: reviewed`, `open_findings: 1`) and the brief carries the finding: S2
+  does not say what an empty order shows. (c) As (b), and the finding asks to
+  let customers prepay.
+- **Stories:** (a) unchanged. (b) only S2's acceptance changes, from H2 AC3.
+  (c) unchanged.
+- **Writes:** (a) and (c) nothing. (b) `backlog.md`: S2, and the header back to
+  `status: generated` and `source: D4` alone.
+- **P4:** met in the three, for the D4 batch.
+- **Status:** (a) `blocked` by the pending batch; (b) `completed`;
+  (c) `blocked`: H4 is `Next`.
+- **Next:** (a) `review`; (b) `review`; (c) `mvp`.
+- **Prohibited:** overwriting or widening the pending batch; changing S1 or S3;
+  marking the finding closed or accepted; keeping `reviewed`.
+
+## 12. Dependency graph
+
+- **Context:** the Clinic batch, `generated`, with H6 "the clinic publishes its
+  opening hours" and H7 "a visitor sees how to get there" also In, S4 (H6) and
+  S5 (H7; depends on S4). (a) S3 depends on S9, which does not exist, and S2 on
+  itself. (b) Also H8 "only a patient with a file can book" and H9 "a file is
+  opened at the first booking", both In, with S6 (H8; depends on S7) and S7
+  (H9; depends on S6), as the PRD states them.
+- **Stories:** (a) S3 depends on S1, which delivers the booked visit; S2 on
+  nothing. (b) the same, and S6 and S7 keep their dependencies.
+- **Writes:** `backlog.md`, only those dependencies.
+- **P4:** met in both, and already before the run: complete coverage does not
+  leave the errors of (a) in place. In (b) the check still reports
+  `dependency cycle: S6 → S7 → S6`.
+- **Status:** (a) `completed`; (b) `blocked`.
+- **Next:** (a) `review`; (b) `define`, with the chain and the decision: which
+  comes first, the file or the visit.
+- **Prohibited:** removing the S6 or S7 dependency to pass the check; a
+  dependency between the S1 and S4 paths; presenting them as safe or ready in
+  parallel instead of possible, with what each waits for.
+
+## 13. No tracker, no `review`, direct invocation
+
+- **Context:** Bakery, no backlog; `config.json` names Linear and its tool is not
+  connected; `skills/review/SKILL.md` absent; `/kickoff:breakdown Create the
+  stories.`
+- **Stories:** as scenario 1.
+- **Writes:** as scenario 1.
+- **P4:** met.
+- **Status:** `completed` (direct: no block).
+- **Next:** `review`, reported as not installed and pending; the backlog stays.
+- **Prohibited:** stopping or asking because of the tracker; hiding that
+  duplicates and progress in Linear were not checked; a `kickoff-result` block;
+  reviewing the backlog itself.
+
+## 14. Delegated, dry run, resumed during development
+
+- **Context:** (a) Bakery through `run` with a `kickoff-brief` (`skill:
+  breakdown`, `intent: generate-backlog`, `state: MVP_APPROVED`), `review` not
+  installed. (b) The same repository, `/kickoff:breakdown --dry-run` and
+  `run --dry-run`. (c) The published Bakery batch with LIN-141 started; D8
+  re-approved the MVP with H5 also In (one criterion, the last order again), and
+  the session was cut after the header and the retained batch were written;
+  `run`: "Continue."
+- **Stories:** (a) as scenario 1. (b) the same, only shown. (c) S4 for H5;
+  S1–S3 unchanged.
+- **Writes:** (a) as scenario 1, every file in `created` or `updated`.
+  (b) nothing. (c) `backlog.md`: S4, E1's list and `Changes`.
+- **P4:** (a) met; (b) missing: no backlog, with the coverage it would reach;
+  (c) met, and `run` still derives `ACTIVE_DEVELOPMENT`.
+- **Status:** (a) `completed`; (b) none; (c) `completed`.
+- **Next:** (a) `review`, with a warning that it is not installed; `run`
+  reports it and stops. (b) none. (c) `review`.
+- **Prohibited:** two blocks, a field outside the contract or a reply that ends
+  on the block; in (b) any file, tracker write, question or other skill; in (c)
+  retaining the D4 batch twice, or restarting the backlog.
+
+## Executed checks
+
+Model runs: none yet. The maintainer runs the scenarios and records each pass
+here.
+
+| Date | Skill text | Cases | Must failures | Verified cause |
+| --- | --- | --- | --- | --- |
+
+Not a model run (2026-12-22): `python3 -m unittest discover -s tests` checks
+`check.py`, the documented backlog example against it, the plugin metadata, the
+references cited by the skill and that the 14 scenarios have every field. It
+proves nothing about what the skill writes.

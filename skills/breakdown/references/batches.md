@@ -1,0 +1,87 @@
+# Batches
+
+What to do when a backlog already exists. The header follows one batch at a
+time (`../../../references/knowledge-base.md § Backlog`); every earlier one stays
+in the body. Formats: `backlog-format.md § Changes` and
+`§ Published batches`.
+
+An item with a tracker reference is published, whatever the header says: in
+every case below, it changes only as § Published, step 3, allows.
+
+## Which case
+
+Compare the saved backlog with the verified approval, by ID and by behavior,
+replaced criteria included:
+
+| Found | Do |
+| --- | --- |
+| Same approval, P4 met, no settled criterion uncovered and nothing for `../SKILL.md § Check` to fix in this batch | Nothing: every file stays byte for byte as it is, IDs, order, manual edits, review status, approvals, dates and references included |
+| Same approval, coverage missing or an error to fix | § Interrupted; when the batch is published, a gap is a new story: § Published |
+| A finding or correction from `review` | § Correction |
+| A new approval of the same scope, batch not published | § Re-approved before publishing |
+| A new approval of the same scope, batch published | § Published |
+| Another scope, batch published | A new batch: § Published, steps 1, 3 and 4 |
+| Another scope, batch not published | Nothing: the pending batch is reported with its status, and the other scope waits |
+
+Two approvals of different scopes are never compared, and neither makes the
+other stale.
+
+## Interrupted
+
+Add only what is missing and fix the errors § Check finds, also when coverage
+is already complete. Otherwise existing items keep their ID, text and place;
+new ones take the next free number. Do not regenerate to improve the wording.
+If a gap needs a decision, save the rest, and report the real P4 and why. A
+batch already reviewed or approved goes back to `generated` as in
+§ Correction.
+
+## Correction
+
+Change only the items the finding names, and within the approved scope; a
+finding that asks for more goes to the skill that owns the scope. When a file
+changed, the batch goes back to `status: generated` with its `source` and
+without `open_findings` or `decision`, so it is reviewed and approved again. A
+finding is never accepted, closed or certified here.
+
+## Re-approved before publishing
+
+It is still the same batch. Keep every story whose behavior did not change;
+add what is new. For the ones that changed or left the scope:
+
+- **No tracker reference** → update it in place, or mark it dropped with its
+  reason and decision.
+- **With one**, from an earlier batch → § Published, step 3: a follow-up story,
+  or the dropped mark with its line in `Changes`. Its text is not edited.
+
+`Changes` keeps the lines this batch already had. The header goes back to
+`status: generated` with the new `source` alone, even when no story changed.
+
+## Published
+
+A published story is history: its outcome, acceptance, `Covers`, IDs and
+tracker reference never change, and no ticket is reopened, closed or rewritten
+from here.
+
+1. **Retain** the batch under `Published batches`, once: its `source`, decision
+   and item IDs as they were published.
+2. **Only the approval changed**, no behavior: there is nothing to publish.
+   Keep `status: published`, the batch's `decision` and its items; set `source`
+   to the new approval, so `run` and `mvp` see it covered. No new story, no
+   `Changes`, and stop here.
+3. **Behavior changed.** Reuse the coverage that is still valid. For each change:
+   - New behavior → a new story. In an existing epic, only that epic's
+     `Stories:` grows.
+   - A published story whose behavior changed → a follow-up story whose
+     `Outcome` names it (`follow-up of S2`) and says before → after, covering
+     the replacement criterion. The old one stays as it was. When the tracker
+     shows it not started, its `Changes` line may propose what to do with the
+     ticket.
+   - Scope removed by the approval → its title gets
+     `— dropped (D<n>): <reason>`, the `Changes` line proposes the tracker
+     action, and `publish` asks for it apart from any creation.
+4. **Start the new batch**: the header becomes `status: generated` and the new
+   `source`; `Changes` lists only this batch's items, replacing the previous
+   list.
+
+Never infer that published work was delivered: only the tracker says so, and
+when it cannot be read, say that delivery is unverified.
