@@ -252,6 +252,8 @@ class BreakdownCheckTest(unittest.TestCase):
         self.assertEqual((out[0], errs), ("P4: missing — no story for D9", []))
         out, errs = self.backlog(("source: D4", "source: D9"), ("Covers: H1 AC1, H1 AC2", "Covers: orders R1"), text=MIXED, **FEATURE)
         self.assertEqual((out[0], errs), ("P4: met, if every approved change of F3 / D9 has a story (S4)", []))
+        out, errs = self.backlog(("source: D4", "source: D9"), ("Covers: H1 AC1, H1 AC2", "Covers: H1"), text=MIXED, **FEATURE)
+        self.assertEqual((out[0], errs), ("P4: met, if every approved change of F3 / D9 has a story (S4)", []))
         # Neither does an adopted MVP; and with no MVP there is no scope to be out of.
         for mvp in ({"docs/mvp.md": "# v1\n\n- H1, H2\n",
                      "config.json": '{"version": 1, "sources": [{"path": "docs/mvp.md", "covers": "mvp"}]}'}, {}):
@@ -263,6 +265,11 @@ class BreakdownCheckTest(unittest.TestCase):
         out, errs = self.backlog(text=MIXED, **FEATURE)
         self.assertEqual((out, errs), (["P4: met, if every approved change of F3 / D9 has a story (S4)", "H1: S1", "H2: S2, S3",
                                         "F3 / D9: S4", "Uncovered criteria: none"], []))
+        # A covered feature does not hide a gap of the MVP.
+        for covers, p4 in (("orders R1", "P4: missing — no story for H1"), ("H1", "P4: missing — no criterion covered for H1")):
+            with self.subTest(covers):
+                out, errs = self.backlog(("Covers: H1 AC1, H1 AC2", f"Covers: {covers}"), text=MIXED, **FEATURE)
+                self.assertEqual((out[0], errs), (p4, []))
         # Each decision of the same feature is answered for apart.
         self.assertEqual(self.backlog(("Covers: F3 / D9", "Covers: F3 / D8, F3 / D9"), text=MIXED, **FEATURE), ([
             "P4: met, if every approved change of F3 / D8 has a story (S4); F3 / D9 has a story (S4)", "H1: S1", "H2: S2, S3",
@@ -382,6 +389,10 @@ class BreakdownCheckTest(unittest.TestCase):
         # A criterion that never existed is no history.
         self.assertEqual(self.backlog(("Covers: H2 AC3", "Tracker: LIN-142\nCovers: H2 AC9"))[1],
                          ["S3 covers H2 AC9, which the PRD does not define"])
+        # Its broken link is still named, for the skill to warn about, and coverage stands.
+        out, errs = self.backlog(("status: generated", "status: published"),
+                                 ("Links: [H1](../product/prd.md#catálogo)", "Tracker: LIN-141\nLinks: [H1](../product/prd.md#menú)"))
+        self.assertEqual((out[0], errs), ("P4: met", ["broken link ../product/prd.md#menú"]))
         # Being published does not keep excluded scope alive: it is dropped by a decision.
         self.assertEqual(self.backlog(("Covers: H2 AC3", "Tracker: LIN-142\nCovers: H4 AC1"))[1],
                          ["S3 covers H4, which is Next in the MVP"])
@@ -399,6 +410,12 @@ class BreakdownCheckTest(unittest.TestCase):
         self.assertEqual(self.backlog(("Links: [H1](../product/prd.md#catálogo)\n",
                                        "Links: [H1](../product/prd.md#catálogo)\nDepends on: S3 — entrega el aviso\n"))[1],
                          ["dependency cycle: S1 → S3 → S2 → S1"])
+        # However many stories it goes through.
+        self.assertEqual(self.backlog(("Links: [H1](../product/prd.md#catálogo)\n",
+                                       "Links: [H1](../product/prd.md#catálogo)\nDepends on: S4 — entrega la pausa\n"),
+                                      ("Links: [F3](../features/recurring.md)\n",
+                                       "Links: [F3](../features/recurring.md)\nDepends on: S3 — entrega el aviso\n"),
+                                      text=MIXED, **FEATURE)[1], ["dependency cycle: S1 → S4 → S3 → S2 → S1"])
         # Two paths to the same story are not a cycle.
         self.assertEqual(self.backlog(("Depends on: S2 —", "Depends on: S1, S2 —"))[1], [])
 

@@ -6,7 +6,9 @@ in the body. Formats: `backlog-format.md § Changes` and
 `§ Published batches`.
 
 An item with a tracker reference is published, whatever the header says: in
-every case below, it changes only as § Published, step 3, allows.
+every case below, it changes only as § Published, step 3, allows. A broken link
+in a published story is a warning, not an error to fix
+(`../SKILL.md § Check`, step 1).
 
 ## Which case
 

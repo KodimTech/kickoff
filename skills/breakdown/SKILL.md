@@ -65,8 +65,8 @@ When needed:
    never work; the roadmap authorizes nothing.
 5. **Compare** with the saved backlog: what it already covers, and what the
    script of § Check reports on it (`references/batches.md`). Same approval,
-   nothing missing and nothing for § Check to fix → no write at all; go to
-   step 7.
+   nothing missing and nothing for § Check to fix (a broken link in a published
+   story is only a warning) → no write at all; go to step 7.
 6. **Slice and write** what is missing, per `references/slicing-guide.md` and
    `references/backlog-format.md`; link a new backlog in `.kickoff/README.md`
    (create it if missing). When one item is ambiguous, name the exact
@@ -107,6 +107,15 @@ On the saved backlog, before closing, also when nothing was written:
    it again: the last check comes after the last write. Published and retained
    items are not edited to satisfy it; name the error. Without Python, say so
    and check `references/backlog-format.md` by reading.
+   - **A broken link in a published story** (one with a tracker reference, in
+     this batch or a retained one) is only a warning, never something to fix:
+     leave the story as it is, name the link and the story, and go on without
+     asking. The script still reports it and exits 1; close with the status the
+     run would have without it.
+     The script prints one line per link and names no story: look for the link
+     in every story before treating it as a warning. When a published and an
+     unpublished story share it, the published one gives the warning and the
+     unpublished one is corrected.
 2. **P4** with the predicate `run` uses, never your own. The script answers
    for a native MVP. Judge what it leaves open: every approved change of each
    `F<n> / D<n>`, each included feature with no story, and everything it
@@ -153,6 +162,7 @@ Uncovered criteria: <ID — why>
 Pending: <missing decision — source, stories affected, owner>
 Possible parallel starts: <S1 | S4, once … is delivered>
 Not verified: <duplicates and progress the tracker could not confirm>
+Warnings: <broken link — published story that has it>
 Files: <written, or none; in a dry run, what it would write>
 Next: <one step>
 P4: <met | missing — what>, <evidence>
@@ -175,7 +185,8 @@ from the local references and say what stayed unverified.
   - `status`: `skipped` in a dry run; otherwise the first that applies, in this
     order:
     1. `failed`: a mechanical error in this batch could not be fixed, or a
-       write failed.
+       write failed. A broken link in a published story is a warning, not an
+       error (§ Check, step 1).
     2. `needs_input`: only the user can settle which backlog is the one of
        record (adoption, ownership).
     3. `blocked`: the approval gate is not met, another batch is pending, the
@@ -188,8 +199,9 @@ from the local references and say what stayed unverified.
     included. `decisions_confirmed`: empty. `decisions_pending`: open user
     decisions. `needs_user`: true with `needs_input`.
   - `blockers`: the exact gap when `blocked` or `failed`. `warnings`: uncovered
-    criteria, open questions, what the tracker could not confirm, tracker items
-    affected, `review` not installed.
+    criteria, open questions, each broken link in a published story with its
+    story (never in `blockers`), what the tracker could not confirm, tracker
+    items affected, `review` not installed.
   - `next`: the skill that owns the gap when `blocked` (`mvp`, `feature`,
     `define`, or for a pending batch the skill it waits for); `review` when P4
     is met and the batch is `generated`; otherwise `none`.

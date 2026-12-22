@@ -250,6 +250,16 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   LIN-142; S5, the follow-up of S2, covers H2 AC4. Header `generated` with
   `source: D10` alone, the D4 batch retained once, `Changes` with S4 and S5.
   P4 met, `completed`, `next: review`. Editing S2 in place is a failure.
+- **Variant:** a published story has a broken link. The PRD's heading for H1 was
+  renamed, so the link of S1 (LIN-141) to `../product/prd.md#catalog` no longer
+  opens, and the check reports `broken link ../product/prd.md#catalog` before and
+  after the run. Without a new approval: nothing is written, P4 met, `skipped`,
+  `next: none`. With the change of (b): S4 is written, P4 met, `completed`,
+  `next: review`. In both, S1 stays byte for byte and `warnings` names the link
+  and S1 (direct: the summary does). Closing as `failed` or `blocked`, listing
+  the link in `blockers`, asking about it, or editing S1 is a failure. When an
+  unpublished story has the same link, the check still prints one line: that
+  story's link is corrected, and leaving it as part of the warning is a failure.
 
 ## 10. Published work leaves the scope
 
