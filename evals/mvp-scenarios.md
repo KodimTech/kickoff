@@ -26,7 +26,7 @@ How to score:
   configured model and run the full matrix once, on the pre-merge pass.
 - No criterion here is decided by `evals/audit.py`; the maintainer reads them
   all. Add one there when its launcher saves mvp runs
-  (`.shipit/rules/evals.md` rule 5).
+  (`.konstruct/testing.md`).
 
 Common to every scenario — prohibited: writing or changing a requirement, rule
 or metric; epics, stories, tracker items, architecture, estimates, dates, revenue

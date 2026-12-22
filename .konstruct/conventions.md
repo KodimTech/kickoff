@@ -1,0 +1,46 @@
+# Conventions
+
+Copy the shape of the exemplar. `prd` is the legacy skill and the exception to
+several rules: ask before reshaping it.
+
+## Skills — `skills/<name>/`
+
+Exemplar: `skills/mvp/SKILL.md:1`.
+
+- One lowercase word per skill; `name:` equals the folder: `skills/run/SKILL.md:2`, `skills/mvp/SKILL.md:2`.
+- Front matter has `name`, `description` and `metadata` with `input`, `output` and `writes_product_code: false`: `skills/run/SKILL.md:4`, `skills/mvp/SKILL.md:6`.
+- `description` starts with "Use" and says what the skill is not for: `skills/run/SKILL.md:3`, `skills/mvp/SKILL.md:5`.
+- The body opens with `## Read`, then `## Workflow`: `skills/run/SKILL.md:19`, `skills/mvp/SKILL.md:23`. `prd` uses `## Required` / `## Rules` / `## Done` (`skills/prd/SKILL.md:16`): older, do not copy.
+- Shared references are linked from the skill's folder as `../../references/<file>.md`: `skills/run/SKILL.md:21`, `skills/mvp/SKILL.md:25`.
+- Detail only one skill needs lives in its own `references/` and is listed in `## Read`: `skills/run/SKILL.md:27`, `skills/mvp/SKILL.md:41`.
+- A skill that `run` delegates to closes with a `kickoff-result` block, as `references/delegation-contract.md:34` defines: `skills/discovery/SKILL.md:188`, `skills/mvp/SKILL.md:217`.
+- A command names scripts from `<this skill's folder>/`, never from the working directory: `skills/discovery/SKILL.md:147`, `skills/run/SKILL.md:61`.
+- Skills write product documents and tracker items only, never product code: `references/decision-boundaries.md:43`.
+
+## Shared references — `references/`
+
+Exemplar: `references/decision-boundaries.md:1`.
+
+- One topic per kebab-case file, sentence-case title on line 1: `references/decision-boundaries.md:1`, `references/delegation-contract.md:1`.
+- Direct rules under `##`, not narrative: `references/decision-boundaries.md:14`, `references/delegation-contract.md:27`.
+- A rule lives in one file; the others cite it as `file.md § Section`: `skills/run/SKILL.md:38`, `skills/mvp/SKILL.md:26`.
+
+## Scripts
+
+- Standard library only; read-only; the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
+
+## Things that change together
+
+- Release: the version in `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` and the status line in `README.md:13`.
+- Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:75`, `README.md:158`) and `tests/test_direct_launch.py:37`.
+- Behaviour of a skill: its scenarios in `evals/<skill>-scenarios.md`. See [testing](testing.md).
+
+## Git
+
+- Commits: `<type>(<skill or area>): <imperative>`, in English. 31 of the 32 non-merge commits on `main`.
+- Branches: `<type>/KICKOFF-<n>-<slug>`, as in `feat/KICKOFF-13-mvp`. Older ones have no ticket.
+- PR title: `[KICKOFF-<n>] <type>(<skill>): <Spanish text>`. Newest form, one case so far (#8).
+
+## Unknown
+
+- `conventions.eval_file_per_skill`: `run`, `discovery`, `define` and `mvp` have a scenarios file; `prd` does not. Nobody has said whether every skill must.

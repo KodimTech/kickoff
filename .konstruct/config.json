@@ -1,0 +1,97 @@
+{
+  "repo": {
+    "default_branch": "main",
+    "remote": "origin",
+    "branch_pattern": "{type}/{ticket}-{slug}",
+    "commit_convention": "Conventional Commits: <type>(<skill or area>): <imperative, lowercase>, e.g. fix(mvp): check backlog coverage"
+  },
+  "language": {
+    "chat": "es",
+    "artifacts": "es",
+    "pr": "es",
+    "commit": "en",
+    "code": "en",
+    "tracker": "es"
+  },
+  "allow": {
+    "push": true,
+    "pr": true,
+    "pr_ready": false,
+    "thread_replies": true,
+    "tracker_status": true,
+    "tracker_comment": true,
+    "issue_create": false
+  },
+  "rules": {
+    "new_dependencies": "never",
+    "migrations": "ask"
+  },
+  "commands": {
+    "test_all": "python3 -m unittest discover -s tests",
+    "test_one": "python3 -m unittest {path}",
+    "lint": null,
+    "typecheck": null,
+    "security": null,
+    "build": null,
+    "gate": []
+  },
+  "tracker": {
+    "adapter": "plane",
+    "workspace": "kodim-tech",
+    "project": "KICKOFF",
+    "in_progress_state": "In Progress",
+    "review_state": "Ready for Review"
+  },
+  "human_review": {
+    "paths": [
+      "**/migrations/**",
+      "**/migrate/**",
+      "**/schema.rb",
+      "**/*.sql",
+      "**/*auth*",
+      "**/*session*",
+      "**/*password*",
+      "**/*secret*",
+      "**/*permission*",
+      "**/*policy*",
+      "**/*payment*",
+      "**/*billing*",
+      "**/Dockerfile*",
+      "**/.github/**",
+      "**/.gitlab-ci.yml",
+      "**/.env*",
+      "**/.konstruct/**",
+      "**/.claude/**",
+      "**/AGENTS.md",
+      "**/CLAUDE.md",
+      "**/package.json",
+      "**/*lock.yaml",
+      "**/*lock.json",
+      "**/*.lock",
+      "**/Gemfile",
+      "**/pyproject.toml",
+      "**/requirements*.txt",
+      "**/go.mod",
+      "**/Cargo.toml",
+      "**/.claude-plugin/**",
+      "**/.codex-plugin/**",
+      "**/.agents/**",
+      "**/bin/**",
+      "**/decision-boundaries.md"
+    ],
+    "max_lines": 400
+  },
+  "limits": {
+    "repair_rounds": 2,
+    "command_timeout": 1800
+  },
+  "worktree": {
+    "root": null,
+    "setup": null,
+    "copy": []
+  },
+  "unknown": [
+    "stack.python_min_version",
+    "conventions.eval_file_per_skill"
+  ]
+}

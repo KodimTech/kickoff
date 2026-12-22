@@ -1,0 +1,31 @@
+# Testing
+
+Two separate things: scripts have unit tests; skill text has acceptance scenarios.
+
+| Changed | Proof |
+| --- | --- |
+| Python script or launcher | Unit test in `tests/` |
+| Skill or reference text | Scenario in `evals/<skill>-scenarios.md`: a manual criterion, never reported as passed |
+| Skill front matter that pins a model | `tests/test_direct_launch.py:12` |
+
+## Unit — `tests/test_*.py`
+
+Exemplar: `tests/test_discovery_check.py:1`. `unittest`, no plugins.
+
+- The script is loaded by path with `importlib.util`, not imported as a package: `tests/test_discovery_check.py:8`, `tests/test_audit.py:9`.
+- One `run_<script>` helper writes the fixture to a fresh temporary directory and returns the result: `tests/test_discovery_check.py:42`, `tests/test_audit.py:38`.
+- One minimal valid fixture (`DOCS`); each test overlays only what it exercises, `None` drops a file: `tests/test_discovery_check.py:12`, `tests/test_discovery_check.py:45`.
+- Assert the message or row the user sees: `tests/test_discovery_check.py:67`, `tests/test_audit.py:54`.
+- Launchers run for real with a fake `codex` first in `PATH`: `tests/test_direct_launch.py:16`.
+- No network, no database, no real model.
+
+## Acceptance scenarios — `evals/<skill>-scenarios.md`
+
+Exemplar: `evals/mvp-scenarios.md:1`.
+
+- A scenario is a specification, not a record of a run: `evals/run-scenarios.md:4`, `evals/mvp-scenarios.md:3`.
+- Preamble, how to score, prohibitions common to all, then `## <n>. <title>`: `evals/mvp-scenarios.md:14`, `evals/discovery-scenarios.md:12`.
+- Numbers are stable; a removed scenario leaves its gap: `evals/discovery-scenarios.md:8`.
+- Agents write and update scenarios. **They do not run them**: the maintainer does. `## Executed checks` records only real runs: `evals/run-scenarios.md:275`, `evals/mvp-scenarios.md:408`.
+- A Must criterion that code can decide goes in `evals/audit.py` with its test; a judgment stays in prose: `evals/discovery-scenarios.md:30`, `evals/discovery-scenarios.md:87`.
+- Do not write unit tests that search for sentences in a skill: they prove the wording, not the behaviour.
