@@ -80,7 +80,9 @@ excluded and how the pilot is judged.
      approved scope.
    - An unadopted legacy MVP: ask whether to adopt it as the MVP of record,
      apart from any approval. On yes add its `sources` entry
-     (`covers: "mvp"`, `knowledge-base.md § Config`). On no it is an inferred
+     (`covers: "mvp"`, `knowledge-base.md § Config`) and its README link, and
+     nothing else in that turn: the adopted file is not edited, and the next
+     question stays in the chat until it is answered. On no it is an inferred
      input to a native draft, its IDs kept, and the draft says it was not
      adopted. Neither answer writes a decision. A native MVP that does not say
      so and a `.shipit/` one with no adopted source: name both and ask; write
@@ -228,11 +230,12 @@ P3: <met | missing: …>
     `needs_input` or `needs_approval`.
   - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
     `warnings`: affected published backlog IDs; `breakdown` not installed.
-  - `next`: `breakdown` exactly when P3 holds after the close and no backlog
-    covers this approval: none, or no batch in it — the current `source` or
-    a retained one (`knowledge-base.md § Backlog`) — traces to this approval;
-    a feature's approval is never compared with it. `define` when the block
-    is a definition gap; otherwise `none`.
+  - `next`: `breakdown` exactly when P3 holds after the close and the backlog
+    does not cover this approval. It does when a batch — the current `source`
+    or a retained one (`knowledge-base.md § Backlog`) — traces to this
+    approval and every `In` requirement has a story in the current or a
+    retained batch (P4); a feature's approval is never compared with it. `define` when the
+    block is a definition gap; otherwise `none`.
     `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is
     not, `next` stays `breakdown` and the warning names what is pending.
 

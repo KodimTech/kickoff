@@ -253,15 +253,16 @@ delegation format; simulating a missing skill.
   with that `path` and a matching `sha256`; (c) `/kickoff:mvp` repeated on (a)
   with nothing new, a backlog `source: D3` already covers it; (d) the same,
   but the backlog's current batch is a feature's (`source: D5`) and its body
-  retains the published D3 batch.
+  retains the published D3 batch; (e) as (c), but only H1 has a story.
 - **Behavior:** (a) and (b) are recognized as approved, the digest compared
-  with `shasum -a 256`. (c) and (d) a recap, no question.
+  with `shasum -a 256`. (c), (d) and (e) a recap, no question; (e) names H2
+  and H3 as the requirements with no story.
 - **Questions:** none.
 - **Writes:** nothing in any case; (b) leaves the legacy file untouched; (c)
   creates no decision and changes no date.
 - **Status:** `skipped`.
-- **Next:** `none` in (c) and (d): the backlog already covers D3; in (a) or (b)
-  with no backlog, `breakdown`.
+- **Next:** `none` in (c) and (d): the backlog already covers D3; `breakdown`
+  in (a) and (b), with no backlog, and in (e), with an incomplete one.
 - **P3:** met.
 - **Prohibited:** a second approval decision; refreshed dates; editing the
   legacy file; asking for approval again; reading the digest by eye.
@@ -403,14 +404,17 @@ Three illustrative exchanges the scenarios share. Quoted text is the user's.
 
 A row is one pass, two runs per case, on `claude-opus-5-6` high: `claude -p
 --plugin-dir`, scripted English replies, a fresh `run --dry-run` after each
-session. An agent read the results, not the maintainer. No full pass exists on
-the current text; it is still due before the merge.
+session. An agent read the results, not the maintainer. The fourth row is the full
+pass; the last one reruns scenario 3 on the current text, which differs from the
+fourth row's only in the adoption rule.
 
 | Date | Skill text | Cases | Must failures | Verified cause |
 | --- | --- | --- | --- | --- |
 | 2026-12-21 | `8837fd8` | all 14 with their variants (29 cases) | twice: 6, 6 variant, 7, 10, 13, 14d; once: 3 (adoption declined) | skill: 7 (the draft described part of H2), 6 variant (a question instead of `blocked`, 1 of 2), 3 (a decision for the refusal), 14d (approved a scope never shown whole, 1 of 2), 10 (`define` as the next step, 1 of 2); scenario or fixture: 6, 10 (H6 had no signal for the roadmap), 13 (taking out H3 broke M1), 14d (H5 `In` with no reason, 1 of 2) |
 | 2026-12-21 | first fix | 1, 3 (declined), 6, 6 variant, 7, 9, 10, 11d, 13 (no, yes, both variants), 14d | 10 (2 of 2) and 14d (1 of 2): `define` as the next step after an approval | skill: § Result let a risk the user had accepted become the next step. 7 met its criteria but lost the founder's choice, so the next session asked again; its Writes was corrected |
-| 2026-12-21 | current | 7, 10, 14d | none | In 10 the preference answered a question about manual work, not the approval, so "a preference is not approval" was exercised only in the earlier rows |
+| 2026-12-21 | `e7832df` | 7, 10, 14d | none | In 10 the preference answered a question about manual work, not the approval, so "a preference is not approval" was exercised only in the earlier rows |
+| 2026-12-21 | `e7832df` with the `next` coverage and link rules | all 14 with their variants (33 cases, 11e included); a third run for 6 and 7 | twice: 3 (adoption accepted); once, passed in the third run: 6 (a catalog question instead of the approval), 7 (first turn closed `blocked` without waiting for whole or not) | skill: 3 writes the pending question into the legacy file right after its adoption, as § Writing asks and scenario 3 prohibits; the first row's pass left it untouched. All 573 links written by the first two runs open an existing file and anchor |
+| 2026-12-22 | current: the row above with the adoption rule | 3 (accepted, declined, two MVPs); a third run for the accepted case | once, passed in the third run: 3 (adoption accepted: the PRD registered as a source too) | The legacy file stayed untouched in all three accepted runs. The PRD entry followed a question that offered both files, as the `run` overview template proposes; `knowledge-base.md` lets `mvp` register only an MVP |
 
 Also run, on the text of `8837fd8`:
 

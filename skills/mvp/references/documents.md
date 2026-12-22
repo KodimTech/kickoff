@@ -11,6 +11,11 @@ language. An adopted or legacy MVP keeps its own structure, vocabulary and IDs
 (`knowledge-base.md § Document of record`); these formats apply to native files
 only.
 
+A link points at the document of record of its topic, legacy or adopted ones
+included, by its path from the file being written; the paths below are the
+native ones. It carries an `#anchor` only when a heading in the target
+generates it; otherwise it links the file and its text is the ID.
+
 ## product/mvp.md
 
 ```md
@@ -32,8 +37,8 @@ step per line, including who else acts and each manual handoff.>
 
 | ID | Title | Disposition | Why | Depends on |
 | --- | --- | --- | --- | --- |
-| [H1](prd.md#h1) | Customers see the catalog | In | Delivers the outcome | — |
-| [H4](prd.md#h4) | Customers prepay | Next | Prepayment is not what this pilot tests | H2 |
+| [H1](prd.md) | Customers see the catalog | In | Delivers the outcome | — |
+| [H4](prd.md) | Customers prepay | Next | Prepayment is not what this pilot tests | H2 |
 
 ## Retired
 
@@ -50,7 +55,7 @@ step per line, including who else acts and each manual handoff.>
 
 ## Success
 
-Measured by [M1](metrics.md#m1) · Window: <period> · Target: <value> ·
+Measured by [M1](metrics.md) · Window: <period> · Target: <value> ·
 Informs: <the decision the result drives>
 
 ## Validates
@@ -65,7 +70,7 @@ exists, apart from the scope>.
 
 - `Scope` holds each active candidate requirement of the PRD of record exactly
   once, with its original ID. Acceptance criteria and rules are linked
-  (`prd.md#h2`), never copied. `Depends on` lists requirement IDs or a
+  (`[H2](prd.md)`), never copied. `Depends on` lists requirement IDs or a
   confirmed manual alternative.
 - `Retired` keeps every dropped ID and its decision. A retired ID never returns
   to `Scope`.
@@ -181,5 +186,6 @@ what the session touched:
 - The success measure links a confirmed metric of record that the release can
   observe in its window.
 - Non-goals are apart from deferred work.
+- Every link opens an existing file and, with an anchor, an existing heading.
 - Roadmap rows only repeat IDs that are `Next` or `Later`.
 - Labels, dispositions and IDs are in English; no empty heading.
