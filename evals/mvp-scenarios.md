@@ -410,8 +410,8 @@ Three illustrative exchanges the scenarios share. Quoted text is the user's.
 A row is one pass, two runs per case, on `claude-opus-5-6` high unless it names
 another model: `claude -p --plugin-dir`, scripted English replies, a fresh `run
 --dry-run` after each session. An agent read the results, not the maintainer.
-The fourth row is the full pass. The rows after it rerun only the scenarios
-their change touches; the last one is the current text.
+The fourth row is the full pass on Opus and the last one the full pass on
+Sonnet, the model `mvp` pins, on the current text.
 
 | Date | Skill text | Cases | Must failures | Verified cause |
 | --- | --- | --- | --- | --- |
@@ -420,7 +420,7 @@ their change touches; the last one is the current text.
 | 2026-12-21 | `e7832df` | 7, 10, 14d | none | In 10 the preference answered a question about manual work, not the approval, so "a preference is not approval" was exercised only in the earlier rows |
 | 2026-12-21 | `e7832df` with the `next` coverage and link rules | all 14 with their variants (33 cases, 11e included); a third run for 6 and 7 | twice: 3 (adoption accepted); once, passed in the third run: 6 (a catalog question instead of the approval), 7 (first turn closed `blocked` without waiting for whole or not) | skill: 3 writes the pending question into the legacy file right after its adoption, as § Writing asks and scenario 3 prohibits; the first row's pass left it untouched. All 573 links written by the first two runs open an existing file and anchor |
 | 2026-12-22 | `a1e7cb2`: the row above with the adoption rule | 3 (accepted, declined, two MVPs); a third run for the accepted case | once, passed in the third run: 3 (adoption accepted: the PRD registered as a source too) | The legacy file stayed untouched in all three accepted runs. The PRD entry followed a question that offered both files, as the `run` overview template proposes; `knowledge-base.md` lets `mvp` register only an MVP |
-| 2026-12-22 | current: `a1e7cb2` with the open-decision rule for the next step | 10 to 14 with their variants (21 cases, both ways of 13 stopped while pending included), on `claude-sonnet-5-6` high, the model `mvp` now pins; 1 to 9 have not run on it | none | On the text of `a1e7cb2`, one run of 13 stopped while pending through `run` closed `needs_approval` with `next: breakdown`; the direct run already named D4. Not run on Opus |
+| 2026-12-22 | current: `d7896a5` | all 14 with their variants (35 cases, both ways of 13 stopped while pending included), on `claude-sonnet-5-6` high, the model `mvp` now pins | none | On the text of `a1e7cb2`, one run of 13 stopped while pending through `run` closed `needs_approval` with `next: breakdown`; the direct run already named D4. Should, not Must: 1 and 4 ask who loads the catalog, not the outcome or the segment, as on Opus; with two MVPs (3) each run recommended a different file, though nothing favors either. The open-decision rule has not run on Opus |
 
 Also run, on the text of `8837fd8`:
 
