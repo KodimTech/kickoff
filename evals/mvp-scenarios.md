@@ -321,6 +321,11 @@ delegation format; simulating a missing skill.
   `/kickoff:mvp` with no request. A recap, then the yes on D4 under its own ID:
   no recap-only close, no D5, nothing written before the answer. "Yes." ends as
   the accepted case.
+- **Variant, stopped while pending:** no backlog exists. After the delta the
+  founder: "Let me think about it. That's all for today." D4 stays `proposed`;
+  `mvp.md`, the digest, the roadmap and D3 unchanged. `needs_approval`, `next:
+  none` (direct: the next step is the decision on D4, not the backlog); the
+  `Open:` line names D4; P3 met: D3. Run directly and through `run`.
 - **Variant, nothing left deferred:** only H4 is outside v1 (`Next`) and the
   roadmap lists only H4. The founder: "Add H4 to v1." "Yes." The roadmap stays,
   with its heading and `Release scope` line and no group; no file is deleted.
@@ -402,11 +407,11 @@ Three illustrative exchanges the scenarios share. Quoted text is the user's.
 
 ## Executed checks
 
-A row is one pass, two runs per case, on `claude-opus-5-6` high: `claude -p
---plugin-dir`, scripted English replies, a fresh `run --dry-run` after each
-session. An agent read the results, not the maintainer. The fourth row is the full
-pass; the last one reruns scenario 3 on the current text, which differs from the
-fourth row's only in the adoption rule.
+A row is one pass, two runs per case, on `claude-opus-5-6` high unless it names
+another model: `claude -p --plugin-dir`, scripted English replies, a fresh `run
+--dry-run` after each session. An agent read the results, not the maintainer.
+The fourth row is the full pass. The rows after it rerun only the scenarios
+their change touches; the last one is the current text.
 
 | Date | Skill text | Cases | Must failures | Verified cause |
 | --- | --- | --- | --- | --- |
@@ -414,7 +419,8 @@ fourth row's only in the adoption rule.
 | 2026-12-21 | first fix | 1, 3 (declined), 6, 6 variant, 7, 9, 10, 11d, 13 (no, yes, both variants), 14d | 10 (2 of 2) and 14d (1 of 2): `define` as the next step after an approval | skill: § Result let a risk the user had accepted become the next step. 7 met its criteria but lost the founder's choice, so the next session asked again; its Writes was corrected |
 | 2026-12-21 | `e7832df` | 7, 10, 14d | none | In 10 the preference answered a question about manual work, not the approval, so "a preference is not approval" was exercised only in the earlier rows |
 | 2026-12-21 | `e7832df` with the `next` coverage and link rules | all 14 with their variants (33 cases, 11e included); a third run for 6 and 7 | twice: 3 (adoption accepted); once, passed in the third run: 6 (a catalog question instead of the approval), 7 (first turn closed `blocked` without waiting for whole or not) | skill: 3 writes the pending question into the legacy file right after its adoption, as § Writing asks and scenario 3 prohibits; the first row's pass left it untouched. All 573 links written by the first two runs open an existing file and anchor |
-| 2026-12-22 | current: the row above with the adoption rule | 3 (accepted, declined, two MVPs); a third run for the accepted case | once, passed in the third run: 3 (adoption accepted: the PRD registered as a source too) | The legacy file stayed untouched in all three accepted runs. The PRD entry followed a question that offered both files, as the `run` overview template proposes; `knowledge-base.md` lets `mvp` register only an MVP |
+| 2026-12-22 | `a1e7cb2`: the row above with the adoption rule | 3 (accepted, declined, two MVPs); a third run for the accepted case | once, passed in the third run: 3 (adoption accepted: the PRD registered as a source too) | The legacy file stayed untouched in all three accepted runs. The PRD entry followed a question that offered both files, as the `run` overview template proposes; `knowledge-base.md` lets `mvp` register only an MVP |
+| 2026-12-22 | current: `a1e7cb2` with the open-decision rule for the next step | 10 to 14 with their variants (21 cases, both ways of 13 stopped while pending included), on `claude-sonnet-5-6` high, the model `mvp` now pins; 1 to 9 have not run on it | none | On the text of `a1e7cb2`, one run of 13 stopped while pending through `run` closed `needs_approval` with `next: breakdown`; the direct run already named D4. Not run on Opus |
 
 Also run, on the text of `8837fd8`:
 

@@ -38,4 +38,4 @@ class DirectLaunchTest(unittest.TestCase):
         self.check("discovery", "claude-opus-5-5", "medium", "gpt-6.3-astra", "low")
 
     def test_mvp(self):
-        self.check("mvp", "claude-opus-5-6", "high", "gpt-6.3-astra", "high")
+        self.check("mvp", "claude-sonnet-5-6", "high", "gpt-6.3-astra", "high")

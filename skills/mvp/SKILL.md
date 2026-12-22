@@ -1,6 +1,6 @@
 ---
 name: mvp
-model: claude-opus-5-6
+model: claude-sonnet-5-6
 effort: high
 description: 'Use to decide what ships first — after the definition is complete, to cut the MVP, to see what is in and out of v1, to change an approved MVP, or to approve the scope ("what goes in the v1", "cut the MVP", "change the MVP", "approve the scope"). Works like a Senior PM next to a technical founder: proposes the smallest coherent first release in its first turn, asks only what would change that recommendation, gives every requirement one disposition and keeps the scope approval as one explicit, verifiable decision. Keeps the MVP document, the roadmap and the approval decision. Not for the PRD, business rules or metrics (`define`), epics or stories (`breakdown`), the tracker (`publish`), architecture, estimates or code.'
 metadata:
@@ -230,19 +230,21 @@ P3: <met | missing: …>
     `needs_input` or `needs_approval`.
   - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
     `warnings`: affected published backlog IDs; `breakdown` not installed.
-  - `next`: `breakdown` exactly when P3 holds after the close and the backlog
-    does not cover this approval. It does when a batch — the current `source`
-    or a retained one (`knowledge-base.md § Backlog`) — traces to this
-    approval and every `In` requirement has a story in the current or a
-    retained batch (P4); a feature's approval is never compared with it. `define` when the
-    block is a definition gap; otherwise `none`.
+  - `next`: `breakdown` exactly when nothing is blocked, no scope decision is
+    open (a `proposed` replacement is, although P3 still holds for the scope it
+    would replace), P3 holds after the close and the backlog does not cover
+    this approval. It does when a batch — the current `source` or a retained
+    one (`knowledge-base.md § Backlog`) — traces to this approval and every
+    `In` requirement has a story in the current or a retained batch (P4); a
+    feature's approval is never compared with it. `define` when the block is a
+    definition gap; otherwise `none`.
     `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is
     not, `next` stays `breakdown` and the warning names what is pending.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** (`delegation-contract.md § Hand-back`).
-- **Direct**: end with § Summary and one next step: with P3 met,
-  `/kickoff:run` (`$kickoff:run` in Codex) to go on to the backlog; when
-  blocked, `/kickoff:define`; otherwise the decision still open. A risk the
-  user accepted with the approval is named, never the next step. If
-  `breakdown` is not installed, say so and what stays pending.
+- **Direct**: end with § Summary and one next step, the first that applies:
+  when blocked, `/kickoff:define`; the scope decision still open, as in `next`;
+  with P3 met, `/kickoff:run` (`$kickoff:run` in Codex) to go on to the
+  backlog. A risk the user accepted with the approval is named, never the next
+  step. If `breakdown` is not installed, say so and what stays pending.

@@ -10,7 +10,7 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.5.0 ships `run`, `discovery`, `define`, `mvp` and the legacy `prd`.**
+> **Status: 0.6.0 ships `run`, `discovery`, `define`, `mvp` and the legacy `prd`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -157,11 +157,11 @@ scenarios: `evals/mvp-scenarios.md`.
 
 ### Direct MVP models
 
-In Claude Code, `/kickoff:mvp` requests Opus 5.6 at high effort for the
+In Claude Code, `/kickoff:mvp` requests Sonnet 5.6 at high effort for the
 invocation turn. To keep both for follow-up answers, or when `run` delegates
-to `mvp`, start the session with `claude --model claude-opus-5-6 --effort high`.
+to `mvp`, start the session with `claude --model claude-sonnet-5-6 --effort high`.
 
-In Codex, the equivalent is GPT-6.3 Astra at high reasoning effort. Launch from
+In Codex, use GPT-6.3 Astra at high reasoning effort. Launch from
 the product directory with a local kickoff checkout, or with only the plugin
 installed:
 
