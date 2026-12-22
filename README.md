@@ -155,6 +155,24 @@ approves nothing.
 How it works: `skills/mvp/SKILL.md` and its `references/`. Acceptance
 scenarios: `evals/mvp-scenarios.md`.
 
+### Direct MVP models
+
+In Claude Code, `/kickoff:mvp` requests Opus 5.6 at high effort for the
+invocation turn. To keep both for follow-up answers, or when `run` delegates
+to `mvp`, start the session with `claude --model claude-opus-5-6 --effort high`.
+
+In Codex, the equivalent is GPT-6.3 Astra at high reasoning effort. Launch from
+the product directory with a local kickoff checkout, or with only the plugin
+installed:
+
+```sh
+/path/to/kickoff/bin/kickoff-mvp "What goes in v1?"
+codex --model gpt-6.3-astra -c 'model_reasoning_effort="high"' '$kickoff:mvp What goes in v1?'
+```
+
+As with discovery, Codex selects the model at session start: calling
+`$kickoff:mvp` in an existing session keeps its current settings.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |

@@ -1,7 +1,11 @@
 ---
 name: mvp
+model: claude-opus-5-6
+effort: high
 description: 'Use to decide what ships first — after the definition is complete, to cut the MVP, to see what is in and out of v1, to change an approved MVP, or to approve the scope ("what goes in the v1", "cut the MVP", "change the MVP", "approve the scope"). Works like a Senior PM next to a technical founder: proposes the smallest coherent first release in its first turn, asks only what would change that recommendation, gives every requirement one disposition and keeps the scope approval as one explicit, verifiable decision. Keeps the MVP document, the roadmap and the approval decision. Not for the PRD, business rules or metrics (`define`), epics or stories (`breakdown`), the tracker (`publish`), architecture, estimates or code.'
 metadata:
+  codex_direct_model: gpt-6.3-astra
+  codex_direct_reasoning_effort: high
   input: a request, a change to approved scope, or nothing (resume)
   output: the MVP of record (.kickoff/product/mvp.md or the adopted source), .kickoff/planning/roadmap.md, the scope approval decision
   writes_product_code: false
@@ -76,9 +80,11 @@ excluded and how the pilot is judged.
      approved scope.
    - An unadopted legacy MVP: ask whether to adopt it as the MVP of record,
      apart from any approval. On yes add its `sources` entry
-     (`covers: "mvp"`, `knowledge-base.md § Config`). Without adoption it is
-     an inferred input to a native draft, its IDs kept. A native MVP and a
-     `.shipit/` one with no adopted source: name both and ask; write nothing.
+     (`covers: "mvp"`, `knowledge-base.md § Config`). On no it is an inferred
+     input to a native draft, its IDs kept, and the draft says it was not
+     adopted. Neither answer writes a decision. A native MVP that does not say
+     so and a `.shipit/` one with no adopted source: name both and ask; write
+     nothing.
    - Dry run: derive P2 and P3, show the proposal and the files it would
      write; write nothing, ask nothing.
 4. **Work the boundary** per `scoping-guide.md`, writing per § Writing.
@@ -91,8 +97,11 @@ excluded and how the pilot is judged.
 - **When.** The first turn with P2 saves the draft with its one pending
   decision under `Open decisions`; each answer is written in the turn it is
   given. Nothing is written when the P2 gate (§ Workflow step 2) is not met,
-  ownership is ambiguous, adoption is unanswered or in a dry run. Same
-  inputs, same bytes.
+  ownership is ambiguous, adoption is unanswered or in a dry run. An answer
+  that still wants part of a requirement (`scoping-guide.md § Whole
+  requirements`) is recorded only under `Open decisions`, as the split
+  `define` owes; the rest of the draft keeps describing the whole requirement.
+  Same inputs, same bytes.
 - **Where.** The MVP of record, `planning/roadmap.md`, `decisions/`,
   `.kickoff/README.md` (link each new document; create it if missing), and
   `config.json` only for an MVP source the user adopts. Never the PRD,
@@ -209,10 +218,9 @@ P3: <met | missing: …>
     `needs_input` when a user decision is open (adoption and ownership
     included); `needs_approval` when a complete draft awaits approval;
     `blocked` when the P2 gate (§ Workflow step 2) is not met, a requirement
-    is partial, or the metric cannot be observed and only `define` can
-    resolve it; `skipped` when
-    nothing was written (a repeat or a recap); `failed` when the digest check
-    failed.
+    is partial, or a dependency or the metric is a gap only `define` can
+    resolve; `skipped` when nothing was written (a repeat or a recap);
+    `failed` when the digest check failed.
   - `summary`: starts with the § Summary `P3:` line, verbatim.
   - `created`, `updated`: every file written, decisions and `config.json`
     included. `decisions_confirmed`: the approval `D<n>`.
@@ -230,6 +238,8 @@ P3: <met | missing: …>
 
   Everything in the block is already saved. **After the block, finish as
   `run`** (`delegation-contract.md § Hand-back`).
-- **Direct**: end with § Summary and one next step: `/kickoff:run`
-  (`$kickoff:run` in Codex) to go on to the backlog, or the decision still
-  open. If `breakdown` is not installed, say so and what stays pending.
+- **Direct**: end with § Summary and one next step: with P3 met,
+  `/kickoff:run` (`$kickoff:run` in Codex) to go on to the backlog; when
+  blocked, `/kickoff:define`; otherwise the decision still open. A risk the
+  user accepted with the approval is named, never the next step. If
+  `breakdown` is not installed, say so and what stays pending.

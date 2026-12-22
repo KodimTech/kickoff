@@ -62,7 +62,11 @@ the release cannot validate that hypothesis.
 - A dependency of an `In` requirement is `In` too, or has a manual alternative
   the founder confirmed.
 - A dependency the PRD never states, or a metric that must change, is a gap:
-  explain it and return it to `define`. Do not invent it.
+  explain it and return it to `define`. Do not invent it. Returning it closes
+  the session `blocked` with `next: define` and no question; a draft stays
+  saved with the gap under `Open decisions`. A missing capability the founder
+  can cover by hand is asked instead (§ Manual work in the pilot); something a
+  criterion names and no document defines is always `define`'s.
 - The success measure is a confirmed metric of record that this release can
   observe in its window. If it cannot, offer: add the requirement that makes it
   observable, a counting method the founder confirms, or `define` changing the

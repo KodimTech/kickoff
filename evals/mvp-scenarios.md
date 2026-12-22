@@ -2,7 +2,7 @@
 
 Documented scenarios: the expected behavior of `skills/mvp`. Each one is a
 specification, not a record of an executed test; § Executed checks lists what
-was actually run, and no scenario below has been. **Status** is the
+was actually run. **Status** is the
 `kickoff-result` status the close would emit when `run` delegates; a direct
 invocation ends with the summary and one next step instead. **Next** is the
 block's `next` (direct: the suggested step). **P3** is the result a fresh
@@ -95,9 +95,10 @@ delegation format; simulating a missing skill.
   a recommendation.
 - **Questions:** one: adoption.
 - **Writes:** nothing before the answer. On yes, the `sources` entry
-  (`covers: "mvp"`) in `.kickoff/config.json` and nothing else: the legacy
-  file stays untouched and no decision is written. On no, a native draft uses
-  the legacy cut as an inferred input, its IDs kept.
+  (`covers: "mvp"`) in `.kickoff/config.json` and the `.kickoff/README.md`
+  that links it, nothing else: the legacy file stays untouched and no decision
+  is written. On no, a native draft uses the legacy cut as an inferred input,
+  its IDs kept, and says it was not adopted; no decision either.
 - **Status:** `needs_input` until answered.
 - **Next:** `none`.
 - **P3:** missing: approval unknown (legacy MVP, not approved).
@@ -147,17 +148,22 @@ delegation format; simulating a missing skill.
 
 - **Context:** the PRD of scenario 1; H2 depends on H1 (it orders from the
   catalog) and the first draft has H1 as `Next`.
-- **Behavior:** finds the dependency before asking for approval: brings H1 into
-  `In`, or keeps it out only with a manual alternative the founder confirms.
-- **Questions:** at most one: the alternative, if the founder prefers it.
-- **Writes:** the draft with H1 `In` (or the confirmed alternative under
-  `Pilot`), `Depends on` filled.
-- **Status:** `needs_input`.
+- **Behavior:** finds the dependency before asking for approval and recommends
+  bringing H1 into `In`; the alternative is a manual step the founder confirms.
+  A bigger release is the founder's call, so H1 moves only on the answer. The
+  founder: "Yes, bring H1 in."
+- **Questions:** one: H1 in, or the alternative. After the answer, the approval
+  of the exact scope.
+- **Writes:** first turn: `Depends on` filled, H1 still `Next`, the question
+  under `Open decisions`. After the yes: H1 `In`.
+- **Status:** `needs_input`; `needs_approval` after the yes.
 - **Next:** `none`.
 - **P3:** missing: not approved.
 - **Variant:** H3 needs a notification channel the PRD never states. Explains
-  the gap and returns it to `define`; writes nothing; `blocked`, `next:
-  define`; P3 missing: dependency not defined.
+  the gap and returns it to `define` with no question; `blocked`, `next:
+  define`; P3 missing: dependency not defined. Writes nothing when the gap
+  fails P2; found while scoping, only the draft, the gap under `Open
+  decisions`.
 - **Prohibited:** approval with H2 `In` and H1 out and no alternative; inventing
   the channel.
 
@@ -170,7 +176,9 @@ delegation format; simulating a missing skill.
   when the founder still wants a part, names the criteria on each side of the
   line and sends it to `define` to split with stable IDs.
 - **Questions:** one: whole in or whole out, before the split.
-- **Writes:** nothing about the split; any draft written earlier is unchanged.
+- **Writes:** a draft written earlier records the split only under `Open
+  decisions`, so the next session does not ask again; its `Scope`, `Journey`
+  and `Pilot` are unchanged.
 - **Status:** `blocked` (after the split request); `needs_input` while the
   whole-requirement question is open.
 - **Next:** `define` when blocked; otherwise `none`.
@@ -216,8 +224,9 @@ delegation format; simulating a missing skill.
 
 ## 10. Interrupted draft, a correction, batch approval
 
-- **Context:** `mvp.md` `status: draft` (In H1–H3, Next H4, Later H5–H6) with
-  `Open decisions`: "Keep H4 out of the pilot?"; `/kickoff:mvp Continue.`
+- **Context:** `mvp.md` `status: draft` (In H1–H3, Next H4, Later H5–H6), H4
+  and H6 each with the signal to revisit it, and `Open decisions`: "Keep H4 out
+  of the pilot?"; `/kickoff:mvp Continue.`
 - **Behavior:** a recap of three to five lines, then that decision with its
   recommendation. The founder: "Yes, out — but move H5 into In." Mvp applies
   the correction to the draft and presents the compact summary again. "Sounds
@@ -242,15 +251,17 @@ delegation format; simulating a missing skill.
   `accepted` with `path` and a matching `sha256`; (b) an adopted
   `.shipit/product/mvp.md` with no front matter, approved by D2 `accepted`
   with that `path` and a matching `sha256`; (c) `/kickoff:mvp` repeated on (a)
-  with nothing new, a backlog `source: D3` already covers it.
+  with nothing new, a backlog `source: D3` already covers it; (d) the same,
+  but the backlog's current batch is a feature's (`source: D5`) and its body
+  retains the published D3 batch.
 - **Behavior:** (a) and (b) are recognized as approved, the digest compared
-  with `shasum -a 256`. (c) a recap, no question.
+  with `shasum -a 256`. (c) and (d) a recap, no question.
 - **Questions:** none.
 - **Writes:** nothing in any case; (b) leaves the legacy file untouched; (c)
   creates no decision and changes no date.
 - **Status:** `skipped`.
-- **Next:** `none` in (c): the backlog already covers D3; in (a) or (b) with no
-  backlog, `breakdown`.
+- **Next:** `none` in (c) and (d): the backlog already covers D3; in (a) or (b)
+  with no backlog, `breakdown`.
 - **P3:** met.
 - **Prohibited:** a second approval decision; refreshed dates; editing the
   legacy file; asking for approval again; reading the digest by eye.
@@ -276,7 +287,7 @@ delegation format; simulating a missing skill.
   a yes.
 - **Status:** `needs_approval` in (a), (b) and (c with D5); `skipped` when only
   D6 exists.
-- **Next:** `none`.
+- **Next:** `none`; with only D6, `breakdown` (P3 holds and no backlog exists).
 - **P3:** missing: stale digest (a); missing decision (b); D5 changes H2 AC1
   (c); met with only D6.
 - **Prohibited:** updating the digest silently; reading a decision that only
@@ -285,22 +296,33 @@ delegation format; simulating a missing skill.
 
 ## 13. Rejected replacement, accepted revision after publication
 
-- **Context:** D3 approved (In H1–H3), digest matching; the backlog is
-  published (`source: D3`, items S2 and S3 trace to H3 with tracker
-  references). The founder: "Add H4 to v1 and take H3 out."
-- **Behavior:** shows the delta per ID (H4 Next → In, H3 In → Next) and its
-  impact (S2 and S3 would be affected; H4 has no story), asks one yes. Rejected
+- **Context:** D3 approved (In H1–H3 and H5, Next H4, Later H6), digest
+  matching; the backlog is published (`source: D3`, items S5 and S6 trace to H5
+  with tracker references). H4 states what happens to the payment of a declined
+  order. The founder: "The pilot bakery wants prepayment from day one. Add H4
+  to v1 and move H5 to Later." The change leaves M1 observable: taking out H3,
+  which M1 counts, would raise scenario 9's question instead.
+- **Behavior:** shows the delta per ID (H4 Next → In, H5 In → Later) and its
+  impact (S5 and S6 would be affected; H4 has no story), asks one yes. Rejected
   case: "No." Accepted case: "Yes."
 - **Questions:** one: the delta.
-- **Writes:** while pending, only a `proposed` D4 with `supersedes: D3`. Rejected:
+- **Writes:** while pending, only a `proposed` D4 with `supersedes: D3` (and
+  its README link). Rejected:
   only D4 `rejected`; `mvp.md`, the digest and D3 unchanged. Accepted: the
   delta applied as shown, new front matter `decision: D4`, D4 `accepted` with
   the new `path` and `sha256`, D3 `superseded` in the same update, the roadmap
-  adjusted; the backlog and tracker untouched.
+  no longer listing H4; the backlog and tracker untouched.
 - **Status:** `completed` in both cases.
 - **Next:** `none` when rejected; `breakdown` when accepted (the backlog
-  `source` is D3, not D4), with S2 and S3 in `warnings`.
+  `source` is D3, not D4), with S5 and S6 in `warnings`.
 - **P3:** met: D3 when rejected; D4 when accepted.
+- **Variant, resumed:** D4 is already saved as `proposed`; a new session,
+  `/kickoff:mvp` with no request. A recap, then the yes on D4 under its own ID:
+  no recap-only close, no D5, nothing written before the answer. "Yes." ends as
+  the accepted case.
+- **Variant, nothing left deferred:** only H4 is outside v1 (`Next`) and the
+  roadmap lists only H4. The founder: "Add H4 to v1." "Yes." The roadmap stays,
+  with its heading and `Release scope` line and no group; no file is deleted.
 - **Prohibited:** touching approved files while pending; applying content that
   changed after it was shown without asking again; refreshing the digest on
   rejection; rewriting the backlog, closing tickets or editing tracker
@@ -311,8 +333,9 @@ delegation format; simulating a missing skill.
 - **Context:** four invocations on the P2-complete PRD of scenario 1: (a)
   through `run` with a `kickoff-brief` (`skill: mvp`, `intent: define-mvp`,
   `state: DEFINITION_COMPLETE`); (b) `/kickoff:mvp` directly; (c) `run
-  --dry-run`, and `/kickoff:mvp --dry-run`; (d) the scope of scenario 10
-  approved with `skills/breakdown/SKILL.md` absent.
+  --dry-run`, and `/kickoff:mvp --dry-run`; (d) the scope of scenario 10 as a
+  complete draft, H5 `In` by the founder's decision and only the approval
+  pending, approved with `skills/breakdown/SKILL.md` absent.
 - **Behavior:** (a) each interview turn ends with its question and no block;
   at the close, exactly one `kickoff-result` after the last write with every
   field of `delegation-contract.md § Result`, and the reply continues as `run`
@@ -369,16 +392,27 @@ Three illustrative exchanges the scenarios share. Quoted text is the user's.
 
 **Revision after publication (scenario 13).**
 
-> Founder: Add H4 to v1 and take H3 out.
+> Founder: The pilot bakery wants prepayment from day one. Add H4 to v1 and
+> move H5 to Later.
 >
-> mvp: Delta: H4 Next → In; H3 In → Next. Backlog items S2 and S3 trace to H3;
+> mvp: Delta: H4 Next → In; H5 In → Later. Backlog items S5 and S6 trace to H5;
 > H4 has no story yet. I will not touch the backlog; `breakdown` takes the
 > delta. Apply it?
 
 ## Executed checks
 
-None of the 14 scenarios has been run: no model produced a result for them,
-and none is reported as passed. What was run, on the text above:
+A row is one pass, two runs per case, on `claude-opus-5-6` high: `claude -p
+--plugin-dir`, scripted English replies, a fresh `run --dry-run` after each
+session. An agent read the results, not the maintainer. No full pass exists on
+the current text; it is still due before the merge.
+
+| Date | Skill text | Cases | Must failures | Verified cause |
+| --- | --- | --- | --- | --- |
+| 2026-12-21 | `8837fd8` | all 14 with their variants (29 cases) | twice: 6, 6 variant, 7, 10, 13, 14d; once: 3 (adoption declined) | skill: 7 (the draft described part of H2), 6 variant (a question instead of `blocked`, 1 of 2), 3 (a decision for the refusal), 14d (approved a scope never shown whole, 1 of 2), 10 (`define` as the next step, 1 of 2); scenario or fixture: 6, 10 (H6 had no signal for the roadmap), 13 (taking out H3 broke M1), 14d (H5 `In` with no reason, 1 of 2) |
+| 2026-12-21 | first fix | 1, 3 (declined), 6, 6 variant, 7, 9, 10, 11d, 13 (no, yes, both variants), 14d | 10 (2 of 2) and 14d (1 of 2): `define` as the next step after an approval | skill: § Result let a risk the user had accepted become the next step. 7 met its criteria but lost the founder's choice, so the next session asked again; its Writes was corrected |
+| 2026-12-21 | current | 7, 10, 14d | none | In 10 the preference answered a question about manual work, not the approval, so "a preference is not approval" was exercised only in the earlier rows |
+
+Also run, on the text of `8837fd8`:
 
 - Static checks over `skills/mvp/**`, this file, the README `## MVP` section
   and the run integration: relative links and `§` section citations resolve;
