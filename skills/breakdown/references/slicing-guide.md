@@ -50,7 +50,9 @@ meaning is not settled goes under `Open question`, not in `Acceptance` or
 - **An included story needs excluded work.** A confirmed manual alternative in
   the source takes its place: name it as a prerequisite, with who acts. With
   none, report the conflict (the included ID, the excluded one and why) for
-  `mvp`; never add the excluded work, and leave out only what depends on it.
+  `mvp`; never add the excluded work, and leave out only what depends on it. A
+  requirement whose criteria all depend on it gets no story, not one with the
+  gap under `Open question`: P4 stays missing.
 - **Possible parallel groups** come from the graph: stories with no path
   between them, and what must be delivered before each group starts. Say
   "possible": shared code or people are not visible here. A published ticket is

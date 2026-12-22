@@ -193,6 +193,22 @@ class BreakdownCheckTest(unittest.TestCase):
         self.assertEqual(self.backlog(*swaps, ("../product/prd.md", "../../.shipit/product/prd.md"), **{
             "product/prd.md": None, ".shipit/product/prd.md": DOCS["product/prd.md"]}), (expected, []))
 
+    def test_a_story_that_proves_no_criterion_does_not_cover_its_requirement(self):
+        out, errs = self.backlog(("Covers: H1 AC1, H1 AC2", "Covers: H1"))
+        self.assertEqual((out, errs), (["P4: missing — no criterion covered for H1", "H1: S1", "H2: S2, S3",
+                                        "Uncovered criteria: H1 AC1, H1 AC2"], []))
+        # Both gaps are named.
+        out, _ = self.backlog(("Covers: H1 AC1, H1 AC2", "Covers: orders R1"), ("Covers: H2 AC1, orders R1", "Covers: H2, orders R1"),
+                              ("Covers: H2 AC3", "Covers: H2"))
+        self.assertEqual(out[0], "P4: missing — no story for H1; no criterion covered for H2")
+        # A dropped criterion on a published story proves nothing that is active.
+        out, _ = self.backlog(("Covers: H2 AC1, orders R1\n", "Covers: H2 AC2, orders R1\nTracker: LIN-2\n"), ("Covers: H2 AC3", "Covers: H2"))
+        self.assertEqual(out[0], "P4: missing — no criterion covered for H2")
+        # With no active criterion to prove, the story is enough.
+        prd = DOCS["product/prd.md"].replace("- AC1: ve nombre y precio\n- AC2: un producto agotado se muestra como agotado\n", "")
+        out, errs = self.backlog(("Covers: H1 AC1, H1 AC2", "Covers: H1"), **{"product/prd.md": prd})
+        self.assertEqual((out[0], errs), ("P4: met", []))
+
     def test_excluded_work_is_an_error(self):
         # Naming R9 is not defining it.
         orders = DOCS["domains/orders.md"] + "\n### R90. Un pedido se paga al retirarlo.\n\nApplies to: H2\nExceptions: ver R9\n"

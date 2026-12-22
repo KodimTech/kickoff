@@ -262,26 +262,28 @@ def check(repo):
     approved = decisions.get(source, {}).get("path")
     feature_batch = approved != mvp_path if approved else not (mvp or "mvp" in adopted)
     features = {k: v for k, v in sorted(by_feature.items()) if not feature_batch or k[1] == source}
+    active = {h: [ac for ac, gone in (prd or {}).get(h, (False, {}))[1].items() if not gone] for h in included}
     uncovered = [h for h in included if h not in by_h]
+    unproven = [h for h in included if h in by_h and active[h] and not any((h, ac) in by_ac for ac in active[h])]
     if feature_batch and not features:
         p4 = f"P4: missing — no story for {source or 'its source'}"
-    elif feature_batch or not (uncovered or "mvp" in adopted or not included):
+    elif feature_batch or not (uncovered or unproven or "mvp" in adopted or not included):
         p4 = "P4: met"
         if features:
             p4 += ", if every approved change of " + "; ".join(
                 f"F{f} / {d} has a story ({names('S', dict.fromkeys(v))})" for (f, d), v in features.items())
     elif "mvp" in adopted:
         p4 = f"P4: not checked — {mvp_path} is adopted"
-    elif uncovered:
-        p4 = f"P4: missing — no story for {names('H', uncovered)}"
+    elif uncovered or unproven:
+        p4 = "P4: missing — " + "; ".join(f"{gap} for {names('H', found)}" for gap, found in (
+            ("no story", uncovered), ("no criterion covered", unproven)) if found)
     else:
         p4 = f"P4: missing — {mvp_path} has no In requirement"
     lines = [p4]
     lines += [f"H{h}: {names('S', dict.fromkeys(by_h.get(h, ()))) or 'none'}" for h in included]
     lines += [f"F{f} / {d}: {names('S', dict.fromkeys(v))}" for (f, d), v in sorted(by_feature.items())]
 
-    left = [f"H{h} AC{ac}" for h in included for ac, gone in (prd or {}).get(h, (False, {}))[1].items()
-            if not gone and (h, ac) not in by_ac]
+    left = [f"H{h} AC{ac}" for h in included for ac in active[h] if (h, ac) not in by_ac]
     skipped = [adopted[t] for t in ("mvp", "prd") if t in adopted]
     lines.append("Uncovered criteria: " + (f"not checked — {', '.join(skipped)} is adopted" if skipped
                                            else ", ".join(left) or "none"))

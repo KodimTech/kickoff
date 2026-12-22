@@ -235,7 +235,7 @@ P3: <met | missing: …>
     would replace), P3 holds after the close and the backlog does not cover
     this approval. It does when a batch — the current `source` or a retained
     one (`knowledge-base.md § Backlog`) — traces to this approval and every
-    `In` requirement has a story in the current or a retained batch (P4); a
+    `In` requirement is covered in the current or a retained batch (P4); a
     feature's approval is never compared with it. `define` when the block is a
     definition gap; otherwise `none`.
     `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is

@@ -70,7 +70,7 @@ separated by commas, no ranges).
 | `Epic:` | One `E` ID |
 | `Outcome:` | Actor, trigger, observable result and why it matters |
 | `Acceptance:` | One pass or fail case per bullet |
-| `Covers:` | Comma-separated `H<n>`, `H<n> AC<n>`, `<domain> R<n>` or `F<n> / D<n>`, and nothing else. A bare `H<n>` covers the requirement, not its criteria: name each criterion the acceptance proves |
+| `Covers:` | Comma-separated `H<n>`, `H<n> AC<n>`, `<domain> R<n>` or `F<n> / D<n>`, and nothing else. Name each criterion the acceptance proves. A bare `H<n>` only says which requirement a story serves: alone it does not cover one that has criteria |
 | `Links:` | One link per source cited in `Covers`, to its document of record |
 | `Out of scope:` | Optional. What a reader could wrongly add |
 | `Depends on:` | Optional. All the `S` IDs, then `—`, then what each delivers |

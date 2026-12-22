@@ -343,11 +343,20 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 
 ## Executed checks
 
-Model runs: none yet. The maintainer runs the scenarios and records each pass
-here.
+Runs on `claude-sonnet-5-6` high: `claude -p --plugin-dir`, scripted English
+messages, a fresh `run --dry-run` after each session and a fake Linear that logs
+every call. An agent read the results, not the maintainer. No run wrote to the
+tracker. The Should criterion was not scored.
 
 | Date | Skill text | Cases | Must failures | Verified cause |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | `bce0eee` | all 14 with their variants (34 cases), two runs each; a third for 11; 3 variant, 12a and 12b again with a corrected fixture | every run: 4b (stories for H3 with its gap as an open question, `P4: met`), 1 (ends with questions), 9 variant (an open question added to S4), 12b (open questions added to S6 and S7); some: 3 variant (a new S4 instead of the case in S3, 2 of 5), 11c (also corrected S2, 1 of 3), 12a and 12b (S2 made to depend on S1, 5 of 9), 6a (a published batch recorded with no source or decision, 1 of 3) | skill: 4b (`check.py` and `backlog-format.md` let a bare `H3` cover the requirement, against `slicing-guide.md`), 3 variant (`batches.md § Interrupted` kept the text of existing items); scenario against skill or `run`: 1 (`run` may ask), 9 variant and 12b (the skill names a missing decision on the story), 11c (S2 really misses part of H2 AC3); fixture, in part: 12 (S2's wrong dependency read "delivers the free slots"); 6a: not established |
+| 2026-12-22 | current: the row above with the coverage rule of P4 and the missed-criterion rule | 4b and 3 variant (three runs, and two more of the variant with the corrected fixture); 1, 3, 4a, 8 and 12a (two runs) | every run: 12a (S2 made to depend on S1), 1 (ends with questions); once: 3 variant (also added the M1 count its first fixture lacked) | 4b passed 3 of 3 and the variant put the case in S3 5 of 5. Open: 12a, 6a and the scenarios of the row above that disagree with the skill |
+
+Not observable in every run: when `run` checks the saved files again after the
+skill's close, Claude Code keeps only a summary of the message with the
+`kickoff-result` block, so its Status and Next were not read there (13 of 40
+sessions in the first row; no session of 1 showed them).
 
 Not a model run (2026-12-22): `python3 -m unittest discover -s tests` checks
 `check.py`, the documented backlog example against it, the plugin metadata, the

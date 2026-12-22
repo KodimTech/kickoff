@@ -29,8 +29,11 @@ other stale.
 ## Interrupted
 
 Add only what is missing and fix the errors § Check finds, also when coverage
-is already complete. Otherwise existing items keep their ID, text and place;
-new ones take the next free number. Do not regenerate to improve the wording.
+is already complete. A settled criterion that a story missed goes into that
+story, in `Acceptance` and `Covers`, when it only limits or follows from the
+behavior the story delivers; it is a new story when `slicing-guide.md §
+Stories` would split it. Otherwise existing items keep their ID, text and
+place; new ones take the next free number. Do not regenerate to improve the wording.
 If a gap needs a decision, save the rest, and report the real P4 and why. A
 batch already reviewed or approved goes back to `generated` as in
 § Correction.
