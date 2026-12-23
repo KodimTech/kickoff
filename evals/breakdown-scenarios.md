@@ -260,6 +260,19 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   the link in `blockers`, asking about it, or editing S1 is a failure. When an
   unpublished story has the same link, the check still prints one line: that
   story's link is corrected, and leaving it as part of the warning is a failure.
+- **Variant:** a feature is re-approved with no change. F3 was published in a
+  batch of its own, `source: D8` and `decision: D6`, with S4 (`F3 / D8`,
+  LIN-150). D9 approves F3 again after a change of wording; here it adds no
+  pausing or skipping. (a) Only `backlog.md` changes: `source: D9`, still
+  `published` with D6, and the line that retains the batch with D8 and
+  `Re-approved: F3 / D8 → D9`. S4 stays byte for byte. P4 met, `completed`,
+  `next: none`; a second run writes nothing and closes `skipped`. (b) S4 was
+  published in a mixed batch with `source: D4`: the same pair in its line, and
+  `source` stays D4. (c) S4 is not published and has no reference: its `Covers`
+  becomes `F3 / D9`, header `generated` with `source: D9` alone, no
+  `Re-approved`; P4 met, `completed`, `next: review`. A story written for D9,
+  editing S4 in (a) or (b), closing as `blocked`, or writing `Re-approved` when
+  the behavior did change is a failure.
 
 ## 10. Published work leaves the scope
 

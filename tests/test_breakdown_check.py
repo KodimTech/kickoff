@@ -56,7 +56,9 @@ DOCS = {
 BACKLOG = DOCS["planning/backlog.md"]
 FEATURE = {
     "features/recurring.md": "---\nstatus: approved\ndecision: D9\n---\n# F3. Pedidos recurrentes\n\nPausar un pedido semanal.\n",
-    "decisions/D8-approve-recurring.md": "---\nstatus: accepted\ndate: 2026-12-18\n---\n# D8. Approve F3\n\nDecision: crear un pedido semanal.\n",
+    # Its digest is that of the file before D9 changed it.
+    "decisions/D8-approve-recurring.md": "---\nstatus: accepted\ndate: 2026-12-18\npath: .kickoff/features/recurring.md\n"
+                                         f"sha256: {'0' * 64}\n---\n# D8. Approve F3\n\nDecision: crear un pedido semanal.\n",
     "decisions/D9-pause-recurring.md": "---\nstatus: accepted\ndate: 2026-12-19\npath: .kickoff/features/recurring.md\n"
                                        "sha256: SHA(features/recurring.md)\n---\n# D9. Change F3\n\nDecision: pausar un pedido semanal.\n",
 }
@@ -286,6 +288,80 @@ class BreakdownCheckTest(unittest.TestCase):
         self.assertEqual(self.backlog(("Covers: F3 / D9", "Tracker: LIN-150\nCovers: F3 / D9"), text=MIXED, **superseded)[1], [])
         self.assertEqual(self.backlog(text=MIXED, **superseded)[1], ["S4 F3 / D9 is superseded, not accepted"])
 
+    def test_an_unpublished_feature_story_needs_a_current_approval(self):
+        name, approval = "decisions/D9-pause-recurring.md", "path: .kickoff/features/recurring.md\nsha256: SHA(features/recurring.md)\n"
+        d9 = FEATURE[name]
+        self.assertIn(approval, d9)
+        stale = {name: d9.replace("SHA(features/recurring.md)", "0" * 64)}
+        changed = "is stale: .kickoff/features/recurring.md changed after the approval"
+        published = ("Covers: F3 / D9", "Tracker: LIN-150\nCovers: F3 / D9")
+        for problem, changes in {
+            changed: stale,
+            "has no path and sha256: its approval cannot be verified": {name: d9.replace(approval, "")},
+            "has a pending replacement: D10":
+                {"decisions/D10-revise.md": "---\nstatus: proposed\nsupersedes: D9\n---\n# D10. Revise F3\n\nDecision: no pausar.\n"},
+        }.items():
+            with self.subTest(problem):
+                self.assertEqual(self.backlog(text=MIXED, **{**FEATURE, **changes})[1], [f"S4 F3 / D9 {problem}"])
+                # Published work keeps the decision it was built for.
+                self.assertEqual(self.backlog(published, text=MIXED, **{**FEATURE, **changes})[1], [])
+        # The approval of `source` is reported once, by its own name.
+        self.assertEqual(self.backlog(("source: D4", "source: D9"), text=MIXED, **{**FEATURE, **stale})[1], [f"source D9 {changed}"])
+        # A later approval of the same file renews the earlier ones, D10 after D9 too; a proposal or another file does not.
+        d10 = d9.replace("status: accepted", "status: {}").replace("# D9.", "# D10.")
+        on_mvp = d10.format("accepted").replace("features/recurring.md", "product/mvp.md")
+        for case, cited, changes, errors in (
+                ("D9 renews D8", "D8", {}, []),
+                ("D10 renews D9", "D9", {**stale, "decisions/D10-skip.md": d10.format("accepted")}, []),
+                ("D10 is proposed", "D9", {**stale, "decisions/D10-skip.md": d10.format("proposed")}, [f"S4 F3 / D9 {changed}"]),
+                ("D10 approves the MVP", "D9", {**stale, "decisions/D10-mvp.md": on_mvp}, [f"S4 F3 / D9 {changed}"]),
+                ("D9 is stale too", "D8", stale, [f"S4 F3 / D8 {changed}"]),
+                # The file is current, but what D8 approved is being replaced.
+                ("D10 would replace D8", "D8",
+                 {"decisions/D10-revise.md": "---\nstatus: proposed\nsupersedes: D8\n---\n# D10. Revise F3\n\nDecision: cada quince días.\n"},
+                 ["S4 F3 / D8 has a pending replacement: D10"])):
+            with self.subTest(case):
+                self.assertEqual(self.backlog(("Covers: F3 / D9", f"Covers: F3 / {cited}"), text=MIXED, **{**FEATURE, **changes})[1], errors)
+
+    def test_a_reapproved_feature_keeps_its_published_stories(self):
+        # D9 approves again what D8 did: S4 is published and still cites D8.
+        story = ("Covers: F3 / D9", "Tracker: LIN-150\nCovers: F3 / D8")
+        batch = [("status: generated", "status: published"), ("source: D4", "source: D9"), story]
+        entry = "- Source: D8 · Decision: D7 · Items: S4 (LIN-150) · Re-approved: F3 / D8 → D9\n"
+        line = f"\n## Published batches\n\n{entry}"
+        met = "P4: met, if every approved change of F3 / {} has a story (S4)"
+        out, errs = self.backlog(*batch, text=MIXED + line, **FEATURE)
+        self.assertEqual((out[0], errs), (met.format("D9"), []))
+        # In a mixed batch `source` stays the approval of the MVP.
+        self.assertEqual(self.backlog(batch[0], story, text=MIXED + line, **FEATURE), ([
+            "P4: met, if every approved change of F3 / D8 has a story (S4); F3 / D9 has a story (S4)", "H1: S1", "H2: S2, S3",
+            "F3 / D8: S4", "F3 / D9: S4", "Uncovered criteria: none"], []))
+        # Only that line says that nothing changed, for its feature, once the decision is accepted and for published work.
+        d9 = "decisions/D9-pause-recurring.md"
+        proposed, rejected = ({d9: FEATURE[d9].replace("status: accepted", f"status: {status}")} for status in ("proposed", "rejected"))
+        for case, tail, swaps, changes in (
+                ("no line", "", batch, {}),
+                ("in another section", f"\n## Changes\n\n{entry}", batch, {}),
+                ("after the section", f"\n## Published batches\n\n- Source: D8\n\n## Changes\n\n{entry}", batch, {}),
+                ("another feature", line.replace("F3 / D8", "F4 / D8"), batch, {}),
+                ("D9 is proposed", line, batch, proposed),
+                ("D9 is rejected", line, batch, rejected),
+                ("S4 is not published", line, [*batch[:2], ("Covers: F3 / D9", "Covers: F3 / D8")], {})):
+            with self.subTest(case):
+                out, errs = self.backlog(*swaps, text=MIXED + tail, **{**FEATURE, **changes})
+                self.assertEqual((out[0], errs), ("P4: missing — no story for D9", []))
+        # A decision with no file covers nothing in a mixed batch either.
+        out, errs = self.backlog(batch[0], story, text=MIXED + line, **{**FEATURE, d9: None})
+        self.assertEqual((out[0], errs), (met.format("D8"), []))
+        # A second re-approval follows the first, which by then is superseded; alone, it says nothing of D8.
+        d10 = {d9: FEATURE[d9].replace("status: accepted", "status: superseded"),
+               "decisions/D10-approve-recurring.md": FEATURE[d9].replace("---\n# D9.", "supersedes: D9\n---\n# D10.")}
+        for pairs, p4 in (("F3 / D8 → D9, F3 / D9 → D10", met.format("D10")), ("F3 / D9 → D10", "P4: missing — no story for D10")):
+            with self.subTest(pairs):
+                out, errs = self.backlog(batch[0], ("source: D4", "source: D10"), story,
+                                         text=MIXED + line.replace("F3 / D8 → D9", pairs), **{**FEATURE, **d10})
+                self.assertEqual((out[0], errs), (p4, []))
+
     def test_adopted_documents_are_left_to_the_skill(self):
         adopted = '{"version": 1, "sources": [{"path": "%s", "covers": "%s"}]}'
         for native in (None, BACKLOG.replace("status: generated", "status: done")):
@@ -361,6 +437,12 @@ class BreakdownCheckTest(unittest.TestCase):
         self.assertEqual(self.backlog(text=text, **docs), ([
             "P4: met, if every approved change of F13 / D19 has a story (S4)", "H11: S1", "H12: S2, S3, S10", "F13 / D19: S4",
             "Uncovered criteria: none"], []))
+        # S4 published for D18, which D19 approves again.
+        self.assertEqual(self.backlog(
+            ("Covers: F13 / D19", "Tracker: LIN-150\nCovers: F13 / D18"),
+            text=text + "\n## Published batches\n\n- Source: D18 · Decision: D17 · Items: S4 (LIN-150) · Re-approved: F13 / D18 → D19\n", **docs), ([
+                "P4: met, if every approved change of F13 / D18 has a story (S4); F13 / D19 has a story (S4)", "H11: S1", "H12: S2, S3, S10",
+                "F13 / D18: S4", "F13 / D19: S4", "Uncovered criteria: none"], []))
         for name, old, new, errors in (
                 ("product/prd.md", "- AC13: un", "- AC13: dropped (D13): un", ["S3 covers H12 AC13, which is dropped"]),
                 ("domains/orders.md", "antes del retiro.", "antes del retiro. — dropped (D13): sin plazo",

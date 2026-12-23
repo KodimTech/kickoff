@@ -23,6 +23,17 @@ class BreakdownFormatTest(unittest.TestCase):
         out, errs = self.case.run_check(**{"planning/backlog.md": example, "product/prd.md": prd})
         self.assertEqual((out, errs), (["P4: met", "H1: S1", "H2: S2", "Uncovered criteria: none"], []))
 
+    def test_documented_reapproval_joins_the_new_stories(self):
+        doc = (ROOT / "skills/breakdown/references/backlog-format.md").read_text(encoding="utf-8")
+        section = re.search(r"^```md\n(## Published batches\n.*?)^```", doc, re.M | re.S).group(1)
+        # S5 already cites D10; S4 is published and reaches it by the documented line.
+        text = (base.MIXED.replace("S3, S4", "S3, S4, S5").replace("Covers: F3 / D9", "Tracker: LIN-150\nCovers: F3 / D8")
+                + base.FEATURE_STORY.replace("### S4.", "### S5.").replace("F3 / D9", "F3 / D10") + "\n" + section)
+        d10 = base.FEATURE["decisions/D9-pause-recurring.md"].replace("# D9.", "# D10.")
+        out, errs = self.case.backlog(text=text, **{**base.FEATURE, "decisions/D10-approve-recurring.md": d10})
+        self.assertEqual(errs, [])
+        self.assertIn("F3 / D10: S4, S5", out)
+
     def test_scope_with_no_included_requirement_is_not_met(self):
         out, _ = self.case.run_check(**{"product/mvp.md": "---\nstatus: approved\n---\n# MVP\n\nH1 y H2.\n"})
         self.assertEqual(out[0], "P4: missing — .kickoff/product/mvp.md has no In requirement")

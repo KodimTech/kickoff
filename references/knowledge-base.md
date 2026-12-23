@@ -108,8 +108,10 @@ links each feature change to its feature ID and approval decision (e.g.
 `F3 / D9`), and sets `source` to the MVP approval if the batch covers MVP
 scope. For a feature alone, use its approval (e.g. `source: D9` for F3)
 even without a historical MVP. A feature is covered only when every approved
-change is traced to a backlog item for that decision. Keep those links
-after publication.
+change is traced to a backlog item for that decision. When a later decision
+approves it again with no change in behavior, `Re-approved: F3 / D8 → D9` in
+the retained batch's line (`Published batches`) covers D9 with the published
+stories of D8. Keep those links after publication.
 
 The front matter tracks one batch at a time. When starting a delta, retain
 the previous published batch's source, decision, item IDs and tracker

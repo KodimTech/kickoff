@@ -51,7 +51,11 @@ finding is never accepted, closed or certified here.
 ## Re-approved before publishing
 
 It is still the same batch. Keep every story whose behavior did not change;
-add what is new. For the ones that changed or left the scope:
+add what is new. When the new approval is a feature's, an unchanged story with
+no tracker reference only moves its `Covers` from `F3 / D8` to `F3 / D9`; one
+with a reference is not edited, and when nothing in the feature changed, its
+batch's line gets the pair of § Published, step 2. For the ones that changed or
+left the scope:
 
 - **No tracker reference** → update it in place, or mark it dropped with its
   reason and decision.
@@ -59,7 +63,9 @@ add what is new. For the ones that changed or left the scope:
   or the dropped mark with its line in `Changes`. Its text is not edited.
 
 `Changes` keeps the lines this batch already had. The header goes back to
-`status: generated` with the new `source` alone, even when no story changed.
+`status: generated` with the new `source` alone, even when no story changed. In
+a batch shared with the MVP, a feature's approval is never the `source`: it
+stays the MVP's.
 
 ## Published
 
@@ -72,7 +78,13 @@ from here.
 2. **Only the approval changed**, no behavior: there is nothing to publish.
    Keep `status: published`, the batch's `decision` and its items; set `source`
    to the new approval, so `run` and `mvp` see it covered. No new story, no
-   `Changes`, and stop here.
+   `Changes`, and stop here. For a feature:
+   - The line that retains its batch gets `Re-approved: F3 / D8 → D9`; a later
+     one adds its pair, `F3 / D8 → D9, F3 / D9 → D10`. The stories keep citing
+     D8, so without the pair P4 is missing for D9. Never write it when any
+     behavior changed.
+   - `source` changes only when the header's batch is of that feature alone; in
+     a batch shared with the MVP it stays the MVP's approval.
 3. **Behavior changed.** Reuse the coverage that is still valid. For each change:
    - New behavior → a new story. In an existing epic, only that epic's
      `Stories:` grows.

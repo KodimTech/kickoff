@@ -4,8 +4,8 @@ The shape of a native `.kickoff/planning/backlog.md`, which
 `../scripts/check.py` reads. Header fields and their owners:
 `../../../references/knowledge-base.md § Backlog`.
 
-Field labels and IDs stay in English and at the start of their line in every
-language; titles and text follow
+Field labels, IDs and the heading `## Published batches` stay in English and at
+the start of their line in every language; titles and text follow
 `../../../references/product-context.md § Language`. A field with no content is
 left out: no placeholder, no empty heading, no text in angle brackets. Every
 `D<n>` cited has its file in `decisions/`.
@@ -85,7 +85,8 @@ separated by commas, no ranges).
   heading in the target generates it; a requirement is not a heading in a
   native PRD, so link its capability.
 - **Features.** Each approved change names its feature and its own decision
-  (`F3 / D9`); an older decision of that feature does not cover it.
+  (`F3 / D9`); an older decision of that feature does not cover it, unless
+  `Re-approved` says that nothing changed (§ Published batches).
 - **Dropped.** The title ends in `— dropped (D<n>): <reason>`. The rest of the
   item stays as it was. It covers nothing.
 - **Index.** Optional, for a long backlog: a list of epics and their stories
@@ -114,7 +115,14 @@ stay in their epics, with their tracker references.
 ## Published batches
 
 - Source: D4 · Decision: D7 · Items: E1 (LIN-140), S1 (LIN-141), S2 (LIN-142)
+- Source: D8 · Decision: D9 · Items: S4 (LIN-150) · Re-approved: F3 / D8 → D10
 ```
+
+`Re-approved:` is optional: a later decision approved the feature again with no
+change in behavior, so its published stories, which still cite D8, cover D10
+too. Each further one adds its pair after a comma, in order:
+`F3 / D8 → D10, F3 / D10 → D11`. It counts only in this section and once the
+new decision is accepted.
 
 ## Adopted backlog
 

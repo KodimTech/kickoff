@@ -106,20 +106,28 @@ def link_errors(path, text):
     return errs
 
 
-def source_errors(repo, decisions, source):
-    fm = decisions.get(source)
+def latest_approval(decisions, name):
+    """The last accepted decision on the same file as `name`: a later approval of the file renews the earlier ones."""
+    path = decisions[name].get("path")
+    same = [d for d, fm in decisions.items() if path and fm.get("status") == "accepted" and fm.get("path") == path]
+    return max(same, key=lambda d: int(d[1:]), default=name)
+
+
+def approval_errors(repo, decisions, name, label, evidence):
+    """`evidence` is the decision whose path and digest prove the approval `name`."""
+    fm = decisions.get(name)
     if fm is None:
-        return [f"source {source} has no decision file"]
-    errs, path = [], fm.get("path")
+        return [f"{label} has no decision file"]
+    errs, path, digest = [], decisions[evidence].get("path"), decisions[evidence].get("sha256")
     if fm.get("status") != "accepted":
-        errs.append(f"source {source} is {fm.get('status', 'without status')}, not accepted")
-    elif not path or not fm.get("sha256"):
-        errs.append(f"source {source} has no path and sha256: its approval cannot be verified")
-    elif not (repo / path).is_file() or hashlib.sha256((repo / path).read_bytes()).hexdigest() != fm["sha256"].lower():
-        errs.append(f"source {source} is stale: {path} changed after the approval")
-    for name, other in decisions.items():
-        if other.get("status") == "proposed" and int(source[1:]) in ids("D", other.get("supersedes", "")):
-            errs.append(f"source {source} has a pending replacement: {name}")
+        errs.append(f"{label} is {fm.get('status', 'without status')}, not accepted")
+    elif not path or not digest:
+        errs.append(f"{label} has no path and sha256: its approval cannot be verified")
+    elif not (repo / path).is_file() or hashlib.sha256((repo / path).read_bytes()).hexdigest() != digest.lower():
+        errs.append(f"{label} is stale: {path} changed after the approval")
+    for other, replacement in decisions.items():
+        if replacement.get("status") == "proposed" and int(name[1:]) in ids("D", replacement.get("supersedes", "")):
+            errs.append(f"{label} has a pending replacement: {other}")
     return errs
 
 
@@ -169,7 +177,7 @@ def check(repo):
     elif not re.fullmatch(r"D\d+", source):
         errs.append(f"source {source!r} is not D<n>")
     elif status != "published":
-        errs += source_errors(repo, decisions, source)
+        errs += approval_errors(repo, decisions, source, f"source {source}", source)
 
     # IDs.
     for kind in "ES":
@@ -237,14 +245,24 @@ def check(repo):
                     elif re.search(r"— dropped \(D\d+\)", heading.group(0)) and not published:
                         errs.append(f"S{n} covers {ref}, which is dropped")
             elif feature:
-                by_feature.setdefault((int(feature.group(1)), feature.group(2)), []).append(n)
-                state = decisions.get(feature.group(2), {}).get("status")
-                if feature.group(2) not in decisions:
+                decision = feature.group(2)
+                by_feature.setdefault((int(feature.group(1)), decision), []).append(n)
+                state = decisions.get(decision, {}).get("status")
+                if decision not in decisions:
                     errs.append(f"S{n} {ref} has no decision file")
                 elif state != "accepted" and not (published and state == "superseded"):
                     errs.append(f"S{n} {ref} is {state or 'without status'}, not accepted")
+                elif not published and decision != source:  # the header already answers for `source`
+                    errs += approval_errors(repo, decisions, decision, f"S{n} {ref}", latest_approval(decisions, decision))
             else:
                 errs.append(f"S{n} Covers has {ref!r}, which is not H<n>, H<n> AC<n>, <domain> R<n> or F<n> / D<n>")
+
+    # A feature approved again with no change: its published stories cover the new decision too.
+    retained = re.search(r"^## Published batches\s*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+    for f, old, new in re.findall(r"\bF(\d+) / (D\d+) → (D\d+)", retained.group(1) if retained else ""):
+        carried = {n for n in by_feature.get((int(f), old), ()) if stories[n].get("Tracker")}
+        if carried and decisions.get(new, {}).get("status") in ("accepted", "superseded"):
+            by_feature[int(f), new] = sorted(carried.union(by_feature.get((int(f), new), ())))
 
     # Links and dependencies.
     errs += link_errors(path, DROPPED_BODY.sub(r"\1", text))  # dropped work owes only its decision and reason
