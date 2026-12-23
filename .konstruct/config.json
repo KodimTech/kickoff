@@ -18,6 +18,7 @@
     "pr": true,
     "pr_ready": false,
     "thread_replies": true,
+    "thread_resolve": true,
     "tracker_status": true,
     "tracker_comment": true,
     "issue_create": false

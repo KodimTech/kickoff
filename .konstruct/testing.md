@@ -29,3 +29,4 @@ Exemplar: `evals/mvp-scenarios.md:1`.
 - Agents write and update scenarios. **They do not run them**: the maintainer does. `## Executed checks` records only real runs: `evals/run-scenarios.md:275`, `evals/mvp-scenarios.md:408`.
 - A Must criterion that code can decide goes in `evals/audit.py` with its test; a judgment stays in prose: `evals/discovery-scenarios.md:30`, `evals/discovery-scenarios.md:87`.
 - Do not write unit tests that search for sentences in a skill: they prove the wording, not the behaviour.
+- A rule about an approval (coverage, stale, pending replacement, re-approved) has a case for the MVP and one for a feature, and so do the tests of a script that checks it: P4 in `evals/run-scenarios.md:69` and `evals/run-scenarios.md:101`.
