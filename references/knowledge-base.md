@@ -13,7 +13,7 @@ Default root: `.kickoff/` in the product repository.
 | Path | Holds | Written by |
 | --- | --- | --- |
 | `README.md` | One paragraph: what this folder is, link to each existing doc | the first skill that creates `.kickoff/` |
-| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish`; `define` for a definition source the user adopts; `mvp` for an MVP source the user adopts |
+| `config.json` | Language, tracker, adopted sources (§ Config) | `run`, `publish`; `define` for a definition source the user adopts; `mvp` for an MVP source the user adopts; `breakdown` for a backlog the user adopts |
 | `product/vision.md` | Problem (primary, secondary), who feels it, current alternatives, why now, value proposition, vision | `discovery` |
 | `product/users.md` | Segments `SEG1…`, roles, who pays and who decides | `discovery` |
 | `product/glossary.md` | Domain terms (`domain-model.md`) | any skill, as terms resolve |
@@ -108,14 +108,17 @@ links each feature change to its feature ID and approval decision (e.g.
 `F3 / D9`), and sets `source` to the MVP approval if the batch covers MVP
 scope. For a feature alone, use its approval (e.g. `source: D9` for F3)
 even without a historical MVP. A feature is covered only when every approved
-change is traced to a backlog item for that decision. Keep those links
-after publication.
+change is traced to a backlog item for that decision. When a later decision
+approves it again with no change in behavior, `Re-approved: F3 / D8 → D9` in
+the retained batch's line (`Published batches`) covers D9 with the published
+stories of D8. Keep those links after publication.
 
 The front matter tracks one batch at a time. When starting a delta, retain
-the previous published batch's decision, item IDs and tracker references
-in the backlog body. Replace the front matter with just `status: generated`
-and the new `source`. Remove the old `decision` and `open_findings` fields.
-Review, approve and publish only the new batch's changes.
+the previous published batch's source, decision, item IDs and tracker
+references in the backlog body. Replace the front matter with just
+`status: generated` and the new `source`. Remove the old `decision` and
+`open_findings` fields. Review, approve and publish only the new batch's
+changes.
 
 ## Decisions
 

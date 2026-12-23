@@ -158,7 +158,8 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 
 ## 14. Missing downstream skill
 
-- **Context:** `MVP_APPROVED`; `breakdown` not installed.
+- **Context:** `MVP_APPROVED`; `breakdown` not installed (a copy of the plugin
+  without `skills/breakdown/`).
 - **State:** `MVP_APPROVED`, condition `skill_missing`.
 - **Routing:** none; report per `routing.md § Missing skill`.
 - **Interaction:** what is missing and the available alternatives.

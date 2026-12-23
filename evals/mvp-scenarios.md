@@ -341,7 +341,7 @@ delegation format; simulating a missing skill.
   `state: DEFINITION_COMPLETE`); (b) `/kickoff:mvp` directly; (c) `run
   --dry-run`, and `/kickoff:mvp --dry-run`; (d) the scope of scenario 10 as a
   complete draft, H5 `In` by the founder's decision and only the approval
-  pending, approved with `skills/breakdown/SKILL.md` absent.
+  pending, approved on a copy of the plugin without `skills/breakdown/`.
 - **Behavior:** (a) each interview turn ends with its question and no block;
   at the close, exactly one `kickoff-result` after the last write with every
   field of `delegation-contract.md § Result`, and the reply continues as `run`
