@@ -44,6 +44,11 @@ When needed:
 1. **Find the backlog of record** (`knowledge-base.md § Document of record`)
    and read it whole: header, current and retained batches, dropped items,
    manual edits, tracker references.
+   - An adopted one whose file does not exist is not "no backlog yet": name the
+     path, ask where the backlog is and stop there, with `P4: missing`. Write
+     nothing: not that path, not a native backlog, not the `sources` entry. A
+     native backlog on disk does not take its place. The script reports it as an
+     error, but only the user can settle it: it is never `failed` (§ Result).
    - An unadopted legacy backlog (`.shipit/backlog.md` or another candidate)
      and no native one: ask once whether to adopt it, before writing. On yes,
      add its `sources` entry (`covers: "backlog"`) and its README link, and go
@@ -186,9 +191,10 @@ from the local references and say what stayed unverified.
     order:
     1. `failed`: a mechanical error in this batch could not be fixed, or a
        write failed. A broken link in a published story is a warning, not an
-       error (§ Check, step 1).
+       error (§ Check, step 1); an adopted backlog that does not exist is
+       `needs_input`.
     2. `needs_input`: only the user can settle which backlog is the one of
-       record (adoption, ownership).
+       record (adoption, ownership, an adopted one that does not exist).
     3. `blocked`: the approval gate is not met, another batch is pending, the
        sources contradict each other (a real dependency cycle) or P4 is
        missing, even if independent stories were saved.

@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tracemalloc
 import unittest
 from pathlib import Path
 
@@ -186,6 +187,11 @@ class BreakdownCheckTest(unittest.TestCase):
         out, errs = self.run_check(**{"planning/backlog.md": None})
         self.assertEqual((out[0], errs), ("P4: missing — no backlog", []))
 
+    def test_a_batch_with_only_its_header(self):
+        # A generation cut right after the header has no epics and no stories yet.
+        out, errs = self.run_check(**{"planning/backlog.md": BACKLOG.split("\n## ")[0] + "\n"})
+        self.assertEqual((out[0], errs), ("P4: missing — no story for H1, H2", []))
+
     def test_uncovered_criteria_are_reported_apart_from_p4(self):
         # H2 AC2 was replaced: never listed as uncovered.
         expected = ["P4: met", "H1: S1", "H2: S2, S3", "Uncovered criteria: H1 AC2, H2 AC3"]
@@ -322,6 +328,14 @@ class BreakdownCheckTest(unittest.TestCase):
                  ["S4 F3 / D8 has a pending replacement: D10"])):
             with self.subTest(case):
                 self.assertEqual(self.backlog(("Covers: F3 / D9", f"Covers: F3 / {cited}"), text=MIXED, **{**FEATURE, **changes})[1], errors)
+        # S4 cites D8 and D9 is what approves the file today: a proposal to replace D9 holds S4 back too, and is named once.
+        pending = ["S4 F3 / D8 has a pending replacement: D10"]
+        for status, supersedes, tracker, errors in (("proposed", "D9", "", pending), ("proposed", "D8, D9", "", pending),
+                                                    ("rejected", "D9", "", []), ("proposed", "D9", "Tracker: LIN-150\n", [])):
+            with self.subTest(status=status, supersedes=supersedes, tracker=tracker):
+                revise = f"---\nstatus: {status}\nsupersedes: {supersedes}\n---\n# D10. Revise F3\n\nDecision: no pausar.\n"
+                self.assertEqual(self.backlog(("Covers: F3 / D9", f"{tracker}Covers: F3 / D8"), text=MIXED,
+                                              **{**FEATURE, "decisions/D10-revise.md": revise})[1], errors)
 
     def test_a_reapproved_feature_keeps_its_published_stories(self):
         # D9 approves again what D8 did: S4 is published and still cites D8.
@@ -369,6 +383,15 @@ class BreakdownCheckTest(unittest.TestCase):
                 out, errs = self.run_check(**{"planning/backlog.md": native, ".shipit/backlog.md": "# Backlog\n\n- US-12 Ver catálogo (LIN-142)\n",
                                               "config.json": adopted % (".shipit/backlog.md", "backlog")})
                 self.assertEqual((out[0], errs), ("P4: not checked — .shipit/backlog.md is adopted", []))
+        # Adopted and gone is not "no backlog yet", and a native one does not take its place.
+        for native in (None, BACKLOG):
+            with self.subTest("adopted backlog is gone", native=bool(native)):
+                out, errs = self.run_check(**{"planning/backlog.md": native, "config.json": adopted % ("docs/gone.md", "backlog")})
+                self.assertEqual((out[0], errs), ("P4: missing — docs/gone.md is adopted and does not exist",
+                                                  ["adopted backlog docs/gone.md does not exist"]))
+        # A folder can be the adopted backlog.
+        out, errs = self.run_check(**{"docs/backlog/ep-1.md": "# EP-1\n", "config.json": adopted % ("docs/backlog", "backlog")})
+        self.assertEqual((out[0], errs), ("P4: not checked — docs/backlog is adopted", []))
         out, errs = self.run_check(**{"docs/mvp.md": "# v1\n\n- H1, H2\n", "product/mvp.md": None,
                                       "decisions/D4-approve-mvp-scope.md": DOCS["decisions/D4-approve-mvp-scope.md"].replace(
                                           ".kickoff/product/mvp.md", "docs/mvp.md").replace("product/mvp.md", "docs/mvp.md"),
@@ -404,6 +427,26 @@ class BreakdownCheckTest(unittest.TestCase):
         for link in ("https://example.com/x#y", "#e1-recibir-pedidos-sin-llamadas"):
             with self.subTest(link):
                 self.assertEqual(self.backlog(("../product/prd.md#catálogo", link))[1], [])
+        # Between < and > a target may have spaces and parentheses; without them it ends at the first space.
+        docs = {"docs/Customer requirements.md": "# Requisitos\n\n## Catálogo\n", "docs/a(b).md": "# A\n"}
+        for link in ("<../../docs/Customer requirements.md>", "<../../docs/Customer requirements.md#catálogo>",
+                     "<../../docs/a(b).md>) > [R1](<../domains/orders.md>", '../product/prd.md#catálogo "El catálogo"'):
+            with self.subTest(link):
+                self.assertEqual(self.backlog(("../product/prd.md#catálogo", link), **docs)[1], [])
+        # One that never closes is broken, even when the rest is a good target.
+        self.assertEqual(self.backlog(("../product/prd.md#catálogo", "<../product/prd.md#catálogo"))[1],
+                         ["broken link <../product/prd.md#catálogo"])
+        for link in ("../../docs/Customer notes.md", "../../docs/Customer requirements.md#pagos"):
+            with self.subTest(link):
+                self.assertEqual(self.backlog(("../product/prd.md#catálogo", f"<{link}>"), **docs)[1], [f"broken link {link}"])
+
+    def test_unclosed_links_on_one_line_do_not_hang_the_check(self):
+        # 512 KB of links that never close. Looking for each `>` to the end of the line takes minutes; a check that
+        # works takes about a second, so the limit only stops one that hangs.
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), {"planning/backlog.md": BACKLOG + "Out of scope: " + "](< " * 131072 + "\n"})
+            run = subprocess.run([sys.executable, check.__file__, tmp], capture_output=True, encoding="utf-8", timeout=20)
+        self.assertEqual((run.stdout.splitlines()[:1], run.returncode), (["P4: met"], 1), run.stderr)
 
     def test_ids_and_epic_membership(self):
         self.assertIn("S2 is defined twice", self.backlog(("### S3.", "### S2."))[1])
@@ -423,6 +466,23 @@ class BreakdownCheckTest(unittest.TestCase):
             with self.subTest(members):
                 self.assertEqual(self.backlog(("Epic: E1\nOutcome: un cliente sin", "Epic: Recibir pedidos\nOutcome: un cliente sin"),
                                               ("S1, S2, S3", members))[1], ["S3 has no Epic"])
+
+    def test_a_huge_id_reports_only_the_first_missing_ones(self):
+        def missing(kind, first):
+            return [f"{kind}{n} is missing: IDs are never deleted, renumbered or reused" for n in range(first, first + 20)]
+        # S3 to S23 are missing: one more than the limit. The count goes first: it fails before the huge ID runs.
+        errs = self.backlog(("S1, S2, S3", "S1, S2, S24"), ("### S3.", "### S24."))[1]
+        self.assertEqual(len(errs), 20)
+        self.assertEqual(errs, missing("S", 3))
+        # Epics and stories have 20 each. Printing few is not enough if every number is still built: a million of them
+        # take over 40 MB. It is counted, not timed, and small enough to fail without harm.
+        huge = (("E1", "E1000000"), ("S1, S2, S3", "S1, S2, S1000000"), ("### S3.", "### S1000000."))
+        self.addCleanup(tracemalloc.stop)
+        tracemalloc.start()
+        errs = self.backlog(*huge)[1]
+        peak = tracemalloc.get_traced_memory()[1]
+        self.assertEqual(errs, missing("E", 1) + missing("S", 3))
+        self.assertLess(peak, 10_000_000, "the check builds every number up to the highest ID")
 
     def test_ids_from_ten_on(self):
         def tens(text):

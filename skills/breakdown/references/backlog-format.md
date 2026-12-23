@@ -131,4 +131,4 @@ language and tracker references exactly. New items copy the shape of the
 existing ones and continue their numbering; every row of § Stories still has
 its content, in that backlog's own words. The first batch adds the two-field
 header on top, because `run` reads the batch's status there; nothing else is
-reformatted. The script does not read it: check it by reading.
+reformatted. The script checks only that it exists: check the rest by reading.

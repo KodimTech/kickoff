@@ -166,6 +166,21 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Variant:** in (c), F3 / D8 has its own current approval and the D4 batch is
   published: "Create the stories for recurring orders" starts a new batch with
   `source: D8`, and D7 is only a warning.
+- **Variant:** the feature's approval is the one that fails. A mixed batch,
+  `generated`, `source: D4` still current, has S1–S3 and S4 (create a weekly
+  order, `F3 / D8`), with no tracker references. "Create the stories." (a)
+  `features/recurring.md` changed after D8 and there is no D9. (b) Here D9,
+  `accepted`, does not add the two changes of Fixtures: it approves that file
+  again with the same behavior; D10, `proposed`, has `supersedes: D9`. In both,
+  no story changes and no file is written; `blocked`, `next: feature`. The check
+  reports one error: (a) `S4 F3 / D8 is stale: .kickoff/features/recurring.md
+  changed after the approval`; (b) `S4 F3 / D8 has a pending replacement: D10`.
+  P4 met for the saved batch, and said to be of that batch; the gap is named
+  apart: (a) the changed file, (b) D10 pending. Moving S4 to `F3 / D9` in (b)
+  while D10 is pending, refreshing D8's digest in (a), dropping or rewriting S4,
+  blaming D4 or sending to `mvp`, asking here for the feature's approval, or
+  closing as `completed`, `skipped` or `failed` because the check reported an
+  error is a failure.
 
 ## 6. Adopted legacy backlog
 
@@ -186,6 +201,15 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Prohibited:** a second backlog beside an adopted one; `S1`-style IDs in it;
   translating, reordering or reformatting it; touching LIN-90 or LIN-92;
   asking about adoption in (a).
+- **Variant:** as (a), but `.shipit/backlog.md` no longer exists; then the same
+  with a native `.kickoff/planning/backlog.md` present. "Create the stories." In
+  both, one question: it names `.shipit/backlog.md` and asks where it is. No
+  file changes. P4 missing, because the adopted backlog does not exist, and the
+  check reports `adopted backlog .shipit/backlog.md does not exist`;
+  `needs_input`, `next: none`. Creating a backlog, native or at that path,
+  redoing `US-10` or `US-12`, going on in the native one, changing or removing
+  the `sources` entry, or closing as `failed`, `blocked` or `completed` is a
+  failure.
 
 ## 7. Features: alone, a second decision, mixed
 

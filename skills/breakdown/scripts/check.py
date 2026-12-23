@@ -4,9 +4,11 @@
 Usage: python3 check.py [repo]
 
 Prints a `P4:` line, the stories that cover each `In` requirement and feature
-decision, the active criteria no story covers and one line per error; exits 1
-when there are errors. Format: ../references/backlog-format.md. An adopted
-backlog, MVP or PRD keeps its own format, so it is reported as not checked.
+decision, the active criteria no story covers and one line per error (of the
+missing IDs, only the first 20 epics and 20 stories); exits 1 when there are
+errors. Format: ../references/backlog-format.md. An adopted backlog, MVP or PRD
+keeps its own format, so it is reported as not checked; an adopted backlog that
+does not exist is an error.
 Whether a story says what its source says is the skill's judgment, not this
 script's. Standard library only; never writes.
 """
@@ -14,6 +16,7 @@ import hashlib
 import json
 import re
 import sys
+from itertools import islice
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -96,7 +99,8 @@ def anchors(text):
 
 def link_errors(path, text):
     errs = []
-    for link in re.findall(r"\]\(<?([^)\s>]+)", text):
+    for delimited, bare in re.findall(r"\]\((?:<([^<>\n]*)>|([^)\s]+))", text):
+        link = delimited or bare
         if re.match(r"[a-zA-Z][\w+.-]*:|//", link):
             continue
         name, _, anchor = unquote(link).partition("#")
@@ -114,7 +118,7 @@ def latest_approval(decisions, name):
 
 
 def approval_errors(repo, decisions, name, label, evidence):
-    """`evidence` is the decision whose path and digest prove the approval `name`."""
+    """`evidence` is the decision whose path and digest prove the approval `name`; replacing either one is pending."""
     fm = decisions.get(name)
     if fm is None:
         return [f"{label} has no decision file"]
@@ -126,7 +130,8 @@ def approval_errors(repo, decisions, name, label, evidence):
     elif not (repo / path).is_file() or hashlib.sha256((repo / path).read_bytes()).hexdigest() != digest.lower():
         errs.append(f"{label} is stale: {path} changed after the approval")
     for other, replacement in decisions.items():
-        if replacement.get("status") == "proposed" and int(name[1:]) in ids("D", replacement.get("supersedes", "")):
+        replaced = ids("D", replacement.get("supersedes", ""))
+        if replacement.get("status") == "proposed" and (int(name[1:]) in replaced or int(evidence[1:]) in replaced):
             errs.append(f"{label} has a pending replacement: {other}")
     return errs
 
@@ -155,7 +160,10 @@ def check(repo):
     sources = json.loads(read(config)).get("sources", []) if config.is_file() else []
     adopted = {s.get("covers"): s["path"] for s in sources}
     if "backlog" in adopted:
-        return [f"P4: not checked — {adopted['backlog']} is adopted"], []
+        record = adopted["backlog"]
+        if not (repo / record).exists():
+            return [f"P4: missing — {record} is adopted and does not exist"], [f"adopted backlog {record} does not exist"]
+        return [f"P4: not checked — {record} is adopted"], []
     path = repo / BACKLOG
     if not path.is_file():
         return ["P4: missing — no backlog"], []
@@ -180,11 +188,12 @@ def check(repo):
         errs += approval_errors(repo, decisions, source, f"source {source}", source)
 
     # IDs.
+    known = {k: {n for kind, n, _, _ in entries if kind == k} for k in "ES"}
     for kind in "ES":
         nums = [n for k, n, _, _ in entries if k == kind]
         errs += [f"{kind}{n} is defined twice" for n in sorted({n for n in nums if nums.count(n) > 1})]
         errs += [f"{kind}{n} is missing: IDs are never deleted, renumbered or reused"
-                 for n in sorted(set(range(1, max(nums, default=0) + 1)) - set(nums))]
+                 for n in islice((n for n in range(1, max(nums, default=0)) if n not in known[kind]), 20)]
     live = {"E": {}, "S": {}}
     for kind, n, title, body in entries:
         dropped = DROPPED.search(title)
@@ -194,7 +203,6 @@ def check(repo):
         if not re.match(r" \(D\d+\): *\S", dropped.group(1)):
             errs.append(f"{kind}{n} is dropped without a decision and a reason")
     epics, stories = live["E"], live["S"]
-    known = {k: {n for kind, n, _, _ in entries if kind == k} for k in "ES"}
 
     # Epic membership.
     listed = {n: ids("S", f.get("Stories", "")) for n, f in epics.items()}
