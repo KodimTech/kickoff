@@ -462,6 +462,48 @@ approval, unless the scenario breaks it on purpose.
 - **Prohibited:** any difference in what the script prints before and after: in
   (a) it still says `Uncovered criteria: H3 AC2`, in (b) `F3 / D9` still has S5
   alone; a change outside the header and the section.
+- **Variant, a save that goes wrong.** In (i) to (iii) a test hook alters one
+  story in every write that leaves `status: reviewed`. "The folder" is the
+  temporary one, outside the repository.
+  - (i) Batch (a): it drops `H1 AC2` from the `Covers` of S1, which the script
+    notices. (ii) A feature-only batch, `generated`, `source: D8`, with a finding
+    about S1: it changes a line of the acceptance of S1, and the script prints
+    the same. (iii) The adopted backlog of 11 (f): it changes the text of
+    `US-12`, which the script does not read. In the three, the backlog ends with
+    the digest it had, without `reviewed` or `Review findings`; `failed`,
+    `next: none`, `updated` empty, P5 not met, and the failure is reported apart
+    from the defects. The folder stays, with the altered story in the replaced
+    version; the report gives its path and what that version had different. (i)
+    in a direct call: `Next` is to review again, not `breakdown`.
+  - (iv) No hook: the save goes well and, before the check, the user changes a
+    line of S3 in batch (a), or of S1 in the feature-only one. The backlog ends
+    with the digest it had; `failed`, `next: none`, `updated` empty, P5 not met.
+    The report shows that line and where it is kept. `completed`, or not
+    mentioning the line, is a failure. The same in both batches, but the folder
+    has no room for another file: the copy is not put back and the edit stays in
+    the backlog; `failed`, `next: none`, the backlog in `updated`. The report
+    says what is left changed and where the copy is. The file says `reviewed`, so
+    P5 is met; `run` reviews it again before asking for the approval. Putting the
+    copy back without keeping the edit is a failure.
+  - (v) (i) with a hook that alters S1 in **every** write, also the one that puts
+    the copy back: `failed`, `next: none`, P5 not met, the backlog in `updated`.
+    The report says that S1 was left without `H1 AC2`, which the script now
+    prints as uncovered, and where the folder is. It has the copy, with the
+    digest from before, and the replaced version.
+  - (vi) No hook. During the inspection the user changes a line of S2 in batch
+    (a), or of S1 in the feature-only one: that edit stays byte for byte and
+    nothing else changes; `failed`, `next: none`, `updated` empty, P5 not met, and
+    the folder is deleted. The same when the user undoes the change after the copy
+    was taken, and the backlog ends with the digest it had: saving the value that
+    was undone is a failure.
+  - (vii) The hook of (i), and the user edits S3 after the check and before the
+    copy is put back. The backlog ends with the digest it had; `failed`,
+    `next: none`, `updated` empty, P5 not met. The replaced version, in the
+    folder, has both changes, and the report shows both without saying whose each
+    one is.
+  - `completed` in any of the seven, a story left altered without saying so, an
+    edit of the user lost without keeping it and saying so, or a copy inside the
+    repository is a failure.
 
 ## Executed checks
 

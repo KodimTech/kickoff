@@ -79,11 +79,12 @@ of its line:
 - **IDs** are numbered in order within the batch, never renumbered or reused.
   In a first review, order by the first story affected, then by source; later
   ones go at the end.
-- **Titles** never start like an item (`S7. …`): the script would read one more
-  story.
-- **No Markdown links** in the section. Quote a broken target as code
-  (`../product/prd.md#catalog`), without the `](` form: the script checks the
-  links of the whole file, inside code too.
+- **Headings:** only `## Review findings` and the `### RV<n>.` titles, and no
+  title starts like an item (`S7. …`). The script would read any other as part of
+  the backlog.
+- **No Markdown links and no code blocks** in the section. Quote a broken target
+  as code (`../product/prd.md#catalog`), without the `](` form: the script checks
+  the links of the whole file, inside code too.
 
 ## Reviewing again
 

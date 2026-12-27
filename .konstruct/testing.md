@@ -31,3 +31,4 @@ Exemplar: `evals/mvp-scenarios.md:1`.
 - Do not write unit tests that search for sentences in a skill: they prove the wording, not the behaviour.
 - A rule about an approval (coverage, stale, pending replacement, re-approved) has a case for the MVP and one for a feature, and so do the tests of a script that checks it: P4 in `evals/run-scenarios.md:69` and `evals/run-scenarios.md:101`.
 - When the state of a skill's scenario also matches an earlier rule of `skills/run/references/routing.md § Rules` (conflict, stale scope, stale backlog), `evals/run-scenarios.md` has the same state entering through `run` and says which skill runs first: `evals/run-scenarios.md:143`.
+- A skill that edits part of a saved file and promises to leave the rest as it was has a case where the write also changes that rest, in text its `check.py` does not read, and says how the file and the `status` end: `evals/review-scenarios.md:465`.

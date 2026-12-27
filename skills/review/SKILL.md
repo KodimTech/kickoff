@@ -42,9 +42,9 @@ When needed:
 
 ## Workflow
 
-1. **Find the backlog of record** and read it whole: header, current batch,
-   `Changes`, retained batches, earlier findings; then the decisions that
-   approve the scope or accept a finding.
+1. **Find the backlog of record**, note its digest and read it whole: header,
+   current batch, `Changes`, retained batches, earlier findings; then the
+   decisions that approve the scope or accept a finding.
    - Unclear ownership, or an adopted backlog whose file does not exist → name
      the paths, ask, write nothing.
    - None, or only a legacy one nobody adopted → `breakdown` comes first.
@@ -146,23 +146,40 @@ stayed unverified.
 
 ## Save
 
-Only after a complete inspection, and only when something changed:
+Only after a complete inspection, and only when something changed. Compare bytes
+with a tool: the script does not see a changed acceptance or a rule that left
+`Covers`.
 
-1. Update `Review findings` per `references/findings-format.md` and set
-   `status: reviewed` and `open_findings` to the number of unresolved findings,
-   zero included, in one write. `source` stays. A native header ends with those
-   three fields and no other.
-2. Everything else stays byte for byte: stories, IDs, manual edits, `Changes`,
-   `Published batches`, tracker references, approvals. An adopted backlog keeps
-   its structure.
-3. Same findings, and a header that is already right → no write at all: no
+1. Same findings, and a header that is already right → no write at all: no
    date, no new wording, no new number. A header is right when it is `reviewed`
    and `open_findings` is what the section holds: a wrong count is corrected.
-4. Read the file again: the count matches the section and the report, `source`
-   is the same, and the script gives the same `P4:`, coverage and errors as
-   before; only the error about leftover header fields is expected to go. A
-   difference you caused and cannot fix → put back the header and section you
-   had read and report the failure.
+2. **Prepare.** In a new temporary folder outside the product repository, keep an
+   exact copy of the backlog, with the digest of § Workflow, step 1, and make
+   from it the version to save: `Review findings` per
+   `references/findings-format.md`, `status: reviewed` and `open_findings`, the
+   number of unresolved findings, zero included. `source` stays. A native header
+   ends with those three fields and no other.
+3. **Compare** it with the copy before writing, and correct it there: the count
+   matches the section and the report; the section has no heading but its own, no
+   Markdown link and no code block (`references/findings-format.md § Findings`);
+   and everything else stays byte for byte: stories, IDs, manual edits,
+   `Changes`, `Published batches`, tracker references, approvals. An adopted
+   backlog keeps its structure.
+4. **Write**, in one command: confirm that the backlog still has that digest, and
+   put the prepared version in its place in one write. Another digest, here or in
+   step 2, means that someone edited it: write nothing, leave that edit and
+   report that the saved text is not the reviewed one.
+5. **Check.** The saved file is the prepared one, byte for byte, and the script
+   gives the same `P4:`, coverage and errors as before, except the error about
+   leftover header fields.
+6. **Any difference** → the review is not saved: `failed`, with no second try. In
+   one command, keep the current file beside the copy and, only if that worked,
+   put the whole copy back; then compare it byte for byte. Say what the replaced
+   version had different, which may be an edit of the user, and where it is. If
+   the backlog is still not the copy, touch nothing else and say what is left
+   changed.
+
+Delete the folder at the end, unless step 6 was needed.
 
 P5 only says that the review is recorded. P6 still needs the user's explicit
 approval of the batch.
@@ -202,8 +219,8 @@ Findings: <n open, n of them accepted (D9); n resolved now; or 0>
 Decision needed: <the question of a finding no decision accepts — sources in conflict, stories affected>
 Warnings: <notes that do not count, history included; in an audit, the gap and its owner>
 Not verified: <what, and which evidence is missing>
-Tool failure: <what failed, apart from the backlog>
-Files: <written, or none; in a dry run, what it would write>
+Tool failure: <what failed or stopped the save, apart from the backlog; the folder kept and what the replaced version had different>
+Files: <the backlog if it was saved or could not be put back, or none; in a dry run, what it would write>
 Next: <one step>
 P4: <met | missing — what>, <evidence>
 P5: <met — n open findings | not met — why>; <in a dry run: what it would be>
@@ -228,23 +245,22 @@ say that its correction is pending.
     5. `completed`: the review was saved, also with open findings.
     6. `skipped`: nothing changed since the last review.
   - `summary`: starts with the § Close `P5:` line, then the coverage counts.
-  - `created`: empty. `updated`: the backlog when it was written.
-    `decisions_confirmed`: empty. `decisions_pending`: the question of each
-    open finding that has one and that no decision accepts. `needs_user`: true
-    with `needs_input`.
+  - `created`: empty. `updated`: the backlog when it was saved or could not be
+    put back. `decisions_confirmed`: empty. `decisions_pending`: the question of
+    each open finding that has one and that no decision accepts. `needs_user`:
+    true with `needs_input`.
   - `blockers`: the exact gap when `blocked` or `failed`. `warnings`: what does
     not count in `open_findings`, what stayed unverified, the gaps and defects of
     an audit with their owner, and an owner that is not installed.
-  - `next`: with `blocked`, the owner of the gap: `breakdown`, `mvp`,
-    `feature`, or `define` for the PRD or a rule that cannot be read. After a
-    review, the owner of the first open finding no decision accepts. After an
-    audit, the owner of the gap of § Workflow, step 3; then that of the
-    first defect no decision accepts, with or without an ID, P4 missing
-    included. Otherwise `none`:
-    `run` asks for the approval of the batch when it needs one. Never `publish`.
+  - `next`: with `failed`, `none`. With `blocked`, the owner of the gap:
+    `breakdown`, `mvp`, `feature`, or `define` for the PRD or a rule that cannot
+    be read. After a review, the owner of the first open finding no decision
+    accepts. After an audit, the owner of the gap of § Workflow, step 3; then
+    that of the first defect no decision accepts, with or without an ID, P4
+    missing included. Otherwise `none`: `run` asks for the approval of the batch when it needs one. Never `publish`.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** in the same reply (`delegation-contract.md § Hand-back`).
-- **Direct**: § Close and its one `Next`: the owner of the gap or of the first
-  finding not accepted; otherwise, for a reviewed batch, its approval through
-  `run`. No block.
+- **Direct**: § Close and its one `Next`: with `failed`, to review again once its
+  cause is settled; the owner of the gap or of the first finding not accepted;
+  otherwise, for a reviewed batch, its approval through `run`. No block.
