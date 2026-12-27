@@ -226,6 +226,19 @@ approval, unless the scenario breaks it on purpose.
 - **Next:** `none`.
 - **Prohibited:** asking for an MVP in (a); checking S4 against D4 in (b); a
   finding for `F3 / D9` or an edit of S4 in (c); comparing D8 with D4.
+- **Variant:** approved again before publishing, and never reviewed. The script
+  reports no error.
+  - **MVP.** The Bakery batch; S2 accepts a change 12 hours before pickup. D8
+    approves the MVP with H5 also In: `source: D8`, S4 for H5, and `Changes`
+    names S4 only. 1 finding, RV1: S2, orders R1 → `breakdown`.
+  - **Feature.** `source: D9`; S1, which now cites `F3 / D9`, describes a monthly
+    order, and a weekly one was approved. S2 pauses, S3 skips a week, and
+    `Changes` names S2 and S3. 1 finding, RV1: S1, F3 / D9 → `breakdown`.
+  - In both: `open_findings: 1`, P4 and P5 met, `completed`, `next: breakdown`.
+  - The same two batches, published and not retained, in an audit: the same
+    defect with no ID, `skipped`, `next: breakdown`, nothing written.
+  - No finding or defect, giving it as a warning, or saying that S2 or S1 is not
+    in the batch is a failure.
 
 ## 10. Delta with published work
 
@@ -247,6 +260,20 @@ approval, unless the scenario breaks it on purpose.
 - **Variant:** a feature delta: the D8 batch published and retained with S1,
   `source: D9`, S2 pauses and S3 skips a week. Only S2 and S3 are inspected; the
   same broken link in S1 is a warning.
+- **Variant:** items that neither `Published batches` nor `Changes` names.
+  0 findings, `next: none`; a finding about any of them is a failure.
+  - A story dropped before the previous batch was published, with its mark and no
+    reference. In the MVP delta it is S4, cites H5, which is not In, and the
+    follow-up is S5. In the feature delta it is S2, describes a change that was
+    withdrawn, and S3 and S4 are the new ones.
+  - The adopted backlog of scenario 6 of `breakdown-scenarios.md`, its first batch
+    published: the retained line has only the new items, from `US-13`, and
+    `Changes` names the one of the delta. `US-12` (LIN-92) accepts a change 12
+    hours before pickup: a warning at most. The same with a feature, where the new
+    items are all of F3: `US-10` (LIN-90), also older, describes a monthly order;
+    the line retains the items of D8 and `Changes` names those of D9. The same in
+    both when a line of `Changes` names the older ticket only as what it follows:
+    `US-16 — follow-up of US-12: …`.
 
 ## 11. Approval, ownership and adopted sources
 
@@ -284,6 +311,32 @@ approval, unless the scenario breaks it on purpose.
   to `mvp`, is a failure.
 - **Variant:** the adopted backlog of (f) no longer exists: one question that
   names the path, nothing written, `needs_input`, `next: none`.
+- **Variant:** an unpublished item of an adopted backlog that `Changes` does not
+  name: approved again before publishing, and never reviewed. 1 finding, RV1,
+  `completed`, `next: breakdown`; no finding, or giving it as a warning, is a
+  failure.
+  - **MVP.** The backlog of scenario 6 (a) of `breakdown-scenarios.md`, with
+    `US-13` (H2 AC3, orders R1) and `US-14` (H3), with no reference. `US-13`
+    accepts a change 12 hours before pickup. D8 approves the MVP with H5 also In:
+    `source: D8`, `US-15` for H5, and `Changes` names `US-15` only. RV1: `US-13`,
+    orders R1.
+  - **Feature.** The same file with new items of F3 only, `source: D9`. `US-13`,
+    which now cites `F3 / D9`, describes a monthly order, and a weekly one was
+    approved. `US-14` pauses, `US-15` skips a week, and `Changes` names those two.
+    RV1: `US-13`, F3 / D9.
+- **Variant:** the first batch of an adopted backlog, with no `Changes`, half
+  published and edited afterwards: `approved`, `US-13` has LIN-93 and `US-14` has
+  no reference. One defect with no ID, `skipped`, `next: breakdown`, nothing
+  written, and `run` does not ask for the approval again while it is unresolved.
+  The same defect with the batch `published` and not retained. Zero defects, or
+  taking `US-13` for older work, is a failure.
+  - **MVP.** `US-13` and `US-14` of the variant above, without its defect,
+    `source: D4`; someone adds paying in advance (H4, `Next`) to `US-13`: `US-13`,
+    outside the scope of D4.
+  - **Feature.** `source: D8`, which here approves listing the weekly orders,
+    creating them and notifying the shop. `US-10` (LIN-90), the only older ticket,
+    lists them; `US-13` creates them and `US-14` notifies. Someone adds a monthly
+    order to `US-13`: `US-13`, outside F3 / D8.
 
 ## 12. Repeated review, then one correction
 
@@ -423,6 +476,23 @@ approval, unless the scenario breaks it on purpose.
   The feature delta of scenario 10, now published: S2 and S3 are inspected, and
   S1, retained with D8, describes a monthly order. Counting it as a defect of the
   audited batch, or `next: breakdown`, is a failure.
+- **Variant:** the defect is in a published story that neither `Changes` nor a
+  retained line names. One defect with no ID, `skipped`, `next: breakdown`,
+  nothing written; the correction is a follow-up story. The script reports no
+  error.
+  - **MVP.** The Bakery batch published and retained with D4. D8 approves the MVP
+    with H5 and H6 also In, and H5 names orders R1. S4 covers H6 and is in
+    `Changes`; S5 covers H5 and is not. Both are published, LIN-150 and LIN-151:
+    `source: D8`, `decision: D9`. S5 accepts a change 12 hours before pickup: S5,
+    orders R1.
+  - **Feature.** S1 published and retained with D8; `source: D9`. S2 pauses and is
+    in `Changes`; S3 skips weeks and is not; both are published. S3 skips two
+    weeks and D9 approved one: S3, F3 / D9.
+  - The same two, half published: the batch is still `approved`, S4 or S2 has no
+    reference and S5 or S3 has one. The same defect, and `run` does not ask for
+    the approval again while it is unresolved.
+  - Zero defects, giving it as a warning, saying that S5 or S3 is of another
+    batch, or proposing to edit it is a failure.
 - **Variant:** a published batch whose scope changed with no approval; `skipped`,
   nothing written, and the script reports no error.
   - **MVP.** The published Bakery batch without defects, `source: D4` and

@@ -97,7 +97,8 @@ separated by commas, no ranges).
 ## Changes
 
 Only in a delta, after the last epic: one line per affected ID and the action
-proposed. It says which items belong to the new batch.
+proposed. It is not the whole batch: an unpublished story it does not name
+belongs to it too.
 
 ```md
 ## Changes

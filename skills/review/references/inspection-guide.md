@@ -16,12 +16,17 @@ finding.
 3. **Then read the batch as a whole**: contradictions, duplicates and
    dependencies between stories.
 
-**What is in the batch.** In a delta, the items in `Changes`, and their effect
-on stories, rules and prerequisites that did not change; otherwise every item
-that is not retained in `Published batches`. Published and retained work of
-another batch is context: it covers what it covered, it is not reopened, and its
-own old defects are warnings at most. A published story the batch leaves wrong is
-a finding about the follow-up that is missing, never about its text.
+**What is in the batch.** Every item that is not retained in `Published batches`,
+whether or not `Changes` names it: when a scope is approved again before
+publishing, `Changes` has only what that approval touched. Add the lines of
+`Changes` about published items, and the effect of the batch on stories, rules
+and prerequisites that did not change. A dropped item owes only its mark, with
+the decision and the reason. In a delta on an adopted backlog, an item with a
+tracker reference and no line of its own in `Changes` is older work. That, and
+published and retained work of another batch, is context: it covers what it
+covered, it is not reopened, and its own old defects are warnings at most. A
+published story the batch leaves wrong is a finding about the follow-up that is
+missing, never about its text.
 
 **Auditing a `published` batch.** The batch is the one in the header, and every
 item of it is inspected, also when it is already retained: approving the scope
