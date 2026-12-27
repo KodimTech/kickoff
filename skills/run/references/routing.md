@@ -82,6 +82,21 @@ corrective step without running it unasked. Status stays available.
    included), then report what would run and what it would write. Read-only
    tracker probes are allowed; no file writes, no tracker writes, no
    delegation, no questions beyond the report.
+
+**Requested audit**, before rules 2–4. When the user asks to review or audit an
+`approved` or `published` batch, those rules neither stop nor divert it: `review`
+runs first, read-only, and reports defects, conflicts and gaps with their owner.
+Then:
+
+- **Published, or its approval is current** → stop there. Offer the owning skill
+  without running it, and record no acceptance: correcting a defect would cost
+  the approval or start a new batch, so the user decides.
+- **Approval lost** → § Batch approval, from step 2. With a gap, stop there too:
+  do not ask for the approval, and offer the owner without running it.
+
+Either stop wins over § Automatic progression. A run with no such request, a
+continuation or a request to publish follows rules 2–4 in order.
+
 2. **Conflict** on a topic the next action depends on → the owning skill
    (business rules, requirements → `define`; scope → `mvp`; feature →
    `feature`), carrying both sources. Any source read can conflict, adopted or
@@ -94,13 +109,9 @@ corrective step without running it unasked. Status stays available.
 4. **Stale backlog** (a covered scope was re-approved) → `breakdown`
    mode `delta`, then `review`; published items are changed only through a new
    publication batch. Never regenerate an existing backlog.
-   Repeat `review` and approval for an invalid approval only when the current
-   batch claims `status: approved`. A reviewed batch awaits its first approval.
-   - Approval lost → § Batch approval.
-   - An audit the user asks for while the approval is current, or of a published
-     batch → report its defects and gaps and stop there. Correcting one would
-     cost the approval or start a new batch: the user decides. No acceptance is
-     recorded.
+   Repeat `review` and approval (§ Batch approval) for an invalid approval only
+   when the current batch claims `status: approved`. A reviewed batch awaits its
+   first approval.
 5. **Explicit intent.** A continuation of approved or generated work goes
    through rules 8–9. Otherwise route to its skill unless a prerequisite fails:
    `publish` needs P6 for this unpublished batch; `breakdown` needs P3 (or an
@@ -141,10 +152,11 @@ with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
    their digests. The status, or a review from another conversation, does not
    say which text was checked. An acceptance `run` records is not a change; any
    other edit is. In a dry run, report that `review` would run and stop.
-2. **Gaps** are never accepted. A scope approval that is not current → rule 3. A
-   source that cannot be read → stop and name its owner. P4 missing →
-   `breakdown`; leaving an approved requirement out is a change of scope (`mvp`,
-   `feature`).
+2. **Gaps** are never accepted. A scope approval that is not current → rule 3;
+   one that waits for a `proposed` replacement → its owner, `mvp` or `feature`. A
+   backlog that follows an earlier approval → `breakdown` (rule 4). A source that
+   cannot be read → stop and name its owner. P4 missing → `breakdown`; leaving an
+   approved requirement out is a change of scope (`mvp`, `feature`).
 3. **Defects.** Show them all, the accepted ones as such, with their decision.
    Only those that no decision accepts for this batch
    (`knowledge-base.md § Backlog`) go to their owner, with their text in the

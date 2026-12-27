@@ -18,10 +18,25 @@ finding.
 
 **What is in the batch.** In a delta, the items in `Changes`, and their effect
 on stories, rules and prerequisites that did not change; otherwise every item
-that is not retained in `Published batches`. Published and retained work is
-context: it covers what it covered, it is not reopened, and its own old defects
-are warnings at most. A published story the batch leaves wrong is a finding
-about the follow-up that is missing, never about its text.
+that is not retained in `Published batches`. Published and retained work of
+another batch is context: it covers what it covered, it is not reopened, and its
+own old defects are warnings at most. A published story the batch leaves wrong is
+a finding about the follow-up that is missing, never about its text.
+
+**Auditing a `published` batch.** The batch is the one in the header, and every
+item of it is inspected, also when it is already retained: approving the scope
+again with no change retains a batch that is still the current one.
+
+- **Its items**, when it is retained, are those of the `Published batches` line
+  whose `Decision` is the header's `decision`. Do not match by `source`: that
+  approval changes it in the header and not in the line. When it is not
+  retained, they are the ones of the paragraph above.
+- **Its defects** are defects, with their owner, never old history. The
+  correction is a follow-up story: the published one and its ticket are not
+  edited. When the approval of its scope has a gap, what counts as one is in
+  `../SKILL.md § Workflow`, step 2.
+- **Not a defect:** a broken link in a published story, which is a warning, and a
+  story that still cites `F3 / D8` when its line has the `Re-approved` pair.
 
 ## What to check
 
@@ -39,7 +54,9 @@ about the follow-up that is missing, never about its text.
 - A criterion split over several stories, or proved with other words.
 - Concise acceptance; no template is required. No limit on length, criteria or
   files.
-- A limit the scope sets on purpose, or a risk already accepted.
+- A limit the approved scope sets on purpose, or a risk it accepts. A defect that
+  a decision accepts for the batch is still a finding
+  (`findings-format.md § Reviewing again`).
 - A manual step the source confirms.
 - An improvement the approved sources do not ask for: at most a warning. An
   excluded feature is never a missing story.

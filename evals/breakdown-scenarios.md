@@ -346,6 +346,31 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   `completed`, `next: review`. The same with a feature-only batch, `source: D8`,
   whose story names both rules. With no decision that accepts it, `blocked`,
   `next: define`.
+- **Variant:** the same accepted conflict, and the batch is not complete. MVP: the
+  one above, `source: D4`, H2 names both rules, S2 follows R1, D7 accepts it.
+  Feature: a feature-only batch, `source: D9`, S1 pauses the order and S2 skips a
+  week; F3 names both rules, S1 follows R1, and D10 accepts it with
+  `Scope: D9; S1, orders R1, orders R3`. Except in the last case: P4 met,
+  `completed`, `next: review`, the header `generated` with its `source` alone, the
+  conflict and its decision in `warnings`, the decision not edited. Stopping for
+  the conflict, `next: define` or asking about it again is a failure.
+  - **A story is missing.** S3, for H3, is written and S2 does not change.
+    Feature: S2, skipping a week, is written and S1 does not change.
+  - **Approved again.** D8 approves the MVP again with H5 also In: its story is
+    written, S1–S3 do not change, `source: D8`. Feature: D11 approves F3 again
+    with changing the day: its story is written, the other two only move `Covers`
+    to `F3 / D11`, `source: D11`. D7 and D10 still hold.
+  - **The missing story depends on the limit.** S2 is the one missing and D7 has
+    `Scope: D4; H2, orders R1, orders R3`. S2 is written with H2 AC1 and H2 AC3;
+    the limit goes under `Open question` with both rules and D7, and neither rule
+    is in `Covers`. Feature: S1 is missing and D10 has
+    `Scope: D9; F3 / D9, orders R1, orders R3`; S1 covers `F3 / D9` and leaves the
+    limit the same way. Writing 24 or 2 hours in `Acceptance` is a failure.
+  - **It still stops.** Nothing is written, `blocked`, `next: define`. (i) A story
+    is missing, and R3 went from 2 to 6 hours after D7, or after D10. (ii) The
+    batch is already published, and D8 approves the MVP again with H2 AC4, the
+    customer sees until when the order can be changed, which needs a follow-up of
+    S2. Feature: D11 approves showing until when a pause can be asked for.
 
 ## 12. Dependency graph
 

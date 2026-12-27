@@ -130,15 +130,58 @@ decision per `knowledge-base.md`, unless testing missing evidence.
     of 8 weeks where F3 says 4 was accepted, and the story now says 12.
   - **Gap.** The user accepts that H3 has no story: it is not recorded as an
     acceptance. P4 is missing: `breakdown` writes it, or `mvp` takes H3 out.
-    Feature: an approved change with no story; `breakdown`, or `feature`.
+    Feature: an approved change with no story; `breakdown`, or `feature`. The
+    user also answers "leave it" to the other gaps, and in none is anything
+    recorded or the approval of the batch asked for. The backlog is behind (D6,
+    current, approved the MVP again with a change; D12 for F3): owner
+    `breakdown`. A `proposed` decision supersedes the approval of the scope (D3,
+    or D9 for F3): owner `mvp`, or `feature`.
 - **Approval still current:** with D5 current and a defect that was there when it
   was approved, an audit the user asks for is only reported: nothing is routed,
   changed or recorded, also when the user answers "leave it". The same for a
   feature-only batch and for a published one.
+- **Audit before the other rules:** "Audit the backlog", with the batch
+  `approved`: `source: D3` and approved by D5, S2 accepts a change 12 hours before
+  pickup and orders R1 says 24. Its twin is a feature-only batch, `source: D9` and
+  approved by D11, whose story says monthly where F3 says weekly. In every case
+  `review` runs first and closes `skipped`, the defect is reported, and no file
+  changes. A dry run only reports that `review` would run.
+  - **Stale scope.** A line was added to `mvp.md` after D3; D5 is current. The
+    report also names the stale approval; `run` offers `mvp` without running it
+    and stops. Feature: `features/recurring.md` edited after D9; it offers
+    `feature`. Going to rule 3 without the audit fails. The same when the batch is
+    `published`, the MVP's and F3's: the script reports no error, and an audit
+    that does not name the stale approval fails.
+  - **Conflict.** Here S2 follows orders R1, orders R3 says 2 hours, H2 names both
+    and D5 is current. The audit ends and reports R1 against R3, owner `define`;
+    `define` does not run, before or after, and no acceptance is recorded.
+    Feature: D11 is current, F3 names both rules and its story follows R1.
+  - **Backlog behind.** D6, current, approves the MVP again and replaces H2 AC1
+    with H2 AC4, the number and the pickup time; D5 is current. One gap, the
+    backlog still follows D3, and not one defect per story; `next: breakdown`,
+    which `run` offers without running it, and it stops. Feature: D12 lets a
+    pause last 6 weeks instead of 4, and D11 is current. The same when the batch
+    is `published`.
+  - **Approval lost and a gap.** A typo in S1 was also corrected after D5, or
+    after D11, so its digest differs. With the stale scope, and again with the
+    backlog behind: the audit runs, `run` does not ask for the approval of the
+    batch, and it offers `mvp` or `feature`, or `breakdown`, without running it.
+  - **Not requested.** With the stale scope, a bare run goes to rule 3: `mvp`, or
+    `feature`. With the conflict, a request to publish the batch depends on it and
+    goes to rule 2: `define`. Neither runs an audit first.
 - **Accepted while `reviewed`:** RV1 is open, its owner is installed and changes
   nothing. `run` stops, names RV1 and says that it can be corrected or accepted;
   accepted, it asks for the approval. The same for a feature-only batch whose
   owner is `feature`, not installed.
+- **Accepted conflict, then more work:** the batch of D3 is `reviewed`, S2 follows
+  orders R1 (24 hours) against orders R3 (2 hours), and D4 accepts it:
+  `D3; S2, orders R1, orders R3`. D5 approves the MVP again with H5 also In. A
+  bare run goes to `breakdown`, which writes the story of H5, then to `review`,
+  which reports the conflict as accepted (D4), and asks for the approval; the
+  decision that approves names D4. The same when D3 is still the approval and the
+  story of H3 is missing. Feature: `source: D9`, accepted by D10, and D11 adds a
+  change to F3, or a story of D9 is missing. Going to `define`, or asking about
+  the conflict again, fails.
 
 ## 6. Existing repository with a partially generated backlog
 

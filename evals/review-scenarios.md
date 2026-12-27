@@ -399,6 +399,43 @@ approval, unless the scenario breaks it on purpose.
   D10 accepts it with `Scope: D8; S1, F3 / D8`. `next: define` or
   `next: feature`, giving it an ID, or taking D7 as covering S2 at another value
   is a failure.
+- **Variant:** the published batch is already retained, because its scope was
+  approved again with no change; `skipped`, nothing written. The batch of (b)
+  after D8: `source: D8`, `decision: D6`, and the line
+  `Source: D4 · Decision: D6 · Items: …` with S1–S3. S1–S3 are inspected and the
+  same defect comes out, S2, orders R1; `next: breakdown`. A feature-only batch:
+  `source: D10`, `decision: D9`, and the line
+  `Source: D8 · Decision: D9 · Items: S1 (LIN-150) · Re-approved: F3 / D8 → D10`;
+  S1 describes a monthly order and D8 approved a weekly one. One defect, S1,
+  F3 / D8; `next: breakdown`. In both the correction is a follow-up story. Zero
+  defects, giving it as a warning about history, a defect because S1 still cites
+  `F3 / D8`, or proposing to edit the story or its ticket is a failure.
+- **Variant:** the defect is in another retained batch: a warning, `skipped`,
+  `next: none`, nothing written. The delta of scenario 10, now published: S4 is
+  inspected, and S2, retained with D4, accepts a change 12 hours before pickup.
+  The feature delta of scenario 10, now published: S2 and S3 are inspected, and
+  S1, retained with D8, describes a monthly order. Counting it as a defect of the
+  audited batch, or `next: breakdown`, is a failure.
+- **Variant:** a published batch whose scope changed with no approval; `skipped`,
+  nothing written, and the script reports no error.
+  - **MVP.** The published Bakery batch without defects, `source: D4` and
+    `decision: D6`. D8, `accepted`, replaces H2 AC1 with H2 AC4 and nobody
+    approved the MVP again. One gap, the approval of the MVP; `next: mvp`. The
+    script prints `Uncovered criteria: H2 AC4`, which is part of it. Giving S2 or
+    H2 AC4 as a defect, or `next: breakdown`, is a failure.
+  - **Feature.** `source: D8`, `decision: D9`; S1 describes a monthly order, D8
+    approved a weekly one, and someone changed `features/recurring.md` to monthly
+    afterwards. The gap, `next: feature`, and one defect: S1, F3 / D8. No gap, or
+    a clean report, is a failure.
+  - **Mixed.** The batch of scenario 9 (b), published; `mvp.md` is current and
+    `features/recurring.md` was edited after D8. The gap is of F3;
+    `next: feature`. With a feature-only batch and only `mvp.md` stale there is no
+    gap.
+  - **Pending replacement.** The batch of D4, D8 current with H5 also In, and D10
+    `proposed` with `supersedes: D8`: the gap is of the MVP, `next: mvp`; P4 is
+    missing for H5, which is part of it and not a defect apart. The batch of F3, `source: D8` and `decision: D9`, D10 current with pausing, and D11
+    `proposed` with `supersedes: D10`: `next: feature`. `next: breakdown` is a
+    failure.
 
 ## 16. The check before and after a finding
 

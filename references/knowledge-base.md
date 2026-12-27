@@ -144,14 +144,19 @@ then, and it does not approve the batch.
   2 hours is not the S2 at 12 hours that was accepted. A defect accepted with no
   ID that a later review saves as `RV1` is the same one: still accepted.
 - **It stays** in the section, when it has an ID, and in `open_findings`.
-- **Never accepted:** a scope approval that is not current, a source that cannot
-  be read, or P4 missing.
+- **Never accepted:** a scope approval that is not current or waits for a
+  `proposed` replacement, a backlog that follows an earlier approval, a source
+  that cannot be read, or P4 missing.
 - **Only while the batch waits for its approval**, the first one or a lost one.
   With a current approval, or once published, nothing is recorded: leaving the
   defect as it is needs no permission.
 - **An accepted conflict** is still reported, but it does not hold that batch:
-  its review or audit, the correction of its other defects, its approval, or its
-  publication once authorized. It holds any other action that depends on it.
+  its review or audit, any work on it before it is published (a correction, a
+  missing story, a new approval of its scope), its approval, or its publication
+  once authorized. It is the same conflict while both rules say what the decision
+  recorded, also when that work adds stories the decision does not name; whether
+  a defect of those is accepted follows **It covers**. It holds any other action
+  that depends on it.
 - **The approval of the batch** names each acceptance given for it, also those
   an earlier approval of the same batch named: `RV2, D5`;
   `S2, orders R1, orders R3, D6`.
