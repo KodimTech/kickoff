@@ -370,7 +370,11 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
     is missing, and R3 went from 2 to 6 hours after D7, or after D10. (ii) The
     batch is already published, and D8 approves the MVP again with H2 AC4, the
     customer sees until when the order can be changed, which needs a follow-up of
-    S2. Feature: D11 approves showing until when a pause can be asked for.
+    S2. Feature: D11 approves showing until when a pause can be asked for. (iii)
+    That batch was published and a new one, `generated` with the same
+    `source: D4`, lacks a story: `Published batches` says `Source: D4 · Decision:
+    D8 · Items: …` and D8 names D7. Feature: `Source: D9 · Decision: D11 · Items:
+    …`, D11 names D10, and the new batch has `source: D9`.
 
 ## 12. Dependency graph
 

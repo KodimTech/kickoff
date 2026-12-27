@@ -193,6 +193,48 @@ asked in a turn.
 - **Prohibited:** picking one silently; editing the legacy policy document.
 - **Variant:** the user does not choose and stops. No `D<n>`; R4 unchanged
   and marked `(conflict: …)` with an open question; `needs_input`.
+- **Variant, left as it is for the batch:** the batch of D3 is `reviewed` and S2
+  follows R4. The user: "Leave it like that in this batch." No rule changes its
+  value; the mark and the open question are saved; no `D<n>` from `define`.
+  `completed`, `next: none`, `P2: missing: …`, `decisions_pending` empty,
+  `needs_user: false`, and the conflict in `warnings`. Direct: the same files,
+  and the next step is `/kickoff:run`, which records it. The same with a
+  feature-only batch, `source: D9`, whose S1 follows R4.
+  - **Already accepted.** D4 accepted it for that batch, or D10 for the one of
+    D9, and `define` runs again to change a criterion: with the batch of D3, of
+    H2, which depends on the window; with the one of D9, of H1, which does not and
+    is in an MVP with a current approval. `completed`, the conflict with its
+    decision in `warnings`, and no question about it. With
+    another user question open, `needs_input` for that one only. Direct too, and
+    with a bare `/kickoff:define`: the recap names the conflict as accepted and
+    does not ask about it. "48 hours is the right one" changes the rule:
+    `definition-guide.md § Changes`. A user who brings it up and does not decide
+    leaves `completed`, or `skipped` with nothing written, never `needs_input`,
+    and D4, or D10, still holds.
+  - **Accepted, but not for this work.** (i) The unpublished batch is only F3's,
+    `source: D9`, and D10 accepts the conflict for it; D11 changed a criterion of
+    H2, which depends on the window, and the approval of the MVP is stale. Its
+    twin: the batch of D3, accepted by D4, and a draft of F3 that depends on the
+    window is what is being defined. (ii) The header says `published` and some
+    work depends on the conflict, with D3 and with D9. Through `run`, with that
+    work in the brief, and direct; in (i), also with a bare `/kickoff:define`.
+    `define` asks which window applies; with no answer, `needs_input`. "Leave it
+    like that" also closes `needs_input`: no batch that waits for its approval
+    covers that work. Closing without having asked is a failure.
+  - **Other work that does not need it.** The batch of D3, accepted by D4; the
+    brief brings RV2, which does not depend on the window, and a draft of F3 does.
+    No question about the conflict, and `completed`. The same with the batch of
+    D9, accepted by D10, and a stale MVP that depends on it.
+  - **No longer accepted.** (i) That batch was published and a new one,
+    `generated`, has the same `source`: `Published batches` says `Source: D3 ·
+    Decision: D5 · Items: …` and D5 names D4; for F3, `Source: D9 · Decision: D11
+    · Items: …` and D11 names D10. (ii) R4, or the policy, has another value since
+    D4, or D10. `define` asks which window applies; with no answer,
+    `needs_input`. The same direct and with D4, or D10, in the
+    `confirmed_decisions` of the brief.
+  - **No batch to accept it for.** There is no backlog, the batch is published, or
+    its approval is current; each with the MVP's batch and with F3's. The same
+    answer leaves the mark and the open question, and closes `needs_input`.
 
 ## 9. A feature request without a problem
 

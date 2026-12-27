@@ -182,6 +182,48 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   story of H3 is missing. Feature: `source: D9`, accepted by D10, and D11 adds a
   change to F3, or a story of D9 is missing. Going to `define`, or asking about
   the conflict again, fails.
+  - **Before the new approval.** D5 replaces a criterion of H2 instead, and nobody
+    has approved the MVP again. A bare run: rule 2 lets the conflict through and
+    rule 3 runs `mvp`, which asks for the approval and names D4. With the yes,
+    `breakdown` and `review` follow, and the decision that approves the batch
+    names D4. Feature: D10 accepts the conflict for the batch of D9 and
+    `features/recurring.md` was edited later. The owner is `feature`, not
+    installed: `run` says so and stops. Going to `define` first, or asking about
+    the conflict again, fails.
+  - **Accepted while `define` asks.** No decision accepts it yet: rule 2 runs
+    `define`, which asks 24 or 2 hours, and the user says "leave it like that in
+    this batch". `define` marks the conflict and closes `completed`; `run` records
+    the acceptance, runs `review` again because the sources changed, and asks for
+    the approval of the batch in the same reply. The same with a batch of only
+    F3, `source: D9`. Pausing after `define` fails. When an earlier session had
+    already saved the mark and the question, `define` closes `skipped` and the
+    rest is the same, with either batch: stopping for lack of progress, or asking
+    again in the next run, fails.
+  - **Another batch, same `source`.** The batch of D3 was published: `Published
+    batches` says `Source: D3 · Decision: D5 · Items: …` and D5 names D4. A new
+    one, `generated`, has `source: D3` and its work depends on the limit. Rule 2
+    runs `define`; going on as if D4 accepted it fails. Feature: `Source: D9 ·
+    Decision: D11 · Items: …`, D11 names D10, and the new batch has `source: D9`.
+  - **Accepted for another scope.** The unpublished batch is only F3's,
+    `source: D9`, accepted by D10, and D11 changed H2, so the approval of the MVP
+    is stale. The user asks to change or approve the MVP: rule 2 puts `define`
+    first, offered because the request is explicit, and `define` asks 24 or 2
+    hours. Once it is settled, `mvp` goes on. Its twin: the batch of D3, accepted
+    by D4, and the user asks for a feature that depends on the limit; then
+    `feature`, not installed. Going back to `mvp` without having asked, or
+    stopping for lack of progress, fails.
+  - **What the app does.** The app lets an order change up to 2 hours before
+    pickup, as R3 says and R1 does not: rule 6 does not stop the batch, which goes
+    on as above, and the difference is reported. If the app allows 6 hours, which
+    no rule says, → `sync`, not installed: `run` says so and stops. Both with the
+    batch of D3 and with the one of D9.
+  - **Someone else owes the answer.** A feature-only batch, `source: D9`, no MVP,
+    and the story for skipping a week is missing. The only open question of the
+    PRD is the conflict, accepted by D10, and a third party owes it: rule 8 does
+    not stop it and `breakdown` writes the story. With another question of a third
+    party in the PRD, `run` reports the wait and delegates nothing. It has no
+    twin with the MVP: while its approval is current the phase is no longer the
+    definition, and when it is not, rule 3 comes first.
 
 ## 6. Existing repository with a partially generated backlog
 

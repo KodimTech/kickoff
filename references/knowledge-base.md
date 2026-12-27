@@ -167,7 +167,11 @@ then, and it does not approve the batch.
   published batch covers nothing in the current one. Recognize it because the
   decision that approved that batch, the one in its `Published batches` line,
   names it or is it. Comparing `source` is not enough: a new batch that fills a
-  gap may carry the same one.
+  gap may carry the same one. Whether an acceptance holds is checked in the saved
+  files, also with a brief: the backlog's header and its `Published batches`
+  lines, the full text of the decisions that accept the conflict and of those
+  that approved those batches, and what both sides say now. A title, or an ID in
+  the brief, is not enough.
 
 ## Decisions
 

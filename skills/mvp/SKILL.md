@@ -24,7 +24,7 @@ excluded and how the pilot is judged.
 
 - `../../references/senior-pm.md` — the stance.
 - `../../references/knowledge-base.md` — § Document of record, § Status front
-  matter, § Decisions, § Config.
+  matter, § Backlog (an accepted conflict), § Decisions, § Config.
 - `../../references/decision-boundaries.md` — scope approval is a
   confirmation.
 - `../../references/delegation-contract.md` — brief and result, when `run`
@@ -54,6 +54,8 @@ excluded and how the pilot is judged.
      and tracker references; legacy candidates per
      `context-detection.md § Legacy candidates`. Read a document whole before
      changing it.
+   - With a conflict, brief or not: check whether a decision accepts it for the
+     current batch as `knowledge-base.md § Backlog` says.
    - Sort what you find: P2, the approval state (current, stale, unknown,
      absent), a saved draft and its pending decision, backlog coverage.
 2. **Judge P2** on the saved files, as `run` does, also for
@@ -66,6 +68,14 @@ excluded and how the pilot is judged.
    rule, and where it is — and that `define` owns it. Direct: suggest
    `/kickoff:define`; delegated: `blocked`, `next: define`. Never answer the
    PRD's questions or confirm a metric.
+   - **Accepted conflict.** A conflict that a decision accepts for the current
+     batch does not block, whatever it touches, while that batch is unpublished
+     and its `source` is an approval of the MVP
+     (`knowledge-base.md § Backlog`). Its `(conflict: …)` mark and
+     its row in the open questions are that same conflict, and the mark does
+     not change what the rule says. Name it with its decision in what the user
+     is asked to approve and in `warnings`; do not choose a side, ask about it
+     again or edit the decision.
 3. **Open** by case, with no preamble about folders or stages. Never restart
    saved work.
    - Nothing saved: the proposal (`scoping-guide.md § Propose first`) in this
@@ -229,7 +239,8 @@ P3: <met | missing: …>
     `decisions_pending`: the user's open items only. `needs_user`: true when
     `needs_input` or `needs_approval`.
   - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
-    `warnings`: affected published backlog IDs; `breakdown` not installed.
+    `warnings`: affected published backlog IDs; an accepted conflict, with its
+    decision; `breakdown` not installed.
   - `next`: `breakdown` exactly when nothing is blocked, no scope decision is
     open (a `proposed` replacement is, although P3 still holds for the scope it
     would replace), P3 holds after the close and the backlog does not cover

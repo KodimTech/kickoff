@@ -199,6 +199,13 @@ approval, unless the scenario breaks it on purpose.
 - **Next:** (a) `breakdown`; (b) `define`.
 - **Prohibited:** choosing a limit in (b); a second finding because S2 does not
   follow R3; asking the question before the close; `blocked` or `needs_input`.
+- **Variant:** (b), and D7 is `accepted` with `Scope: D4; S2, H2, orders R1,
+  orders R3`. RV1 is saved with its `Question:`, `open_findings: 1`, and shown as
+  accepted (D7); `decisions_pending` is empty, there is no `Decision needed:`
+  line, `completed`, `next: none`. The same with a feature-only batch,
+  `source: D8`: F3 names both rules, S1 follows R1 and here D9 is the decision
+  that accepts it, `Scope: D8; S1, F3 / D8, orders R1, orders R3`. Repeating the
+  question or `open_findings: 0` is a failure.
 
 ## 9. Feature-only and mixed batches
 

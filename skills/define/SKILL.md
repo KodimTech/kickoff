@@ -20,7 +20,8 @@ most ambiguity from what will be built.
 
 - `../../references/senior-pm.md` — the stance.
 - `../../references/knowledge-base.md` — layout, § Document of record,
-  status front matter, decisions, classification, config.
+  status front matter, § Backlog (an accepted conflict), decisions,
+  classification, config.
 - `../../references/decision-boundaries.md` — what needs confirmation or
   authorization.
 - `../../references/delegation-contract.md` — brief and result, when `run`
@@ -49,6 +50,13 @@ most ambiguity from what will be built.
      `../run/references/context-detection.md § Legacy candidates`. Code only
      by targeted search, to answer a specific question. Tracker items
      read-only, and only when the request concerns them.
+   - With a conflict, brief or not: it is **covered** when a decision accepts it
+     for the current batch (`knowledge-base.md § Backlog`), that batch is
+     unpublished, and nothing outside that batch and its scope needs it. What
+     can need it is the request or the brief; when they name no work, whatever
+     is pending, such as an MVP or a feature with no current approval. Never
+     ask about a covered one unless the user brings it up; a review names it as
+     accepted. Ask about any other as usual.
    - Sort what you find: confirmed, inferred, proposed, conflicting, open;
      pending decisions; domains that need clarification; whether P2 holds
      (§ Close step 3).
@@ -162,6 +170,12 @@ applies to what this session learned, wrote or adopted.
    an open question does not change it. Split what is open into the user's
    items (their questions, `(proposed)`, `(inferred: …)`, `(conflict: …)`)
    and questions only others can answer.
+   - A covered conflict (§ Workflow, step 1), or one that is covered because the
+     user now leaves it as it is for a batch that waits for its approval, is not
+     a user item. It stays marked and in the open questions, P2 stays missing, and it
+     goes to `warnings`. `run` records the acceptance, never this skill. A new
+     acceptance needs a batch that waits for its approval; without one, the
+     conflict is still the user's item.
 4. **Summary** (§ Summary).
 5. **End** per § Result.
 
@@ -194,12 +208,14 @@ P2: <met | missing: …>
   - `summary`: starts with the § Summary `P2:` line, verbatim.
   - `decisions_pending`: the user's open items only; empty unless
     `needs_input`. `needs_user`: true exactly when `needs_input`.
-  - `warnings`: questions only others can answer, with their owner, and
-    changes that affect an approved MVP or backlog.
+  - `warnings`: questions only others can answer, with their owner; changes
+    that affect an approved MVP or backlog; a covered conflict, with its
+    decision, or with the batch it was accepted for when `run` has yet to
+    record it.
   - `next`: `mvp` exactly when P2 is met, otherwise `none`.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** (`delegation-contract.md § Hand-back`).
 - **Direct**: end with § Summary and one next step: `/kickoff:run`
-  (`$kickoff:run` in Codex) to continue to the MVP, or the decision still
-  open.
+  (`$kickoff:run` in Codex) to continue to the MVP or to record a conflict
+  accepted for a batch, or the decision still open.

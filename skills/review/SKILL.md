@@ -199,7 +199,7 @@ Coverage: <n of n requirements · n of n criteria; the gaps by ID>
 Findings: <n open, n of them accepted (D9); n resolved now; or 0>
 - <owner>: <RV1 — S7, H5 AC2: what is wrong and the minimum correction; accepted (D9)>
 - <owner>: <in an audit, no ID — S2, orders R1: expected, observed and the minimum correction>
-Decision needed: <the question — sources in conflict, stories affected>
+Decision needed: <the question of a finding no decision accepts — sources in conflict, stories affected>
 Warnings: <notes that do not count, history included; in an audit, the gap and its owner>
 Not verified: <what, and which evidence is missing>
 Tool failure: <what failed, apart from the backlog>
@@ -230,7 +230,8 @@ say that its correction is pending.
   - `summary`: starts with the § Close `P5:` line, then the coverage counts.
   - `created`: empty. `updated`: the backlog when it was written.
     `decisions_confirmed`: empty. `decisions_pending`: the question of each
-    open finding that has one. `needs_user`: true with `needs_input`.
+    open finding that has one and that no decision accepts. `needs_user`: true
+    with `needs_input`.
   - `blockers`: the exact gap when `blocked` or `failed`. `warnings`: what does
     not count in `open_findings`, what stayed unverified, the gaps and defects of
     an audit with their owner, and an owner that is not installed.

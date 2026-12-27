@@ -103,7 +103,9 @@ continuation or a request to publish follows rules 2–4 in order.
    not. Recommend one only when evidence supports it (an accepted decision,
    a later date, observed behavior); otherwise say there is no basis. The user
    resolves it, or accepts it for a batch that waits for its approval: what that
-   acceptance lets through is in `knowledge-base.md § Backlog`.
+   acceptance lets through is in `knowledge-base.md § Backlog`, and rules 6 and 8
+   do not stop that work for the same conflict either, only for another drift or
+   another wait; it is still reported.
 3. **Stale or unverifiable scope approval** → `mvp` or `feature` to re-approve
    the affected scope. A feature-only batch does not depend on MVP approval.
 4. **Stale backlog** (a covered scope was re-approved) → `breakdown`
@@ -205,7 +207,8 @@ summary (epics, story counts, findings) → fix or explicitly accept findings
   artifact contents with those before the call. All unchanged → stop: no progress.
   A `review` that closes `skipped` is not a lack of progress: go on with what
   § Batch approval asks. If the owner of a defect then changes nothing, stop
-  as its step 4 says.
+  as its step 4 says. An acceptance the user gave inside a skill is recorded
+  before comparing, and counts as progress.
 - The same skill returning `failed` or `blocked` twice → stop.
 - Before repeating A in A → B → A, stop for circular delegation only if
   all three match the start of the first A. A corrected backlog or changed

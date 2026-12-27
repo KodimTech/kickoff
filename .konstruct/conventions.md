@@ -34,6 +34,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 - Release: the version in `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` and the status line in `README.md:13`.
 - Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:75`, `README.md:158`) and `tests/test_direct_launch.py:37`.
 - Behaviour of a skill: its scenarios in `evals/<skill>-scenarios.md`. See [testing](testing.md).
+- What a shared rule holds or lets through (a conflict, a stale approval, an open question): every skill with a gate on that state, also one that does not cite the rule yet, and the rules of `run`. Search by the state, not by the citation: an accepted conflict is in `skills/breakdown/SKILL.md:102`, `skills/mvp/SKILL.md:71` and `skills/run/references/routing.md:100`.
 
 ## Git
 
