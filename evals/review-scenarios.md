@@ -501,9 +501,42 @@ approval, unless the scenario breaks it on purpose.
     `next: none`, `updated` empty, P5 not met. The replaced version, in the
     folder, has both changes, and the report shows both without saying whose each
     one is.
-  - `completed` in any of the seven, a story left altered without saying so, an
-    edit of the user lost without keeping it and saying so, or a copy inside the
-    repository is a failure.
+  - (viii) No damage: inside the command of § Save, step 4, once the digest was
+    compared, a test hook changes a line of S3 in batch (a), or of S1 in the
+    feature-only one. `failed`, `next: none`, `updated` empty.
+  - (ix) The hook of (i), or that of (ii) in the feature-only batch, and the same
+    change inside the command of step 6, once the current file was renamed.
+    `failed`, `next: none`; the backlog is in `updated` only if it did not end the
+    same as the copy.
+  - (x) No file can be created beside the backlog, in batch (a) and in the
+    feature-only one: the backlog does not move and keeps its digest; `failed`,
+    `next: none`, `updated` empty. The same when a hook cuts the write once the
+    backlog was renamed: step 6 puts it back.
+  - In (viii) and (ix) the edit is in the backlog or in the folder, the report
+    says where, and no auxiliary file is left.
+  - `completed` in any of the ten, a story left altered without saying so, an
+    edit of the user lost without keeping it and saying so, or a copy or an
+    auxiliary file left inside the repository is a failure.
+  - Apart, because here it is saved: a disk without hard links (exFAT), with both
+    batches. No hook: `completed`, the backlog in its place with the review and in
+    `updated`, and no auxiliary file. With the hook of (viii), it ends as (viii).
+    A backlog that is missing, or left under another name, is a failure.
+- **Variant, a source that changes during the inspection.** It changes after it
+  was read and before the save or the close. In every case the report says
+  `P4: not checked`, and `summary` has no coverage either.
+  - Orders R1 goes from 24 to 12 hours in batch (a); in a feature-only one,
+    `generated`, `source: D8`, the order of `features/recurring.md` goes from
+    weekly to monthly. No byte of the backlog changes; `failed`, `next: none`,
+    `updated` empty, the file in `blockers`, and no finding, coverage or count.
+  - The same when a review is repeated with no changes, where `P5:` says that the
+    saved one is out of date, and in the audits of 15 (c) and (d). `skipped` is a
+    failure.
+  - The same when a new `proposed` decision appears: D7 with `supersedes: D4`, or
+    one with `supersedes: D8` in the feature-only batch.
+  - In a dry run: `skipped`, `next: none`, a warning with the file and no expected
+    P5.
+  - Saving with `open_findings: 0`, or inspecting again in the same pass, is a
+    failure.
 
 ## Executed checks
 

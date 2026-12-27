@@ -149,11 +149,14 @@ The only way to approve a batch, whether it is `reviewed` (rule 9) or `approved`
 with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
 
 1. **Review what is saved.** Run `review` first; on an `approved` batch it is a
-   read-only audit. Skip it only when a `review` in this conversation already
-   checked the backlog and its sources exactly as they are saved now: compare
-   their digests. The status, or a review from another conversation, does not
-   say which text was checked. An acceptance `run` records is not a change; any
-   other edit is. In a dry run, report that `review` would run and stop.
+   read-only audit. Skip it only when a `review` in this conversation, neither
+   `failed` nor a dry run, already checked the backlog and its sources exactly as
+   they are saved now: compare their digests with the ones it took before reading
+   or, for a backlog it saved, with the one it noted of the version it prepared. A
+   digest that is missing → review again; never take it from the file of now. The
+   status, or a review from another conversation, does not say which text was
+   checked. An acceptance `run` records is not a change; any other edit is. In a
+   dry run, report that `review` would run and stop.
 2. **Gaps** are never accepted. A scope approval that is not current → rule 3;
    one that waits for a `proposed` replacement → its owner, `mvp` or `feature`. A
    backlog that follows an earlier approval → `breakdown` (rule 4). A source that

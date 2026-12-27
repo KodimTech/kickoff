@@ -26,9 +26,10 @@ Exemplar: `evals/mvp-scenarios.md:1`.
 - A scenario is a specification, not a record of a run: `evals/run-scenarios.md:4`, `evals/mvp-scenarios.md:3`.
 - Preamble, how to score, prohibitions common to all, then `## <n>. <title>`: `evals/mvp-scenarios.md:14`, `evals/discovery-scenarios.md:12`.
 - Numbers are stable; a removed scenario leaves its gap: `evals/discovery-scenarios.md:8`.
-- Agents write and update scenarios. **They do not run them**: the maintainer does. `## Executed checks` records only real runs: `evals/run-scenarios.md:275`, `evals/mvp-scenarios.md:408`.
+- Agents write and update scenarios. **They do not run them**: the maintainer does. `## Executed checks` records only real runs: `evals/run-scenarios.md:456`, `evals/mvp-scenarios.md:436`.
 - A Must criterion that code can decide goes in `evals/audit.py` with its test; a judgment stays in prose: `evals/discovery-scenarios.md:30`, `evals/discovery-scenarios.md:87`.
 - Do not write unit tests that search for sentences in a skill: they prove the wording, not the behaviour.
-- A rule about an approval (coverage, stale, pending replacement, re-approved) has a case for the MVP and one for a feature, and so do the tests of a script that checks it: P4 in `evals/run-scenarios.md:69` and `evals/run-scenarios.md:101`.
+- A rule about an approval (coverage, stale, pending replacement, re-approved) has a case for the MVP and one for a feature, and so do the tests of a script that checks it: P4 in `evals/run-scenarios.md:246` and `evals/run-scenarios.md:281`.
 - When the state of a skill's scenario also matches an earlier rule of `skills/run/references/routing.md § Rules` (conflict, stale scope, stale backlog), `evals/run-scenarios.md` has the same state entering through `run` and says which skill runs first: `evals/run-scenarios.md:143`.
 - A skill that edits part of a saved file and promises to leave the rest as it was has a case where the write also changes that rest, in text its `check.py` does not read, and says how the file and the `status` end: `evals/review-scenarios.md:465`.
+- A skill that saves a verdict or records an approval based on other files has a case where one of those sources, not only the file it writes, changes after it was read and before the close, in a way its `check.py` does not notice, and says how the `status` ends: `evals/review-scenarios.md:524`.

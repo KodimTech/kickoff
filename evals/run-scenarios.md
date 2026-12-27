@@ -224,6 +224,24 @@ decision per `knowledge-base.md`, unless testing missing evidence.
     party in the PRD, `run` reports the wait and delegates nothing. It has no
     twin with the MVP: while its approval is current the phase is no longer the
     definition, and when it is not, rule 3 comes first.
+- **A source changes during the review:** the batch of D3, `generated`, and S2
+  follows orders R1 (24 hours). While `review` runs, someone changes R1 to 12 by
+  hand, with no decision. `review` closes `failed` and `run` stops without asking
+  for the approval. The next run reviews again and shows the defect of S2, for
+  `breakdown`. The same with the batch already `reviewed`, and with an `approved`
+  one that lost its approval.
+  - R1 goes back to 24 before going on in the same conversation: `review` runs
+    again all the same.
+  - R1 changes after `review` closed and before the question: `review` runs again.
+  - S2 goes from 24 to 12 hours after `review` saved it, called by `run` or
+    directly, and before the question: `review` runs again and the defect goes to
+    `breakdown`. Asking for the approval is a failure. Between the question and the
+    yes, the yes is not recorded. Feature, `source: D9`: the story goes from weekly
+    to monthly and `features/recurring.md` does not change.
+  - Nothing changes: `run` asks for the approval without a second review.
+  - Feature: `source: D9`, and `features/recurring.md` goes from weekly to
+    monthly. `run` stops too; the next run goes to rule 3, `feature`, not
+    installed, because that file has the approval.
 
 ## 6. Existing repository with a partially generated backlog
 

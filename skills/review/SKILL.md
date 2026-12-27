@@ -42,16 +42,20 @@ When needed:
 
 ## Workflow
 
-1. **Find the backlog of record**, note its digest and read it whole: header,
-   current batch, `Changes`, retained batches, earlier findings; then the
-   decisions that approve the scope or accept a finding.
+1. **Find the backlog of record** and read it whole: header, current batch,
+   `Changes`, retained batches, earlier findings; then the decisions that approve
+   the scope or accept a finding. Note the digest of each product file right
+   before you read it in this pass: the backlog, the scope, the PRD, the rules,
+   any other source you use, adopted or not, and every file of `decisions/`. Read
+   again what the conversation had already read. The digests are not saved in any
+   file.
    - Unclear ownership, or an adopted backlog whose file does not exist → name
      the paths, ask, write nothing.
    - None, or only a legacy one nobody adopted → `breakdown` comes first.
 2. **Choose the mode** by `status`:
    - `generated` or `reviewed` → review.
    - `approved` or `published` → **read-only audit**, also when the approval is
-     no longer valid: steps 3 to 6, and every defect goes in the report. A new
+     no longer valid: steps 3 to 7, and every defect goes in the report. A new
      one has no ID: give everything it affects by full ID, what was expected
      and what was observed, which is what an acceptance copies. The file is
      protected by its digest: write nothing in it. A gap of step 3 or P4
@@ -102,14 +106,20 @@ When needed:
 6. **Compare** with the saved findings and with the decisions that accept a
    defect of this batch, by its ID or by what it affects
    (`references/findings-format.md § Reviewing again`).
-7. **Save** (§ Save), then **close** (§ Close).
+7. **Compare the digests again**, once: right before the command of § Save,
+   step 4, or before § Close when nothing is written (same findings, an audit, a
+   dry run). A file that changed or is gone, or a new decision → the inspection is
+   out of date: write nothing, name the file, and give no findings, coverage or
+   count, not even zero. Do not inspect again in this pass.
+8. **Save** (§ Save), then **close** (§ Close).
 
 One pass. A question for the founder exists only as part of a finding, when the
 sources do not settle a business decision; it does not stop the review.
 
-`--dry-run`, or `dry_run: true` in the brief: steps 1 to 6, then the findings,
-status and count it would save, apart from the P5 the saved file has now. No
-file, no tracker write, no other skill, no question.
+`--dry-run`, or `dry_run: true` in the brief: steps 1 to 7, then, unless the
+inspection is out of date, the findings, status and count it would save, apart
+from the P5 the saved file has now. No file, no tracker write, no other skill, no
+question.
 
 ## Check
 
@@ -165,21 +175,37 @@ with a tool: the script does not see a changed acceptance or a rule that left
    and everything else stays byte for byte: stories, IDs, manual edits,
    `Changes`, `Published batches`, tracker references, approvals. An adopted
    backlog keeps its structure.
-4. **Write**, in one command: confirm that the backlog still has that digest, and
-   put the prepared version in its place in one write. Another digest, here or in
-   step 2, means that someone edited it: write nothing, leave that edit and
-   report that the saved text is not the reviewed one.
-5. **Check.** The saved file is the prepared one, byte for byte, and the script
-   gives the same `P4:`, coverage and errors as before, except the error about
-   leftover header fields.
+4. **Write**, in one command, on the real path of the backlog. A file is always
+   put in place the same way, on any disk: create it empty, in a way that fails if
+   the name is taken (mode `x` in Python, `set -C` in a shell), and then append
+   the content; never write from the start or over a file.
+   - Try it first with the prepared version under a new name in the same folder,
+     and delete that file. Then rename the backlog to another new name there. If
+     either fails, write nothing: the backlog has not moved.
+   - Confirm that the renamed file has that digest, and put the prepared version
+     in place, with the same permissions.
+   - Another digest, here or in step 2, or a name already taken is an edit: leave
+     it, put the renamed file back if the name is free, and the inspection is out
+     of date (§ Workflow, step 7). Any other failure → step 6.
+5. **Check.** Note in the conversation, and in no file, the digest of the prepared
+   version: `run` compares the backlog with it. The saved file is the prepared
+   one, byte for byte; the renamed one still has the digest of the original,
+   because an editor that had it open writes there; and the script gives the same
+   `P4:`, coverage and errors as before, except the error about leftover header
+   fields.
 6. **Any difference** → the review is not saved: `failed`, with no second try. In
-   one command, keep the current file beside the copy and, only if that worked,
-   put the whole copy back; then compare it byte for byte. Say what the replaced
-   version had different, which may be an edit of the user, and where it is. If
-   the backlog is still not the copy, touch nothing else and say what is left
-   changed.
+   one command, rename the current file too, if there is one; keep it beside the
+   copy, and the one of step 4 if it changed; and, only if that worked, put the
+   whole copy in its place as in step 4. If it did not, put the current file back.
+   Then compare it byte for byte. Say what the replaced version had different,
+   which may be an edit of the user, and where it is. If the backlog is still not
+   the copy, touch nothing else and say what is left changed.
 
-Delete the folder at the end, unless step 6 was needed.
+No auxiliary file stays in the repository: delete each one once its exact bytes
+are in the backlog or in the folder, keeping it in the folder first if they are in
+neither, and report the path of any that stays. If the backlog is missing or cut
+short, delete none. Delete the folder at the end, unless step 6 was needed or it
+keeps an edit.
 
 P5 only says that the review is recorded. P6 still needs the user's explicit
 approval of the batch.
@@ -213,21 +239,23 @@ left out, except `Findings:`, `P4:` and `P5:`:
 
 Batch: <D4 — what it approves; and each F3 / D9>, <n> stories
 Coverage: <n of n requirements · n of n criteria; the gaps by ID>
-Findings: <n open, n of them accepted (D9); n resolved now; or 0>
+Findings: <n open, n of them accepted (D9); n resolved now; or 0; or out of date>
 - <owner>: <RV1 — S7, H5 AC2: what is wrong and the minimum correction; accepted (D9)>
 - <owner>: <in an audit, no ID — S2, orders R1: expected, observed and the minimum correction>
 Decision needed: <the question of a finding no decision accepts — sources in conflict, stories affected>
 Warnings: <notes that do not count, history included; in an audit, the gap and its owner>
 Not verified: <what, and which evidence is missing>
-Tool failure: <what failed or stopped the save, apart from the backlog; the folder kept and what the replaced version had different>
-Files: <the backlog if it was saved or could not be put back, or none; in a dry run, what it would write>
+Tool failure: <what failed or stopped the save, or the file that changed (in a dry run, in Warnings), apart from the backlog; the folder kept and what the replaced version had different>
+Files: <the backlog if it was saved or § Save left it missing, cut short or, after step 6, different from the copy, or none; in a dry run, what it would write>
 Next: <one step>
-P4: <met | missing — what>, <evidence>
+P4: <met | missing — what | not checked — out of date>, <evidence>
 P5: <met — n open findings | not met — why>; <in a dry run: what it would be>
 ```
 
-`P5:` is about the saved file. When the owner of a finding is not installed,
-say that its correction is pending.
+`P5:` is about the saved file. When the inspection is out of date, say that its
+review is too, leave out `Coverage:` and write `P4: not checked`, whatever § Check
+gave. When the owner of a finding is not installed, say that its correction is
+pending.
 
 ## Result
 
@@ -238,29 +266,34 @@ say that its correction is pending.
   - `status`: `skipped` in a dry run; otherwise the first that applies:
     1. `needs_input`: only the user can settle which backlog is the one of
        record (ownership, an adopted one that does not exist).
-    2. `failed`: the script crashed, or the review could not be saved.
+    2. `failed`: the script crashed, the review could not be saved, or the
+       inspection is out of date, also in an audit or with nothing to save.
     3. `blocked`: no batch to review, or a source cannot be read, also in an
        audit; outside an audit, the approval gate is not met or P4 is missing.
     4. `skipped`: a read-only audit that was finished, with or without defects.
     5. `completed`: the review was saved, also with open findings.
     6. `skipped`: nothing changed since the last review.
-  - `summary`: starts with the § Close `P5:` line, then the coverage counts.
-  - `created`: empty. `updated`: the backlog when it was saved or could not be
-    put back. `decisions_confirmed`: empty. `decisions_pending`: the question of
-    each open finding that has one and that no decision accepts. `needs_user`:
-    true with `needs_input`.
-  - `blockers`: the exact gap when `blocked` or `failed`. `warnings`: what does
-    not count in `open_findings`, what stayed unverified, the gaps and defects of
-    an audit with their owner, and an owner that is not installed.
-  - `next`: with `failed`, `none`. With `blocked`, the owner of the gap:
-    `breakdown`, `mvp`, `feature`, or `define` for the PRD or a rule that cannot
-    be read. After a review, the owner of the first open finding no decision
+  - `summary`: starts with the § Close `P5:` line, then the coverage counts,
+    unless the inspection is out of date.
+  - `created`: empty. `updated`: the backlog when it was saved, or when § Save
+    left it missing, cut short or, after step 6, different from the copy.
+    `decisions_confirmed`: empty.
+    `decisions_pending`: the question of each open finding that has one and that
+    no decision accepts. `needs_user`: true with `needs_input`.
+  - `blockers`: the exact gap, or the file that changed, when `blocked` or
+    `failed`. `warnings`: what does not count in `open_findings`, what stayed
+    unverified, the gaps and defects of an audit with their owner, an owner that
+    is not installed, and in a dry run the file that changed.
+  - `next`: with `failed` or an inspection out of date, `none`. With `blocked`, the
+    owner of the gap: `breakdown`, `mvp`, `feature`, or `define` for the PRD or a
+    rule that cannot be read. After a review, the owner of the first open finding no decision
     accepts. After an audit, the owner of the gap of § Workflow, step 3; then
     that of the first defect no decision accepts, with or without an ID, P4
     missing included. Otherwise `none`: `run` asks for the approval of the batch when it needs one. Never `publish`.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** in the same reply (`delegation-contract.md § Hand-back`).
-- **Direct**: § Close and its one `Next`: with `failed`, to review again once its
-  cause is settled; the owner of the gap or of the first finding not accepted;
-  otherwise, for a reviewed batch, its approval through `run`. No block.
+- **Direct**: § Close and its one `Next`: with `failed` or an inspection out of
+  date, to review again once its cause is settled; the owner of the gap or of the
+  first finding not accepted; otherwise, for a reviewed batch, its approval through
+  `run`. No block.
