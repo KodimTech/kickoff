@@ -54,7 +54,9 @@ Depends on: S1 — delivers the chosen product
 
 A generated batch has exactly `status: generated` and `source: D<n>`, the real
 approval. Remove `open_findings` and `decision` when a batch starts or goes
-back to `generated`; `review` and the backlog approval write them later.
+back to `generated`; `review` and the backlog approval write them later. The
+section `Review findings`, when there is one, belongs to `review` and stays
+last (`../../../references/knowledge-base.md § Backlog`).
 
 ## Epics
 
@@ -95,7 +97,8 @@ separated by commas, no ranges).
 ## Changes
 
 Only in a delta, after the last epic: one line per affected ID and the action
-proposed. It says which items belong to the new batch.
+proposed. It is not the whole batch: an unpublished story it does not name
+belongs to it too.
 
 ```md
 ## Changes

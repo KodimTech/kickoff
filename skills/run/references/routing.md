@@ -82,19 +82,38 @@ corrective step without running it unasked. Status stays available.
    included), then report what would run and what it would write. Read-only
    tracker probes are allowed; no file writes, no tracker writes, no
    delegation, no questions beyond the report.
+
+**Requested audit**, before rules 2–4. When the user asks to review or audit an
+`approved` or `published` batch, those rules neither stop nor divert it: `review`
+runs first, read-only, and reports defects, conflicts and gaps with their owner.
+Then:
+
+- **Published, or its approval is current** → stop there. Offer the owning skill
+  without running it, and record no acceptance: correcting a defect would cost
+  the approval or start a new batch, so the user decides.
+- **Approval lost** → § Batch approval, from step 2. With a gap, stop there too:
+  do not ask for the approval, and offer the owner without running it.
+
+Either stop wins over § Automatic progression. A run with no such request, a
+continuation or a request to publish follows rules 2–4 in order.
+
 2. **Conflict** on a topic the next action depends on → the owning skill
    (business rules, requirements → `define`; scope → `mvp`; feature →
    `feature`), carrying both sources. Any source read can conflict, adopted or
    not. Recommend one only when evidence supports it (an accepted decision,
    a later date, observed behavior); otherwise say there is no basis. The user
-   resolves it.
+   resolves it, or accepts it for a batch that waits for its approval: what that
+   acceptance lets through is in `knowledge-base.md § Backlog`, and rules 6 and 8
+   do not stop that work for the same conflict either, only for another drift or
+   another wait; it is still reported.
 3. **Stale or unverifiable scope approval** → `mvp` or `feature` to re-approve
    the affected scope. A feature-only batch does not depend on MVP approval.
 4. **Stale backlog** (a covered scope was re-approved) → `breakdown`
    mode `delta`, then `review`; published items are changed only through a new
    publication batch. Never regenerate an existing backlog.
-   Repeat `review` and approval for an invalid approval only when the current
-   batch claims `status: approved`. A reviewed batch awaits its first approval.
+   Repeat `review` and approval (§ Batch approval) for an invalid approval only
+   when the current batch claims `status: approved`. A reviewed batch awaits its
+   first approval.
 5. **Explicit intent.** A continuation of approved or generated work goes
    through rules 8–9. Otherwise route to its skill unless a prerequisite fails:
    `publish` needs P6 for this unpublished batch; `breakdown` needs P3 (or an
@@ -115,12 +134,7 @@ corrective step without running it unasked. Status stays available.
    - An unpublished batch takes priority. Incomplete coverage → `breakdown`
      delta for the gaps. Generated → `review`. A complete feature-only
      batch needs no initial PRD.
-   - `status: reviewed` → show the findings. Route any the user has not
-     explicitly accepted to their owners, then review the corrections.
-     With zero findings or all remaining findings explicitly accepted,
-     `run` presents the batch for approval (dry run: report only). Record
-     each accepted finding in the batch approval decision. Acceptance alone
-     never approves the batch or authorizes publication.
+   - `status: reviewed` → § Batch approval.
    - `status: approved` with P6 → `publish` only with authorization for
      this batch.
    - Otherwise a currently approved feature without coverage for its approval
@@ -128,6 +142,39 @@ corrective step without running it unasked. Status stays available.
 10. **State default** — for `existing_implementation`, route to `define` in
     `adoption` mode only if no pending work can proceed independently of
     the missing docs. Otherwise use `workflow-states.md § States`.
+
+## Batch approval
+
+The only way to approve a batch, whether it is `reviewed` (rule 9) or `approved`
+with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
+
+1. **Review what is saved.** Run `review` first; on an `approved` batch it is a
+   read-only audit. Skip it only when a `review` in this conversation, neither
+   `failed` nor a dry run, already checked the backlog and its sources exactly as
+   they are saved now: compare their digests with the ones it took before reading
+   or, for a backlog it saved, with the one it noted of the version it prepared. A
+   digest that is missing → review again; never take it from the file of now. The
+   status, or a review from another conversation, does not say which text was
+   checked. An acceptance `run` records is not a change; any other edit is. In a
+   dry run, report that `review` would run and stop.
+2. **Gaps** are never accepted. A scope approval that is not current → rule 3;
+   one that waits for a `proposed` replacement → its owner, `mvp` or `feature`. A
+   backlog that follows an earlier approval → `breakdown` (rule 4). A source that
+   cannot be read → stop and name its owner. P4 missing → `breakdown`; leaving an
+   approved requirement out is a change of scope (`mvp`, `feature`).
+3. **Defects.** Show them all, the accepted ones as such, with their decision.
+   Only those that no decision accepts for this batch
+   (`knowledge-base.md § Backlog`) go to their owner, with their text in the
+   brief when they have no ID. Then back to step 1: a batch `breakdown`
+   corrected is `generated` and gets a normal review.
+4. **When the owner changed nothing or is not installed**, stop, name the defect
+   and say that it can be corrected or accepted. Record an acceptance when it is
+   given, and go on.
+5. **Ask for the approval** when no gap and no unaccepted defect is left.
+6. **Record the yes.** Right before, compare the digests again as in step 1. If
+   anything changed, do not record it: route again from what is saved. The
+   decision names the acceptances of the batch, as `knowledge-base.md § Backlog`
+   says. An acceptance alone never approves the batch or authorizes publication.
 
 ## Automatic progression
 
@@ -161,6 +208,10 @@ summary (epics, story counts, findings) → fix or explicitly accept findings
 - At most 6 delegations per invocation.
 - After each delegation, compare the derived state, conditions and saved
   artifact contents with those before the call. All unchanged → stop: no progress.
+  A `review` that closes `skipped` is not a lack of progress: go on with what
+  § Batch approval asks. If the owner of a defect then changes nothing, stop
+  as its step 4 says. An acceptance the user gave inside a skill is recorded
+  before comparing, and counts as progress.
 - The same skill returning `failed` or `blocked` twice → stop.
 - Before repeating A in A → B → A, stop for circular delegation only if
   all three match the start of the first A. A corrected backlog or changed
@@ -175,8 +226,8 @@ The routed skill is not installed:
 2. Keep everything already saved; write nothing on its behalf.
 3. Report: the capability, the skill name, what it would have done, and what
    the user can do now — use an eligible stand-in per § Skill registry,
-   work on an independent branch of the workflow (a feature, a
-   status check), or wait for the skill.
+   accept a defect of the batch (§ Batch approval), work on an independent
+   branch of the workflow (a feature, a status check), or wait for the skill.
 4. Downstream steps that depend on it are reported as pending, not skipped.
 5. A decision the missing skill would have asked (a conflict, a scope
    question) may still be put to the user; record the answer as an accepted

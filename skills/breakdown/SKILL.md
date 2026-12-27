@@ -99,6 +99,11 @@ decision it would ask for.
 - A draft, a stale or unverifiable approval, a pending replacement or a
   conflict authorizes nothing: leave the backlog as it is, name the decision or
   the skill that owns it (`mvp`, `feature`, `define`) and stop there.
+- **Accepted conflict.** One that a decision accepts for this unpublished batch
+  stops none of its work (`knowledge-base.md § Backlog`). Name it with its
+  decision and do not choose a side: a story that already follows one rule keeps
+  its text; in a new one, what depends on the conflict goes under
+  `Open question`, with both rules and the decision, and the rest as usual.
 - **Pending batch.** An unpublished batch is never overwritten or widened with
   another scope: report it and what it waits for.
 
@@ -128,7 +133,8 @@ On the saved backlog, before closing, also when nothing was written:
    work covers nothing.
 3. By reading: each cited criterion really is in the story's acceptance; no
    two stories deliver the same result; none is an orphan of its scope, adds
-   excluded behavior or depends on dropped work; no rule is left unresolved.
+   excluded behavior or depends on dropped work; no rule is left unresolved,
+   except an accepted conflict (§ Approval gate).
 4. A criterion nobody covers is reported apart, also with P4 met. Cover it when
    its meaning is settled; leave it out, with the reason, when it waits for a
    decision.
@@ -167,7 +173,7 @@ Uncovered criteria: <ID — why>
 Pending: <missing decision — source, stories affected, owner>
 Possible parallel starts: <S1 | S4, once … is delivered>
 Not verified: <duplicates and progress the tracker could not confirm>
-Warnings: <broken link — published story that has it>
+Warnings: <broken link — published story that has it; accepted conflict — its decision>
 Files: <written, or none; in a dry run, what it would write>
 Next: <one step>
 P4: <met | missing — what>, <evidence>
@@ -196,8 +202,9 @@ from the local references and say what stayed unverified.
     2. `needs_input`: only the user can settle which backlog is the one of
        record (adoption, ownership, an adopted one that does not exist).
     3. `blocked`: the approval gate is not met, another batch is pending, the
-       sources contradict each other (a real dependency cycle) or P4 is
-       missing, even if independent stories were saved.
+       sources contradict each other (a real dependency cycle) and no decision
+       accepts it for this batch, or P4 is missing, even if independent stories
+       were saved.
     4. `completed`: files were written and P4 is met.
     5. `skipped`: nothing was written and P4 is met.
   - `summary`: starts with the § Close `P4:` line.
@@ -205,8 +212,8 @@ from the local references and say what stayed unverified.
     included. `decisions_confirmed`: empty. `decisions_pending`: open user
     decisions. `needs_user`: true with `needs_input`.
   - `blockers`: the exact gap when `blocked` or `failed`. `warnings`: uncovered
-    criteria, open questions, each broken link in a published story with its
-    story (never in `blockers`), what the tracker could not confirm, tracker
+    criteria, open questions, an accepted conflict with its decision, each broken
+    link in a published story with its story (never in `blockers`), what the tracker could not confirm, tracker
     items affected, `review` not installed.
   - `next`: the skill that owns the gap when `blocked` (`mvp`, `feature`,
     `define`, or for a pending batch the skill it waits for); `review` when P4

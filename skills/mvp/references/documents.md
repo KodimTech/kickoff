@@ -182,7 +182,10 @@ what the session touched:
 - No requirement is partial: each is wholly in or wholly out.
 - Every `In` requirement's dependencies are `In` or have a confirmed manual
   alternative. A dependency missing from the PRD is a gap for `define`.
-- No two dispositions or sources conflict; a conflict is named, not picked.
+- No two dispositions or sources conflict; a conflict is named, not picked. An
+  accepted one that `../SKILL.md § Workflow`, step 2, lets through is named, and
+  neither stops the approval request nor goes to `Open decisions`. Two
+  dispositions for one requirement are never that.
 - The success measure links a confirmed metric of record that the release can
   observe in its window.
 - Non-goals are apart from deferred work.

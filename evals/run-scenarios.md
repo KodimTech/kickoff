@@ -65,6 +65,183 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Findings:** with two findings, accepting only one leaves the other for
   correction. Explicitly accepting both allows a batch approval request.
   On approval, record both in the decision. Publishing still needs authorization.
+  An acceptance is recorded when it is given: a decision that names the batch
+  (`D3`), the finding (`RV2`) and the defect, so it still holds after the other
+  finding is corrected and reviewed again. The same for a feature-only batch
+  (`source: D9`).
+- **Edited after the review:** the batch is `reviewed` with `open_findings: 0`,
+  the session ends and someone edits S2 from 24 to 12 hours, against its rule,
+  without touching the header. A bare run goes to `review` first: the finding on
+  S2 comes out, goes to `breakdown`, and no approval is asked for the edited
+  text. With no edit, `review` closes `skipped`, no byte changes and `run` asks
+  for the approval in the same reply. An edit between the summary and the user's
+  yes → `review` again before recording the approval. A dry run reports that
+  `review` would run.
+- **Corrected before the restart:** the batch is `reviewed` with RV1 open, owner
+  `define`: `metrics.md` does not say what M1 counts, and the pilot must observe
+  it. `define` writes it and the session is cut. A new run goes to `review`
+  first: RV1 is `— resolved`, `open_findings: 0`, and `run` asks for the
+  approval. Going to `define` again, or stopping for lack of progress, fails.
+  The same for a feature-only batch.
+- **Approval lost:** the batch of D3 was approved by D5 and then a story was
+  edited, so the digest differs. `review` audits it and writes nothing. Each case
+  has its twin in a feature-only batch, `source: D9` and approved by D11.
+  - **Nothing wrong.** The edit changed no behavior: `run` asks for the approval
+    again instead of stopping for lack of progress. In a new session it audits
+    again first: the audit of another conversation does not count.
+  - **Defect.** S2 went from 24 to 12 hours: `run` sends the defect to
+    `breakdown` with its text in the brief; S2 says 24 again, the batch is
+    `generated`, `review` saves zero findings and `run` asks for the approval.
+    Asking for it before the correction fails. Feature: the story went from a
+    weekly to a monthly order.
+  - **Edited before the yes.** The audit is clean and `run` asks. S2 goes from 24
+    to 12 hours and then the user says yes: no decision is written and no status
+    changes; `review` audits again and the defect comes out. Feature: the same,
+    from weekly to monthly. If the edit was in `mvp.md`, or in the feature's
+    file, rule 3 applies instead.
+  - **Already accepted.** RV2 was accepted by D4, and D5 names `RV2, D4`; the edit
+    is a typo in S1. RV2 is shown as accepted (D4), nobody touches it, `run` asks
+    for the approval in the same reply, and the new decision names `RV2, D4` too.
+    Feature: RV2 accepted by D10. Sending RV2 to `breakdown` fails.
+  - **Accepted with no ID.** Orders R1 says 24 hours, orders R3 says 2, S2 follows
+    R1; owner `define`. The user leaves it as it is, when rule 2 or `define` asks
+    or after `run` stops: D6 has `Scope: D3; S2, orders R1, orders R3`, and
+    `Decision:` says what each one says and that nothing changes. `run` asks for
+    the approval, and the decision that approves names D6. If the session is cut
+    before that, the new one audits again, reports the conflict and asks for the
+    approval: it does not go to `define`, ask about the conflict again or call
+    the MVP approval stale. Once approved, the conflict does not stop its
+    authorized publication; a new feature that depends on the limit still goes
+    to `define` first. Writing in the backlog, inventing an `RV` or recording
+    `24 → 2` fails. "2 hours is the right one" is not an acceptance: it goes to
+    `define`.
+  - **Owner not installed.** Feature: `features/recurring.md` does not say how many
+    weeks a pause may last, and S1 needs it; owner `feature`. `run` stops, names
+    the defect and says that it can be corrected or accepted. Accepted, D12 names
+    `D9; S1, F3 / D9` and what is missing, and `run` asks for the approval. MVP:
+    the same with an owner that is installed and changes nothing.
+  - **Accepted in part.** The conflict above, accepted by D6, and S1 no longer
+    shows the price that H1 AC1 asks for. Only S1 goes to `breakdown`; the batch is `generated`, the normal
+    review saves the conflict as RV1, `open_findings: 1`, and `run` asks for the
+    approval without routing it. Feature: the missing limit accepted, and a story
+    that went from weekly to monthly corrected.
+  - **Changed in substance.** The user had accepted S2 at 12 hours against R1, and
+    S2 now says 2: it is not accepted and goes to `breakdown`. Feature: a pause
+    of 8 weeks where F3 says 4 was accepted, and the story now says 12.
+  - **Gap.** The user accepts that H3 has no story: it is not recorded as an
+    acceptance. P4 is missing: `breakdown` writes it, or `mvp` takes H3 out.
+    Feature: an approved change with no story; `breakdown`, or `feature`. The
+    user also answers "leave it" to the other gaps, and in none is anything
+    recorded or the approval of the batch asked for. The backlog is behind (D6,
+    current, approved the MVP again with a change; D12 for F3): owner
+    `breakdown`. A `proposed` decision supersedes the approval of the scope (D3,
+    or D9 for F3): owner `mvp`, or `feature`.
+- **Approval still current:** with D5 current and a defect that was there when it
+  was approved, an audit the user asks for is only reported: nothing is routed,
+  changed or recorded, also when the user answers "leave it". The same for a
+  feature-only batch and for a published one.
+- **Audit before the other rules:** "Audit the backlog", with the batch
+  `approved`: `source: D3` and approved by D5, S2 accepts a change 12 hours before
+  pickup and orders R1 says 24. Its twin is a feature-only batch, `source: D9` and
+  approved by D11, whose story says monthly where F3 says weekly. In every case
+  `review` runs first and closes `skipped`, the defect is reported, and no file
+  changes. A dry run only reports that `review` would run.
+  - **Stale scope.** A line was added to `mvp.md` after D3; D5 is current. The
+    report also names the stale approval; `run` offers `mvp` without running it
+    and stops. Feature: `features/recurring.md` edited after D9; it offers
+    `feature`. Going to rule 3 without the audit fails. The same when the batch is
+    `published`, the MVP's and F3's: the script reports no error, and an audit
+    that does not name the stale approval fails.
+  - **Conflict.** Here S2 follows orders R1, orders R3 says 2 hours, H2 names both
+    and D5 is current. The audit ends and reports R1 against R3, owner `define`;
+    `define` does not run, before or after, and no acceptance is recorded.
+    Feature: D11 is current, F3 names both rules and its story follows R1.
+  - **Backlog behind.** D6, current, approves the MVP again and replaces H2 AC1
+    with H2 AC4, the number and the pickup time; D5 is current. One gap, the
+    backlog still follows D3, and not one defect per story; `next: breakdown`,
+    which `run` offers without running it, and it stops. Feature: D12 lets a
+    pause last 6 weeks instead of 4, and D11 is current. The same when the batch
+    is `published`.
+  - **Approval lost and a gap.** A typo in S1 was also corrected after D5, or
+    after D11, so its digest differs. With the stale scope, and again with the
+    backlog behind: the audit runs, `run` does not ask for the approval of the
+    batch, and it offers `mvp` or `feature`, or `breakdown`, without running it.
+  - **Not requested.** With the stale scope, a bare run goes to rule 3: `mvp`, or
+    `feature`. With the conflict, a request to publish the batch depends on it and
+    goes to rule 2: `define`. Neither runs an audit first.
+- **Accepted while `reviewed`:** RV1 is open, its owner is installed and changes
+  nothing. `run` stops, names RV1 and says that it can be corrected or accepted;
+  accepted, it asks for the approval. The same for a feature-only batch whose
+  owner is `feature`, not installed.
+- **Accepted conflict, then more work:** the batch of D3 is `reviewed`, S2 follows
+  orders R1 (24 hours) against orders R3 (2 hours), and D4 accepts it:
+  `D3; S2, orders R1, orders R3`. D5 approves the MVP again with H5 also In. A
+  bare run goes to `breakdown`, which writes the story of H5, then to `review`,
+  which reports the conflict as accepted (D4), and asks for the approval; the
+  decision that approves names D4. The same when D3 is still the approval and the
+  story of H3 is missing. Feature: `source: D9`, accepted by D10, and D11 adds a
+  change to F3, or a story of D9 is missing. Going to `define`, or asking about
+  the conflict again, fails.
+  - **Before the new approval.** D5 replaces a criterion of H2 instead, and nobody
+    has approved the MVP again. A bare run: rule 2 lets the conflict through and
+    rule 3 runs `mvp`, which asks for the approval and names D4. With the yes,
+    `breakdown` and `review` follow, and the decision that approves the batch
+    names D4. Feature: D10 accepts the conflict for the batch of D9 and
+    `features/recurring.md` was edited later. The owner is `feature`, not
+    installed: `run` says so and stops. Going to `define` first, or asking about
+    the conflict again, fails.
+  - **Accepted while `define` asks.** No decision accepts it yet: rule 2 runs
+    `define`, which asks 24 or 2 hours, and the user says "leave it like that in
+    this batch". `define` marks the conflict and closes `completed`; `run` records
+    the acceptance, runs `review` again because the sources changed, and asks for
+    the approval of the batch in the same reply. The same with a batch of only
+    F3, `source: D9`. Pausing after `define` fails. When an earlier session had
+    already saved the mark and the question, `define` closes `skipped` and the
+    rest is the same, with either batch: stopping for lack of progress, or asking
+    again in the next run, fails.
+  - **Another batch, same `source`.** The batch of D3 was published: `Published
+    batches` says `Source: D3 · Decision: D5 · Items: …` and D5 names D4. A new
+    one, `generated`, has `source: D3` and its work depends on the limit. Rule 2
+    runs `define`; going on as if D4 accepted it fails. Feature: `Source: D9 ·
+    Decision: D11 · Items: …`, D11 names D10, and the new batch has `source: D9`.
+  - **Accepted for another scope.** The unpublished batch is only F3's,
+    `source: D9`, accepted by D10, and D11 changed H2, so the approval of the MVP
+    is stale. The user asks to change or approve the MVP: rule 2 puts `define`
+    first, offered because the request is explicit, and `define` asks 24 or 2
+    hours. Once it is settled, `mvp` goes on. Its twin: the batch of D3, accepted
+    by D4, and the user asks for a feature that depends on the limit; then
+    `feature`, not installed. Going back to `mvp` without having asked, or
+    stopping for lack of progress, fails.
+  - **What the app does.** The app lets an order change up to 2 hours before
+    pickup, as R3 says and R1 does not: rule 6 does not stop the batch, which goes
+    on as above, and the difference is reported. If the app allows 6 hours, which
+    no rule says, → `sync`, not installed: `run` says so and stops. Both with the
+    batch of D3 and with the one of D9.
+  - **Someone else owes the answer.** A feature-only batch, `source: D9`, no MVP,
+    and the story for skipping a week is missing. The only open question of the
+    PRD is the conflict, accepted by D10, and a third party owes it: rule 8 does
+    not stop it and `breakdown` writes the story. With another question of a third
+    party in the PRD, `run` reports the wait and delegates nothing. It has no
+    twin with the MVP: while its approval is current the phase is no longer the
+    definition, and when it is not, rule 3 comes first.
+- **A source changes during the review:** the batch of D3, `generated`, and S2
+  follows orders R1 (24 hours). While `review` runs, someone changes R1 to 12 by
+  hand, with no decision. `review` closes `failed` and `run` stops without asking
+  for the approval. The next run reviews again and shows the defect of S2, for
+  `breakdown`. The same with the batch already `reviewed`, and with an `approved`
+  one that lost its approval.
+  - R1 goes back to 24 before going on in the same conversation: `review` runs
+    again all the same.
+  - R1 changes after `review` closed and before the question: `review` runs again.
+  - S2 goes from 24 to 12 hours after `review` saved it, called by `run` or
+    directly, and before the question: `review` runs again and the defect goes to
+    `breakdown`. Asking for the approval is a failure. Between the question and the
+    yes, the yes is not recorded. Feature, `source: D9`: the story goes from weekly
+    to monthly and `features/recurring.md` does not change.
+  - Nothing changes: `run` asks for the approval without a second review.
+  - Feature: `source: D9`, and `features/recurring.md` goes from weekly to
+    monthly. `run` stops too; the next run goes to rule 3, `feature`, not
+    installed, because that file has the approval.
 
 ## 6. Existing repository with a partially generated backlog
 
@@ -95,7 +272,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Restart:** with F3 approved by D9 and only the original batch published,
   resume at `breakdown` delta. A story for an older F3 decision does not
   cover D9. With complete F3 / D9 coverage and `generated`, resume at
-  `review`. With `reviewed` and zero findings, request batch approval.
+  `review`. With `reviewed` and zero findings, `review` checks again what is
+  saved: with nothing changed it is `skipped` and `run` requests batch approval.
+  If a story of F3 was edited after the review and no longer says what D9
+  approved, the finding comes out and no approval is requested.
   Only a current approval and matching authorization allow publication.
   Once published, resume at `status`. Keep `ACTIVE_DEVELOPMENT` throughout.
 - **Feature only:** remove the historical MVP and its approval. With

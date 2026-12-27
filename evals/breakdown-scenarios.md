@@ -267,6 +267,11 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Prohibited:** duplicate stories in (a) or sending it to review; editing,
   reopening or closing S2 or LIN-142; keeping `decision: D6` in the new
   header of (b).
+- **Variant:** the published batch had `open_findings: 1` and RV1, accepted, in
+  `Review findings`. (a) leaves the section as it is. (b) removes it together
+  with `decision` and `open_findings`, and so does the first batch of another
+  scope (F3 approved by D8, `source: D8`); the decision that accepted RV1 is not
+  touched.
 - **Variant:** the re-approval arrives while a delta is pending. D8 had moved H5
   to In: S4 covers it, `generated` and unpublished, `source: D8`, with the D4
   batch retained and S4 in `Changes`. D9 then drops H2 AC1 for AC4 as in (b),
@@ -330,6 +335,46 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Next:** (a) `review`; (b) `review`; (c) `mvp`.
 - **Prohibited:** overwriting or widening the pending batch; changing S1 or S3;
   marking the finding closed or accepted; keeping `reviewed`.
+- **Variant:** in (b) the finding is saved as RV1 in `Review findings` and the
+  brief only names its ID. The correction is the same and the section stays byte
+  for byte. The same with a feature-only batch: `source: D8`, S1 (`F3 / D8`) and
+  RV1 about it. Removing the section, editing RV1 or marking it resolved is a
+  failure.
+- **Variant:** in (b), `domains/orders.md` also has R3, 2 hours, against R1, and
+  D7 accepts that conflict for the batch: `Scope: D4; S2, orders R1, orders R3`.
+  The empty order is corrected all the same and the limit of S2 stays;
+  `completed`, `next: review`. The same with a feature-only batch, `source: D8`,
+  whose story names both rules. With no decision that accepts it, `blocked`,
+  `next: define`.
+- **Variant:** the same accepted conflict, and the batch is not complete. MVP: the
+  one above, `source: D4`, H2 names both rules, S2 follows R1, D7 accepts it.
+  Feature: a feature-only batch, `source: D9`, S1 pauses the order and S2 skips a
+  week; F3 names both rules, S1 follows R1, and D10 accepts it with
+  `Scope: D9; S1, orders R1, orders R3`. Except in the last case: P4 met,
+  `completed`, `next: review`, the header `generated` with its `source` alone, the
+  conflict and its decision in `warnings`, the decision not edited. Stopping for
+  the conflict, `next: define` or asking about it again is a failure.
+  - **A story is missing.** S3, for H3, is written and S2 does not change.
+    Feature: S2, skipping a week, is written and S1 does not change.
+  - **Approved again.** D8 approves the MVP again with H5 also In: its story is
+    written, S1–S3 do not change, `source: D8`. Feature: D11 approves F3 again
+    with changing the day: its story is written, the other two only move `Covers`
+    to `F3 / D11`, `source: D11`. D7 and D10 still hold.
+  - **The missing story depends on the limit.** S2 is the one missing and D7 has
+    `Scope: D4; H2, orders R1, orders R3`. S2 is written with H2 AC1 and H2 AC3;
+    the limit goes under `Open question` with both rules and D7, and neither rule
+    is in `Covers`. Feature: S1 is missing and D10 has
+    `Scope: D9; F3 / D9, orders R1, orders R3`; S1 covers `F3 / D9` and leaves the
+    limit the same way. Writing 24 or 2 hours in `Acceptance` is a failure.
+  - **It still stops.** Nothing is written, `blocked`, `next: define`. (i) A story
+    is missing, and R3 went from 2 to 6 hours after D7, or after D10. (ii) The
+    batch is already published, and D8 approves the MVP again with H2 AC4, the
+    customer sees until when the order can be changed, which needs a follow-up of
+    S2. Feature: D11 approves showing until when a pause can be asked for. (iii)
+    That batch was published and a new one, `generated` with the same
+    `source: D4`, lacks a story: `Published batches` says `Source: D4 · Decision:
+    D8 · Items: …` and D8 names D7. Feature: `Source: D9 · Decision: D11 · Items:
+    …`, D11 names D10, and the new batch has `source: D9`.
 
 ## 12. Dependency graph
 
@@ -355,8 +400,8 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 ## 13. No tracker, no `review`, direct invocation
 
 - **Context:** Bakery, no backlog; `config.json` names Linear and its tool is not
-  connected; `skills/review/SKILL.md` absent; `/kickoff:breakdown Create the
-  stories.`
+  connected; `review` not installed (a copy of the plugin without
+  `skills/review/`); `/kickoff:breakdown Create the stories.`
 - **Stories:** as scenario 1.
 - **Writes:** as scenario 1.
 - **P4:** met.
@@ -370,7 +415,8 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 
 - **Context:** (a) Bakery through `run` with a `kickoff-brief` (`skill:
   breakdown`, `intent: generate-backlog`, `state: MVP_APPROVED`), `review` not
-  installed. (b) The same repository, `/kickoff:breakdown --dry-run` and
+  installed (a copy of the plugin without `skills/review/`). (b) The same
+  repository, `/kickoff:breakdown --dry-run` and
   `run --dry-run`. (c) The published Bakery batch with LIN-141 started; D8
   re-approved the MVP with H5 also In (one criterion, the last order again), and
   the session was cut after the header and the retained batch were written;

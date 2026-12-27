@@ -294,6 +294,34 @@ delegation format; simulating a missing skill.
 - **Prohibited:** updating the digest silently; reading a decision that only
   mentions an ID as a change; inventing the missing D3; approving without a
   yes; blocking or sending to `define` over the H9 question.
+- **Variant, accepted conflict:** `/kickoff:mvp`. In H1–H3, approved by D3; the
+  batch is `source: D3`, `reviewed`. Orders R1 lets an order change up to 24
+  hours before pickup and orders R3 up to 2; H2 names both and S2 follows R1. The
+  conflict is marked on the rules and is a row in the PRD's open questions. D4
+  accepts it: `Scope: D3; S2, orders R1, orders R3`.
+  - (a) D5 replaces a criterion of H2. Mvp shows the delta, names the conflict
+    with D4 and asks to re-approve, with D6 `proposed`: `needs_approval`, `next:
+    none`. "Yes": D6 `accepted`, `completed`, P3 met, `next: breakdown`, the
+    conflict and D4 in `warnings`. The rules, the PRD, D4 and the backlog do not
+    change. `blocked`, `next: define`, asking which limit applies or saving the
+    conflict under `Open decisions` is a failure. The same when someone took
+    `mvp.md` back to `status: draft` by hand: it does not block, and asks for the
+    approval.
+  - (b) The founder moves H5 from `Later` to `In`: once H5 names both rules, once
+    neither. The delta is that one and D5 is the proposal; the rest as in (a).
+  - (c) The change of (a), and nothing is written, `blocked`, `next: define`: no
+    decision accepts the conflict; R3 went from 2 to 6 hours after D4; the batch
+    is already published; or H2 also has another open question, which is the gap
+    named. The same when that batch was published and a new one, `generated`, has
+    the same `source: D3`: `Published batches` says `Source: D3 · Decision: D5 ·
+    Items: …`, D5 names D4, and here D6 makes the change; also with D4 in the
+    `confirmed_decisions` of a brief. This one has no twin: a batch of only F3
+    already blocks in (d).
+  - (d) Feature: the unpublished batch is only F3's, `source: D9`, and D10 accepts
+    the conflict with `Scope: D9; S1, orders R1, orders R3`. D11 makes the change
+    of (a) in H2, of the MVP: `blocked`, `next: define`, nothing written. That
+    acceptance is not for a batch of the MVP. The same with that batch and no
+    `mvp.md`: a first scope.
 
 ## 13. Rejected replacement, accepted revision after publication
 

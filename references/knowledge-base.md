@@ -117,8 +117,61 @@ The front matter tracks one batch at a time. When starting a delta, retain
 the previous published batch's source, decision, item IDs and tracker
 references in the backlog body. Replace the front matter with just
 `status: generated` and the new `source`. Remove the old `decision` and
-`open_findings` fields. Review, approve and publish only the new batch's
-changes.
+`open_findings` fields, and the section `Review findings`. Review, approve and
+publish only the new batch's changes.
+
+**Review findings.** `review` keeps the findings of the current batch in
+`## Review findings`, the last section of the backlog, in the shape of
+`skills/review/references/findings-format.md`. Only `review` writes in it. When
+the batch goes back to `generated`, `breakdown` leaves the section as it is, so
+the next review keeps the IDs; it removes it only when another batch starts.
+
+**Accepted findings.** The user may accept a defect instead of correcting it.
+`run` records it in a decision at the moment it is given, also when only some
+are accepted. It accepts the defect that was shown, whatever the file says by
+then, and it does not approve the batch.
+
+- **`Scope:`** names the batch, by its `source` at that moment, and the finding:
+  `D3; RV2`. A defect with no ID, from a read-only audit or a conflict the user
+  leaves as it is, is named by everything it affects: `D3; S2, orders R1,
+  orders R3`. Never invent an `RV` for it.
+- **`Decision:`** says what the source says and what the backlog says, and that
+  neither changes. Never write it as before → after: that is a change of the
+  source, and so is a user saying that the backlog has the right value. It goes
+  to the owner of the source (`define` for a rule or criterion).
+- **It covers** a defect only when the batch, the finding (its ID, or what it
+  affects when the decision has none) and what both sides say all match. S2 at
+  2 hours is not the S2 at 12 hours that was accepted. A defect accepted with no
+  ID that a later review saves as `RV1` is the same one: still accepted.
+- **It stays** in the section, when it has an ID, and in `open_findings`.
+- **Never accepted:** a scope approval that is not current or waits for a
+  `proposed` replacement, a backlog that follows an earlier approval, a source
+  that cannot be read, or P4 missing.
+- **Only while the batch waits for its approval**, the first one or a lost one.
+  With a current approval, or once published, nothing is recorded: leaving the
+  defect as it is needs no permission.
+- **An accepted conflict** is still reported, but it does not hold that batch:
+  its review or audit, any work on it before it is published (a correction, a
+  missing story, a new approval of its scope), its approval, or its publication
+  once authorized. It is the same conflict while both rules say what the decision
+  recorded, also when that work adds stories the decision does not name; whether
+  a defect of those is accepted follows **It covers**. It holds any other action
+  that depends on it.
+- **The approval of the batch** names each acceptance given for it, also those
+  an earlier approval of the same batch named: `RV2, D5`;
+  `S2, orders R1, orders R3, D6`.
+- **Same batch, new `source`.** Approving the scope again before publishing
+  changes `source`, not the batch: the acceptance that names the earlier
+  approval still holds while the rest matches. It is not edited.
+- **Another batch.** `RV` numbers start again, and an acceptance given for a
+  published batch covers nothing in the current one. Recognize it because the
+  decision that approved that batch, the one in its `Published batches` line,
+  names it or is it. Comparing `source` is not enough: a new batch that fills a
+  gap may carry the same one. Whether an acceptance holds is checked in the saved
+  files, also with a brief: the backlog's header and its `Published batches`
+  lines, the full text of the decisions that accept the conflict and of those
+  that approved those batches, and what both sides say now. A title, or an ID in
+  the brief, is not enough.
 
 ## Decisions
 
