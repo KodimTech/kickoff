@@ -79,6 +79,8 @@ Only what no other skill owns, and never in a dry run:
 - Decision records for approvals it collects (backlog approval, publication
   batch) and the matching `status` change on native artifacts. Follow
   `knowledge-base.md § Status front matter` for digests and legacy files.
+- Decision records for the review findings the user accepts
+  (`knowledge-base.md § Backlog`).
 - `.kickoff/config.json` `sources` entries, on the user's yes.
 - `.kickoff/README.md`, if run is the first to create `.kickoff/`.
 

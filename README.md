@@ -10,8 +10,8 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.7.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown` and the
-> legacy `prd`.**
+> **Status: 0.8.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown`,
+> `review` and the legacy `prd`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -195,10 +195,36 @@ for scope with a current approval: an MVP or a single feature. Repeating it
 changes nothing; a new approval adds, drops or follows up by ID and never
 rewrites a published story. It reports which stories cover each requirement and
 which criteria no story covers. It never writes to your tracker and does not
-review the backlog: that is `review`, still planned.
+review the backlog: that is `review`.
 
 How it works: `skills/breakdown/SKILL.md` and its `references/`. Acceptance
 scenarios: `evals/breakdown-scenarios.md`.
+
+## Review
+
+`review` checks the backlog before you approve it: whether each story says what
+its approved sources say, whether someone can tell when it is done, and whether
+stories contradict, repeat or wrongly depend on each other. You get a short list
+of real defects, each with the minimum correction and the skill that must make
+it, or an explicit zero. `run` starts it after `breakdown`; you can also call it
+directly.
+
+| You want to | Claude Code (Codex: `$kickoff:review`) |
+| --- | --- |
+| Know if the backlog is ready to approve | `/kickoff:review Is the backlog ready?` |
+| Check a correction | `/kickoff:review Review it again.` |
+| Audit an approved or published backlog | `/kickoff:review Audit the backlog.` |
+| See the findings without saving them | `/kickoff:review --dry-run` |
+
+It writes only the review status and the section `Review findings` of the
+backlog; the stories are corrected by `breakdown`, the rules by `define` and the
+scope by its owner. Repeating it changes nothing, and an approved or published
+backlog is only read. A reviewed backlog is not an approved one: you still
+approve the batch, and accept any finding you choose not to correct, through
+`run`.
+
+How it works: `skills/review/SKILL.md` and its `references/`. Acceptance
+scenarios: `evals/review-scenarios.md`.
 
 ## Skills
 
@@ -211,7 +237,7 @@ scenarios: `evals/breakdown-scenarios.md`.
 | `mvp` | MVP scope and prioritization | Conversational | Shipped |
 | `feature` | Feature definition and refinement | Conversational | Planned |
 | `breakdown` | Epics and user stories | Automatic | Shipped |
-| `review` | Backlog quality and readiness | Automatic | Planned |
+| `review` | Backlog quality and readiness | Automatic | Shipped |
 | `publish` | Publication to the configured tracker | Automatic | Planned |
 | `sync` | Product knowledge synchronization | Automatic | Planned |
 | `status` | Progress and context report | Consultative | Planned |

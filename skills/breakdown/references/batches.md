@@ -43,10 +43,12 @@ batch already reviewed or approved goes back to `generated` as in
 ## Correction
 
 Change only the items the finding names, and within the approved scope; a
-finding that asks for more goes to the skill that owns the scope. When a file
+finding that asks for more goes to the skill that owns the scope. The request
+carries the finding or names its ID in `Review findings`. When a file
 changed, the batch goes back to `status: generated` with its `source` and
 without `open_findings` or `decision`, so it is reviewed and approved again. A
-finding is never accepted, closed or certified here.
+finding is never accepted, closed or certified here: `Review findings` stays
+as it is (`../../../references/knowledge-base.md § Backlog`).
 
 ## Re-approved before publishing
 
@@ -98,7 +100,7 @@ from here.
      action, and `publish` asks for it apart from any creation.
 4. **Start the new batch**: the header becomes `status: generated` and the new
    `source`; `Changes` lists only this batch's items, replacing the previous
-   list.
+   list; the previous batch's `Review findings` are removed.
 
 Never infer that published work was delivered: only the tracker says so, and
 when it cannot be read, say that delivery is unverified.

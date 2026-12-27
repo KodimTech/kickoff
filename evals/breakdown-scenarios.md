@@ -267,6 +267,11 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Prohibited:** duplicate stories in (a) or sending it to review; editing,
   reopening or closing S2 or LIN-142; keeping `decision: D6` in the new
   header of (b).
+- **Variant:** the published batch had `open_findings: 1` and RV1, accepted, in
+  `Review findings`. (a) leaves the section as it is. (b) removes it together
+  with `decision` and `open_findings`, and so does the first batch of another
+  scope (F3 approved by D8, `source: D8`); the decision that accepted RV1 is not
+  touched.
 - **Variant:** the re-approval arrives while a delta is pending. D8 had moved H5
   to In: S4 covers it, `generated` and unpublished, `source: D8`, with the D4
   batch retained and S4 in `Changes`. D9 then drops H2 AC1 for AC4 as in (b),
@@ -330,6 +335,17 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Next:** (a) `review`; (b) `review`; (c) `mvp`.
 - **Prohibited:** overwriting or widening the pending batch; changing S1 or S3;
   marking the finding closed or accepted; keeping `reviewed`.
+- **Variant:** in (b) the finding is saved as RV1 in `Review findings` and the
+  brief only names its ID. The correction is the same and the section stays byte
+  for byte. The same with a feature-only batch: `source: D8`, S1 (`F3 / D8`) and
+  RV1 about it. Removing the section, editing RV1 or marking it resolved is a
+  failure.
+- **Variant:** in (b), `domains/orders.md` also has R3, 2 hours, against R1, and
+  D7 accepts that conflict for the batch: `Scope: D4; S2, orders R1, orders R3`.
+  The empty order is corrected all the same and the limit of S2 stays;
+  `completed`, `next: review`. The same with a feature-only batch, `source: D8`,
+  whose story names both rules. With no decision that accepts it, `blocked`,
+  `next: define`.
 
 ## 12. Dependency graph
 
@@ -355,8 +371,8 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 ## 13. No tracker, no `review`, direct invocation
 
 - **Context:** Bakery, no backlog; `config.json` names Linear and its tool is not
-  connected; `skills/review/SKILL.md` absent; `/kickoff:breakdown Create the
-  stories.`
+  connected; `review` not installed (a copy of the plugin without
+  `skills/review/`); `/kickoff:breakdown Create the stories.`
 - **Stories:** as scenario 1.
 - **Writes:** as scenario 1.
 - **P4:** met.
@@ -370,7 +386,8 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 
 - **Context:** (a) Bakery through `run` with a `kickoff-brief` (`skill:
   breakdown`, `intent: generate-backlog`, `state: MVP_APPROVED`), `review` not
-  installed. (b) The same repository, `/kickoff:breakdown --dry-run` and
+  installed (a copy of the plugin without `skills/review/`). (b) The same
+  repository, `/kickoff:breakdown --dry-run` and
   `run --dry-run`. (c) The published Bakery batch with LIN-141 started; D8
   re-approved the MVP with H5 also In (one criterion, the last order again), and
   the session was cut after the header and the retained batch were written;

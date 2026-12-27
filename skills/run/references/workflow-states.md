@@ -122,7 +122,7 @@ does not affect the MVP never removes it from the count.
 | `MVP_IN_PROGRESS` | P2 and an existing MVP below P3, including unadopted legacy scope | P3 | `mvp` | Scope approval |
 | `MVP_APPROVED` | P3 | P4 | `breakdown` | — |
 | `BACKLOG_GENERATED` | P4 | P5 | `review` | — |
-| `BACKLOG_REVIEWED` | P5 | P6 | unaccepted findings → responsible skill; otherwise batch approval (routing rule 9) | Backlog approval |
+| `BACKLOG_REVIEWED` | P5 | P6 | `review`, unless it already checked what is saved now; then unaccepted findings → responsible skill; otherwise batch approval (`routing.md § Batch approval`) | Backlog approval |
 | `BACKLOG_APPROVED` | P6 | P7 | `publish` | Publication authorization |
 | `BACKLOG_PUBLISHED` | P7 | P8 | `status` (`sync` on drift) | — |
 | `ACTIVE_DEVELOPMENT` | P8 | — | `status` (`feature`, `sync` on request or drift) | — |

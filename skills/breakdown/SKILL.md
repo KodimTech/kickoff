@@ -98,7 +98,9 @@ decision it would ask for.
   its own approval is not held back.
 - A draft, a stale or unverifiable approval, a pending replacement or a
   conflict authorizes nothing: leave the backlog as it is, name the decision or
-  the skill that owns it (`mvp`, `feature`, `define`) and stop there.
+  the skill that owns it (`mvp`, `feature`, `define`) and stop there. A conflict
+  that a decision accepts for this batch does not stop its corrections
+  (`knowledge-base.md § Backlog`): name it and do not choose a side.
 - **Pending batch.** An unpublished batch is never overwritten or widened with
   another scope: report it and what it waits for.
 
@@ -196,8 +198,9 @@ from the local references and say what stayed unverified.
     2. `needs_input`: only the user can settle which backlog is the one of
        record (adoption, ownership, an adopted one that does not exist).
     3. `blocked`: the approval gate is not met, another batch is pending, the
-       sources contradict each other (a real dependency cycle) or P4 is
-       missing, even if independent stories were saved.
+       sources contradict each other (a real dependency cycle) and no decision
+       accepts it for this batch, or P4 is missing, even if independent stories
+       were saved.
     4. `completed`: files were written and P4 is met.
     5. `skipped`: nothing was written and P4 is met.
   - `summary`: starts with the § Close `P4:` line.
