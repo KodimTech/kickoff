@@ -1,13 +1,13 @@
 # Product context
 
-What the product is and what ships first. Owned by this file; `prd` points here
+What the product is and what ships first. Owned by this file; the skills point here
 instead of restating it.
 
 ## Files
 
 | Path | Holds | Written by |
 | --- | --- | --- |
-| `.shipit/product/prd.md` | Problem, users, goal and metrics, candidate requirements `H1…` with `AC1…`, non-goals | `prd` |
+| `.shipit/product/prd.md` | Problem, users, goal and metrics, candidate requirements `H1…` with `AC1…`, non-goals | `define` continues one that exists; kickoff creates no new one here |
 
 The path is where shipit reads it once it takes over the project. The file is
 committed by the user.

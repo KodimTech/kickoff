@@ -1,7 +1,8 @@
 # Grilling
 
-Read by `prd` for the format of its questions. It sets how open decisions are put
-to the user; what counts as essential stays with each skill's own policy.
+Read by `define` and `mvp` for the format of their questions. It sets how open
+decisions are put to the user; what counts as essential stays with each skill's
+own policy.
 
 > Adapted from **grilling** in mattpocock/skills —
 > https://github.com/mattpocock/skills — MIT License.

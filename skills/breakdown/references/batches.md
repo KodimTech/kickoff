@@ -28,6 +28,14 @@ replaced criteria included:
 Two approvals of different scopes are never compared, and neither makes the
 other stale.
 
+**What may change** in a save is what the section of the case says and what it
+brings with it: the header, `Changes`, the line in `Published batches`, the
+`Stories:` of an epic that gets a story and, in the first batch of an adopted
+backlog, its header. `Review findings` stays as it is within the same batch, and is
+removed when another one starts (§ Published, step 4). Anything else that changed,
+such as another acceptance, a manual edit or a published story, is a difference
+(`../../../references/knowledge-base.md § Saving`).
+
 ## Interrupted
 
 Add only what is missing and fix the errors § Check finds, also when coverage

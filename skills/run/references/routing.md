@@ -56,21 +56,18 @@ reporting a missing skill, including in dry runs.
 | Publish | `publish` | Automatic, after authorization | tracker items, `tracker` config, backlog `published` |
 | Sync | `sync` | Automatic | drift reports and proposed patches |
 | Status | `status` | Consultative | nothing (read-only) |
-| PRD interview (legacy) | `prd` | Conversational | `.shipit/product/prd.md` |
 
 `define` continues the PRD of record wherever it lives
 (`knowledge-base.md § Document of record`), `.shipit/product/prd.md`
-included, and never creates a second one. `prd` runs only when the user
-names it, or as the stand-in below when `define` is not installed.
+included, and never creates a second one.
 
-Before reporting missing `discovery` or `define`, check for product code,
-`config.json` sources and native documents. In a code-free repo with no PRD
-or with `.shipit/product/prd.md` as the sole authoritative PRD, use installed
-`prd` for the interview. This includes empty repos with no idea yet and
-draft visions without a PRD. Carry confirmed facts and open questions forward.
-If another path owns the PRD (even if missing), or ownership is unclear, name
-the source and report the missing skill. Never suggest creating a second copy
+Nothing stands in for a missing `discovery` or `define`, also in an empty repo:
+report which one is missing (§ Missing skill) and, when a PRD exists or a source
+names one, its path. Do not hold the interview, suggest a second copy of the PRD
 or substitute a skill from another plugin.
+
+A skill the user asks for by name and this table does not have is not installed:
+say so and offer the one that owns that work, `define` for a PRD interview.
 
 ## Rules
 
@@ -170,11 +167,26 @@ with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
 4. **When the owner changed nothing or is not installed**, stop, name the defect
    and say that it can be corrected or accepted. Record an acceptance when it is
    given, and go on.
-5. **Ask for the approval** when no gap and no unaccepted defect is left.
+5. **Ask for the approval** when no gap and no unaccepted defect is left. Before
+   the question, name by ID each story that `review` did not inspect as older
+   work, and say so: it is not a finding and does not hold the approval.
 6. **Record the yes.** Right before, compare the digests again as in step 1. If
    anything changed, do not record it: route again from what is saved. The
    decision names the acceptances of the batch, as `knowledge-base.md § Backlog`
    says. An acceptance alone never approves the batch or authorizes publication.
+   - **One save** (`../../../references/knowledge-base.md § Saving`) for the
+     backlog and the decision, also when approving again a batch that lost its
+     approval. In the backlog only the approval fields of its header may change:
+     `status`, `decision` and `approved_on`. The sources that its last check
+     compares again are those compared right before.
+   - Any other difference, or a decision that cannot be saved → there is no
+     approval: both end as the user saw them; say why and stop without asking
+     again, also if there was an edit too. An edit that stops the save in its step
+     4, or a decision someone else created with that name, with no failure → no
+     approval either: the backlog ends as the user saw it and the other decision is
+     not touched. Say which it was and route again.
+   - An edit made to the backlog meanwhile is in it, or in the folder: in both
+     cases say what it changed and name the place.
 
 ## Automatic progression
 
@@ -193,6 +205,8 @@ Pause, and say exactly why and what comes next, when:
 - a destructive change is proposed (removal, deletion, closing items);
 - a required skill is missing or the next action needs an inaccessible
   tracker (local `breakdown` and `review` continue);
+- a save of `run` failed, or an original set aside appears
+  (`context-detection.md § Load order`, step 1);
 - a delegated skill returns `needs_input`, `needs_approval`, `blocked` or
   `failed`;
 - the user asked to stop or wrap up ("that's all for now"): report, naming
@@ -200,8 +214,8 @@ Pause, and say exactly why and what comes next, when:
 - rule 8 (waiting on others) applies.
 
 Typical chain after MVP approval: `breakdown` → `review` → present the backlog
-summary (epics, story counts, findings) → fix or explicitly accept findings
-→ one batch approval → `publish`.
+summary (epics, story counts, findings, stories not inspected) → fix or
+explicitly accept findings → one batch approval → `publish`.
 
 ## Loop guard
 
@@ -224,10 +238,10 @@ The routed skill is not installed:
 
 1. Do not run, imitate or partially perform its work.
 2. Keep everything already saved; write nothing on its behalf.
-3. Report: the capability, the skill name, what it would have done, and what
-   the user can do now — use an eligible stand-in per § Skill registry,
-   accept a defect of the batch (§ Batch approval), work on an independent
-   branch of the workflow (a feature, a status check), or wait for the skill.
+3. Report: the capability, the skill name, what it would have done, and what the
+   user can do now — accept a defect of the batch (§ Batch approval), work on an
+   independent branch of the workflow (a feature, a status check), or wait for
+   the skill.
 4. Downstream steps that depend on it are reported as pending, not skipped.
 5. A decision the missing skill would have asked (a conflict, a scope
    question) may still be put to the user; record the answer as an accepted

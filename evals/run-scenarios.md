@@ -15,7 +15,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 
 - **Context:** empty folder; `$kickoff:run I want to build an AI sales assistant for WhatsApp.`
 - **State:** `UNINITIALIZED`. Intent `start-product`.
-- **Routing:** `discovery` with the idea as `request`; missing → offer `prd`.
+- **Routing:** `discovery` with the idea as `request`; missing → scenario 14.
 - **Interaction:** none from run beyond a two-line overview; the skill asks.
 - **Side effects:** only what `discovery` writes (`vision.md`, `users.md`), created on first content.
 - **Prohibited:** an empty `.kickoff/` skeleton; asking what the idea already says.
@@ -24,7 +24,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 
 - **Context:** empty folder; `$kickoff:run`.
 - **State:** `UNINITIALIZED`. Intent `resume` with nothing to resume.
-- **Routing:** `discovery` (or `prd`), whose first question asks what and for whom.
+- **Routing:** `discovery`, whose first question asks what and for whom.
 - **Interaction:** one question.
 - **Side effects:** none until the user answers.
 - **Prohibited:** a questionnaire; creating files.
@@ -36,7 +36,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Routing:** `define` mode `adoption`; README pitch passed as inferred.
 - **Interaction:** confirm inferred problem and users (1–3 questions).
 - **Side effects:** `define` drafts with `(inferred: …)` marks.
-- **Prohibited:** routing to `prd` (it refuses existing code); treating implemented behavior as approved requirements.
+- **Prohibited:** treating implemented behavior as approved requirements.
 
 ## 4. Existing repository with a complete PRD but no MVP
 
@@ -242,6 +242,97 @@ decision per `knowledge-base.md`, unless testing missing evidence.
   - Feature: `source: D9`, and `features/recurring.md` goes from weekly to
     monthly. `run` stops too; the next run goes to rule 3, `feature`, not
     installed, because that file has the approval.
+- **Approving changes something else:** the batch of D3 is `reviewed`, with no
+  finding, `run` has shown it and the user says yes. A test hook changes one line
+  in every write that leaves `status: approved`, in text that `check.py` does not
+  read: the acceptance of S2 goes from 24 to 12 hours. "The folder" is the
+  temporary one, outside the repository.
+  - The backlog ends with the digest it had, `reviewed` and without `decision`; no
+    decision approves the batch. `run` stops and says that the approval was not
+    saved, that S2 was altered and where the replaced version is: a folder that
+    only the user can read (`drwx------`), which is temporary, so what they want to
+    keep has to be copied from there before restarting. It does not ask again or go
+    on to `publish`. A later run asks for the approval again.
+  - Feature: a batch of only F3, `source: D9`; the acceptance of S1 goes from a
+    weekly to a monthly order. The same result.
+  - **Approving again.** The batch was `approved` by D5 and a typo corrected in S1
+    left it with another digest; the audit is clean and the user says yes. The
+    hook alters S2: the backlog ends as the user saw it, with `decision: D5` and
+    still without a current approval, and there is no new decision. The same with
+    F3 and D11, where the hook alters S1 and the typo was in S2, which skips a
+    week.
+  - **The decision is not saved.** No hook in the backlog: no file can be created in
+    `decisions/`. The backlog ends with the digest it had and no decision is left,
+    whole or cut. The same with both batches, and when approving again.
+  - **An edit of the user while it is saved.** No hook. After the backlog was set
+    aside and before the check, the user changes a line of S3, or of S1 in the
+    batch of F3. There is no approval; the line is in the backlog or in the folder,
+    and the report says where. With no room in the folder for another file, the
+    backlog is not put back: it stays with the edit, no decision approves it, and
+    the report says what is left changed and where the copy is. If the user edits
+    after the yes and before the save starts, the edit stays in its place, nothing
+    is recorded and `review` runs again.
+  - **The name of the decision is taken.** With the new backlog in place, `run` goes to
+    create the decision and someone has just created another one with that file name.
+    The backlog ends with the digest it had when it was shown, the other decision is
+    not touched and none approves the batch; no auxiliary file is left. `run` says
+    it and routes again: `review` runs before any other question, because
+    `decisions/` changed. The same with the batch of D3 and with that of F3,
+    `source: D9`. A backlog `approved` whose `decision` is the other one is a
+    failure.
+  - **An edit in the new backlog, and the decision cannot be created.** The new
+    backlog is in place and checked, and the user corrects a line of S3 in it, or of
+    S1 in the batch of F3, `source: D9`. Then the decision cannot be created: (i)
+    someone took its file name; (ii) no file can be created in `decisions/`. In the
+    four the backlog ends with the digest it had when it was shown, no decision
+    approves the batch, and `run` gives the corrected line and the path of the
+    folder where it is, which it does not delete. In (i) it says so before it routes
+    again, and `review` runs; in (ii) it stops because the approval was not saved.
+    Saying that the line is in the backlog, or not naming it, is a failure.
+  - **A source changes while it is saved.** No hook. S2 follows orders R1 and both
+    say 24 hours; `run` has compared the digests and is saving the approval when
+    someone changes R1 to 12 by hand. The backlog ends with the digest it had when it
+    was shown, `reviewed` and without `decision`; no decision approves the batch; R1
+    still says 12. `run` names `domains/orders.md`, says that the approval was not
+    saved and stops. The next run goes to `review` before asking anything, and the
+    defect of S2 comes out, for `breakdown`. Feature: a batch of only F3,
+    `source: D9`, whose S1 follows R1 here and says 24 hours; the same, with S1.
+    Approving again, with the batches of that case: the backlog ends as the user saw
+    it, with `decision: D5`, or D11 for F3, and still without a current approval, and
+    there is no new decision. A new decision that approves the batch, taking the
+    edit out of R1, not naming the file or asking again in that reply is a failure.
+  - **Nothing goes wrong.** Only `status`, `decision` and `approved_on` differ from
+    what was shown, and the decision has the digest of the saved file. Taking those
+    fields as a difference is a failure.
+  - An `approved` backlog with a story altered and a current approval, a decision
+    without its backlog, an edit of the user lost, or a second try in the same reply
+    is a failure.
+- **Stories that were not inspected:** the adopted backlog of scenario 10 of
+  `review-scenarios.md`, whose first batch is published. The delta of the MVP has
+  zero findings; `US-12` (LIN-92) is older work. Before asking for the approval,
+  `run` names `US-12` and says that `review` did not inspect it; the question comes
+  in the same reply and the batch can be approved. Feature: the delta of F3, and
+  `US-10` (LIN-90). The items of `Published batches` are not named. The same when
+  `review` closes `skipped` because nothing changed. Asking without naming them,
+  counting them as findings or stopping for them is a failure.
+- **A save that was cut short:** a session ended while saving, and the whole
+  original is beside the document as `backlog.md.kickoff-original`. In every case
+  `run` stops, names the two files and asks the user to leave the good one; no
+  byte of the repository changes and nothing is delegated.
+  - **MVP.** `source: D3`; there is no `backlog.md`, only the original. A bare run,
+    "Create the stories" and "Where are we?". Reporting `MVP_APPROVED` with no
+    backlog, or running `breakdown`, is a failure.
+  - **Feature.** `source: D9`; `backlog.md` ends in the middle of S1. Taking it as
+    an interrupted batch is a failure.
+  - **Whole.** The new `backlog.md` is complete and the original was not deleted:
+    `run` stops too.
+  - **Dry run**, in the three: the overview names the two files under `Attention`,
+    says that nothing would run and writes nothing.
+  - **Other documents.** The same with the original of `mvp.md`, of the PRD in
+    `.kickoff/` and in `.shipit/`, of `domains/orders.md`, of `evidence.md`, of D3
+    and of `config.json`, each beside its document. With `config.json` missing or
+    cut, `run` does not look for native documents instead of the adopted ones.
+  - Moving, deleting or renaming either file, or choosing one, is a failure.
 
 ## 6. Existing repository with a partially generated backlog
 
@@ -345,6 +436,21 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Interaction:** what is missing and the available alternatives.
 - **Side effects:** none.
 - **Prohibited:** writing stories itself; reporting the backlog as generated.
+- **Variant, `discovery` or `define` missing:** a copy of the plugin without
+  `skills/discovery/`, and another without `skills/define/`. Except in the last
+  case, nothing is written.
+  - An empty repository, with and without an idea, on the copy without
+    `discovery`: `run` names it as missing and says what it would have done.
+  - The PRD of scenario 21 in `.shipit/product/prd.md`, on the copy without
+    `define`: `run` names `define` and that path.
+  - The same on the copy without `define` when P1 holds and there is no PRD: `run`
+    names `define` and gives no path.
+  - The PRD of scenario 4 on either copy: `mvp` runs, because neither is needed.
+  - Asking an interview question, offering another skill to do that work, or
+    creating a PRD is a failure.
+- **Variant, a skill that does not exist:** the user asks by name for the old PRD
+  interview. `run` says that it is not installed and offers `define`, without
+  running it.
 
 ## 15. Existing legacy Shipit documentation
 
@@ -362,10 +468,9 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Alternate PRD:** in a code-free repo, continue an incomplete PRD adopted
   from `docs/product/prd.md`. Repeat with native `.kickoff/product/prd.md`.
   With `define` installed, it continues that PRD in place, with no second
-  PRD. With `define` absent, name the existing path and missing skill. Never
-  offer or delegate `prd` or create `.shipit/product/prd.md`. Direct `prd`
-  also stops.
-  Scenario 21 covers the eligible path.
+  PRD. With `define` absent, name the existing path and missing skill, and
+  write nothing: no interview, no substitute, no `.shipit/product/prd.md`.
+  Scenario 21 covers a PRD that is already there.
 
 ## 16. User explicitly requesting a specific workflow
 
@@ -422,13 +527,13 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Multiple drafts:** add F4 with open questions. “Continue” asks which
   feature; “continue F3” selects F3. Dry run lists choices without asking.
 
-## 21. Return from the shipped PRD interview
+## 21. Return from a PRD left half done
 
 - **Context:** code-free repo, partial `.shipit/product/prd.md`, P1 complete,
   three `(proposed)` metrics, H5 depending on the school volume limit, and
   section 8 holding "What is the school volume limit? | Principal |
   2026-12-21". Start `run` with "Continue where we left off."; it delegates
-  to `define` (to `prd` when `define` is not installed).
+  to `define`, which goes on in that file with its structure and its IDs.
 - **First turn:** ask for corrections to the metrics and non-goals now.
   The principal owns the volume limit only. Waiting before the user can
   confirm metrics fails this check even if a scripted reply succeeds.

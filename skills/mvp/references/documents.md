@@ -78,7 +78,8 @@ exists, apart from the scope>.
   deferred item is not.
 - If every candidate is `In`, `Scope` says so in one line under the table and
   `Journey` states the release boundary. No placeholder requirement.
-- Front matter on approval, finished before its digest is taken:
+- Front matter on approval, finished before its digest is taken; what else may
+  change then is in `../SKILL.md § Approval`, step 5:
 
   ```yaml
   status: approved

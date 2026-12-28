@@ -1,6 +1,6 @@
 # Domain model
 
-The domain's vocabulary. Owned by this file; `define` and `prd` point here
+The domain's vocabulary. Owned by this file; the skills point here
 instead of restating it.
 
 ## Files
@@ -8,7 +8,7 @@ instead of restating it.
 | Path | Holds | Written by |
 | --- | --- | --- |
 | `.kickoff/product/glossary.md` | Canonical domain terms: definition, terms to avoid, code counterpart, relationships | `define`, and any skill as terms resolve |
-| `.shipit/glossary.md` | The same, for a product whose PRD `prd` wrote | `prd`; `define` continues it |
+| `.shipit/glossary.md` | The same, for a product whose PRD is `.shipit/product/prd.md` | `define`, and any skill as terms resolve |
 
 One glossary per product: its document of record
 (`knowledge-base.md § Document of record`). A new one goes to `.shipit/`

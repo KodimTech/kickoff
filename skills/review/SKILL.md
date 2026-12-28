@@ -20,8 +20,8 @@ or repeated rounds.
 
 Always:
 
-- `../../references/knowledge-base.md` — § Document of record, § Status front
-  matter, § Backlog (the review section, who writes it, accepted findings),
+- `../../references/knowledge-base.md` — § Document of record, § Saving, § Status
+  front matter, § Backlog (the review section, who writes it, accepted findings),
   § Decisions.
 - `../run/references/workflow-states.md § Completion predicates` and
   `§ Derivation` — P3 to P6 and what makes an approval or a backlog stale: the
@@ -51,6 +51,9 @@ When needed:
    file.
    - Unclear ownership, or an adopted backlog whose file does not exist → name
      the paths, ask, write nothing.
+   - An original set aside beside a file you read or write, first `config.json`
+     and the backlog, then every source, there or not → stop, inspect and save
+     nothing (`knowledge-base.md § Saving`, a save that was cut short).
    - None, or only a legacy one nobody adopted → `breakdown` comes first.
 2. **Choose the mode** by `status`:
    - `generated` or `reviewed` → review.
@@ -106,11 +109,12 @@ When needed:
 6. **Compare** with the saved findings and with the decisions that accept a
    defect of this batch, by its ID or by what it affects
    (`references/findings-format.md § Reviewing again`).
-7. **Compare the digests again**, once: right before the command of § Save,
-   step 4, or before § Close when nothing is written (same findings, an audit, a
-   dry run). A file that changed or is gone, or a new decision → the inspection is
-   out of date: write nothing, name the file, and give no findings, coverage or
-   count, not even zero. Do not inspect again in this pass.
+7. **Compare the digests again**, once: right before the command of
+   `knowledge-base.md § Saving`, step 4, or before § Close when nothing is
+   written (same findings, an audit, a dry run). A file that changed or is gone,
+   or a new decision → the inspection is out of date: write nothing, name the
+   file, and give no findings, coverage or count, not even zero. Do not inspect
+   again in this pass.
 8. **Save** (§ Save), then **close** (§ Close).
 
 One pass. A question for the founder exists only as part of a finding, when the
@@ -156,56 +160,28 @@ stayed unverified.
 
 ## Save
 
-Only after a complete inspection, and only when something changed. Compare bytes
-with a tool: the script does not see a changed acceptance or a rule that left
-`Covers`.
+Only after a complete inspection, and only when something changed. The steps are
+those of `../../references/knowledge-base.md § Saving`, with the backlog digest of
+§ Workflow, step 1. Here:
 
-1. Same findings, and a header that is already right → no write at all: no
-   date, no new wording, no new number. A header is right when it is `reviewed`
-   and `open_findings` is what the section holds: a wrong count is corrected.
-2. **Prepare.** In a new temporary folder outside the product repository, keep an
-   exact copy of the backlog, with the digest of § Workflow, step 1, and make
-   from it the version to save: `Review findings` per
-   `references/findings-format.md`, `status: reviewed` and `open_findings`, the
-   number of unresolved findings, zero included. `source` stays. A native header
-   ends with those three fields and no other.
-3. **Compare** it with the copy before writing, and correct it there: the count
-   matches the section and the report; the section has no heading but its own, no
-   Markdown link and no code block (`references/findings-format.md § Findings`);
-   and everything else stays byte for byte: stories, IDs, manual edits,
-   `Changes`, `Published batches`, tracker references, approvals. An adopted
-   backlog keeps its structure.
-4. **Write**, in one command, on the real path of the backlog. A file is always
-   put in place the same way, on any disk: create it empty, in a way that fails if
-   the name is taken (mode `x` in Python, `set -C` in a shell), and then append
-   the content; never write from the start or over a file.
-   - Try it first with the prepared version under a new name in the same folder,
-     and delete that file. Then rename the backlog to another new name there. If
-     either fails, write nothing: the backlog has not moved.
-   - Confirm that the renamed file has that digest, and put the prepared version
-     in place, with the same permissions.
-   - Another digest, here or in step 2, or a name already taken is an edit: leave
-     it, put the renamed file back if the name is free, and the inspection is out
-     of date (§ Workflow, step 7). Any other failure → step 6.
-5. **Check.** Note in the conversation, and in no file, the digest of the prepared
-   version: `run` compares the backlog with it. The saved file is the prepared
-   one, byte for byte; the renamed one still has the digest of the original,
-   because an editor that had it open writes there; and the script gives the same
-   `P4:`, coverage and errors as before, except the error about leftover header
-   fields.
-6. **Any difference** → the review is not saved: `failed`, with no second try. In
-   one command, rename the current file too, if there is one; keep it beside the
-   copy, and the one of step 4 if it changed; and, only if that worked, put the
-   whole copy in its place as in step 4. If it did not, put the current file back.
-   Then compare it byte for byte. Say what the replaced version had different,
-   which may be an edit of the user, and where it is. If the backlog is still not
-   the copy, touch nothing else and say what is left changed.
-
-No auxiliary file stays in the repository: delete each one once its exact bytes
-are in the backlog or in the folder, keeping it in the folder first if they are in
-neither, and report the path of any that stays. If the backlog is missing or cut
-short, delete none. Delete the folder at the end, unless step 6 was needed or it
-keeps an edit.
+- **Nothing to change:** same findings, and a header that is already right. It is
+  right when it is `reviewed` and `open_findings` is what the section holds: a
+  wrong count is corrected.
+- **What may change:** `Review findings` per `references/findings-format.md`,
+  `status: reviewed` and `open_findings`, the number of unresolved findings, zero
+  included. `source` stays. A native header ends with those three fields and no
+  other. Everything else stays: stories, IDs, manual edits, `Changes`,
+  `Published batches`, tracker references, approvals. The script does not see a
+  changed acceptance or a rule that left `Covers`. An adopted backlog keeps its
+  structure.
+- **Correct before writing**, too: the count matches the section and the report,
+  and the section has no heading but its own, no Markdown link and no code block
+  (`references/findings-format.md § Findings`).
+- **An edit** found before or while writing leaves the inspection out of date
+  (§ Workflow, step 7): do not prepare the save again.
+- **Check**, too, that the script gives the same `P4:`, coverage and errors as
+  before, except the error about leftover header fields; if not, it is a
+  difference. `run` compares the backlog with the digest you note.
 
 P5 only says that the review is recorded. P6 still needs the user's explicit
 approval of the batch.
@@ -244,17 +220,18 @@ Findings: <n open, n of them accepted (D9); n resolved now; or 0; or out of date
 - <owner>: <in an audit, no ID — S2, orders R1: expected, observed and the minimum correction>
 Decision needed: <the question of a finding no decision accepts — sources in conflict, stories affected>
 Warnings: <notes that do not count, history included; in an audit, the gap and its owner>
-Not verified: <what, and which evidence is missing>
+Not verified: <what, and which evidence is missing; each story not inspected as older work, by ID>
 Tool failure: <what failed or stopped the save, or the file that changed (in a dry run, in Warnings), apart from the backlog; the folder kept and what the replaced version had different>
-Files: <the backlog if it was saved or § Save left it missing, cut short or, after step 6, different from the copy, or none; in a dry run, what it would write>
+Files: <the backlog if it was saved or the save left it missing, cut short or, after step 6 of the saving rule, different from the copy, or none; in a dry run, what it would write>
 Next: <one step>
 P4: <met | missing — what | not checked — out of date>, <evidence>
 P5: <met — n open findings | not met — why>; <in a dry run: what it would be>
 ```
 
 `P5:` is about the saved file. When the inspection is out of date, say that its
-review is too, leave out `Coverage:` and write `P4: not checked`, whatever § Check
-gave. When the owner of a finding is not installed, say that its correction is
+review is too, leave out `Coverage:` and write `P4: not checked`, whatever §
+Check gave. With an original set aside, also `P4: not checked`, and `P5: not
+met`. When the owner of a finding is not installed, say that its correction is
 pending.
 
 ## Result
@@ -265,7 +242,8 @@ pending.
   question carries none.
   - `status`: `skipped` in a dry run; otherwise the first that applies:
     1. `needs_input`: only the user can settle which backlog is the one of
-       record (ownership, an adopted one that does not exist).
+       record (ownership, an adopted one that does not exist), or which file is
+       the good one (an original set aside).
     2. `failed`: the script crashed, the review could not be saved, or the
        inspection is out of date, also in an audit or with nothing to save.
     3. `blocked`: no batch to review, or a source cannot be read, also in an
@@ -275,15 +253,17 @@ pending.
     6. `skipped`: nothing changed since the last review.
   - `summary`: starts with the § Close `P5:` line, then the coverage counts,
     unless the inspection is out of date.
-  - `created`: empty. `updated`: the backlog when it was saved, or when § Save
-    left it missing, cut short or, after step 6, different from the copy.
+  - `created`: empty. `updated`: the backlog when it was saved, or when the
+    save left it missing, cut short or, after `knowledge-base.md § Saving`, step 6,
+    different from the copy.
     `decisions_confirmed`: empty.
     `decisions_pending`: the question of each open finding that has one and that
     no decision accepts. `needs_user`: true with `needs_input`.
   - `blockers`: the exact gap, or the file that changed, when `blocked` or
     `failed`. `warnings`: what does not count in `open_findings`, what stayed
-    unverified, the gaps and defects of an audit with their owner, an owner that
-    is not installed, and in a dry run the file that changed.
+    unverified, each story not inspected as older work, by ID, the gaps and
+    defects of an audit with their owner, an owner that is not installed, and in
+    a dry run the file that changed.
   - `next`: with `failed` or an inspection out of date, `none`. With `blocked`, the
     owner of the gap: `breakdown`, `mvp`, `feature`, or `define` for the PRD or a
     rule that cannot be read. After a review, the owner of the first open finding no decision

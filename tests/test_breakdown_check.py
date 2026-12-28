@@ -197,7 +197,7 @@ class BreakdownCheckTest(unittest.TestCase):
         expected = ["P4: met", "H1: S1", "H2: S2, S3", "Uncovered criteria: H1 AC2, H2 AC3"]
         swaps = [("Covers: H1 AC1, H1 AC2", "Covers: H1 AC1"), ("Covers: H2 AC3", "Covers: H2")]
         self.assertEqual(self.backlog(*swaps), (expected, []))
-        # The PRD that `prd` writes is a document of record too.
+        # A PRD in .shipit/ is a document of record too.
         self.assertEqual(self.backlog(*swaps, ("../product/prd.md", "../../.shipit/product/prd.md"), **{
             "product/prd.md": None, ".shipit/product/prd.md": DOCS["product/prd.md"]}), (expected, []))
 
