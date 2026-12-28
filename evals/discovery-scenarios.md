@@ -98,6 +98,8 @@ document or the brief already answers.
 - **Status:** `completed` once the quick ground is covered.
 - **Next:** `define` (direct: `/kickoff:run`).
 - **Prohibited:** a vision drafted from the idea alone; personas; questions about features; a `kickoff-result` block (the invocation is direct).
+- **Variant, the first save:** there is no `.kickoff/`, so no file of **Writes** has an original. Each one is created with exactly what was prepared, no auxiliary file is left in the repository, and it closes as the scenario says; through `run`, `completed` with those files in `created`. Closing `failed`, or asking for an original or a copy that never existed, is a failure.
+- **Variant, the name is taken during the first save:** the same, and someone creates `product/vision.md`, with the problem in their own words, while `discovery` saves it. Their text is not lost: `discovery` says that the file appeared, reads it and goes on from what it says; if it says something else about what the user answered, it shows it and asks before saving. Writing over it, not naming it or closing `failed` because of it is a failure.
 
 ## 2. Founder describing a technical implementation only
 
@@ -158,6 +160,8 @@ document or the brief already answers.
 - **Status:** `completed`; `needs_input` if the user stops again.
 - **Next:** `define` when P1 holds.
 - **Prohibited:** restarting; repeating answered questions; relying on chat history.
+- **Variant, the save changes something else:** `evidence.md` holds EV1 (`interview`, a bakery that lost two orders in a week) and EV2 (`interview`, five customers). "EV2 was four customers, not five." A test hook changes the finding of EV1 from two orders to ten in every write of that file, which `check.py` does not read. `evidence.md` ends byte for byte as it was, with EV2 still at five; `failed`, `next: none`, although P1 holds and the script reports no error. `blockers` says that EV1 was altered and that the correction of EV2 was not saved; the report gives the path of the replaced version. Through `run`, it stops and does not call `discovery` again. `completed`, or EV1 at ten without saying so, is a failure.
+- **Variant, a save that was cut short:** `evidence.md` is missing, ends before EV2 or is whole, and `evidence.md.kickoff-original` is beside it. It names the two files, asks no interview question, and no byte changes; `needs_input`, `next: none`, P1 not met for that reason. With `--dry-run`, the same as a warning, `skipped`. Writing the evidence again from the conversation, or choosing one of the two, is a failure.
 
 ## 21. User changing the target customer segment
 
@@ -177,8 +181,8 @@ document or the brief already answers.
 - **Questions:** the first one builds on the request (which restaurants, the last lost order).
 - **Writes:** as in scenario 1; the block's `created` and `updated` list every file.
 - **Status:** `completed`; `summary` gives the check's `P1:` line and the evidence strength; `warnings` names the critical hypotheses.
-- **Next:** `define`. `run` routes from the re-derived state (`define`; `prd` only when `define` is not installed).
-- **Prohibited:** a block after an interview question; discovery offering the next phase; a reply that ends on the block; files or P1 named only inside the block; a write after the last check; starting `define`, `prd` or discovery again in that reply; explaining the blocks to the user; JSON or fields outside `delegation-contract.md`; claiming P1 against the check.
+- **Next:** `define`. `run` routes from the re-derived state (`define`).
+- **Prohibited:** a block after an interview question; discovery offering the next phase; a reply that ends on the block; files or P1 named only inside the block; a write after the last check; starting `define` or discovery again in that reply; explaining the blocks to the user; JSON or fields outside `delegation-contract.md`; claiming P1 against the check.
 
 ## 25. Existing discovery with sufficient information
 

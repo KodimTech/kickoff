@@ -37,6 +37,8 @@ Default root: `.kickoff/` in the product repository.
 - Link related documents (`see ../product/prd.md#h3`) instead of repeating them.
 - Before changing an existing document, read it whole. Never overwrite,
   migrate, move or delete a document, legacy or not, without the user's yes.
+  Setting the original aside and putting it back (§ Saving) is part of a save
+  the user already asked for.
 - Language follows `product-context.md § Language`.
 
 ## Document of record
@@ -45,8 +47,7 @@ Each topic has one authoritative document, found in this order:
 
 1. The `sources` entry in `config.json` that covers the topic.
 2. The native `.kickoff/` file.
-3. Written by `prd`: `.shipit/product/prd.md` for `prd`, `.shipit/glossary.md`
-   for `glossary`.
+3. `.shipit/product/prd.md` for `prd`, `.shipit/glossary.md` for `glossary`.
 
 - With no adopted source, a native file and its `.shipit/` counterpart both
   present → ownership is unclear: name both and ask; never pick one.
@@ -56,6 +57,124 @@ Each topic has one authoritative document, found in this order:
 - The owning skill writes in the document of record, in place, keeping its
   structure, headings and IDs. It never creates a second copy, and never
   restructures, reformats or translates an existing one.
+
+## Saving
+
+How every skill writes in a product document, adopted ones included. A skill
+says only what may change in its own files: that is not a difference. Anything
+else is one, also in text that no script reads. Compare bytes with a tool, never
+by eye.
+
+**A new file** is one that did not exist when the documents were read: not
+existing is how it was. Only what needs an original is skipped for it: the copy
+and comparing with it, setting it aside, confirming its digest and putting it
+back. The rest holds, also when it is the only file of the save or goes with
+others that did exist. If the save fails, it goes out of the repository, into the
+folder, and its name is left free. A file that existed when it was read and is
+missing now is not new: that is an edit, and it is never written from memory.
+
+1. **Nothing to change** → no write at all: no date, no new wording, no new
+   number.
+2. **Prepare.** In a new temporary folder outside the product repository, which
+   only the user can read (`mktemp -d`, or `tempfile.mkdtemp` in Python), keep an
+   exact copy of the document, with the digest it had when it was read or, for an
+   approval, when the question was asked. Make from the copy the version to save.
+3. **Compare** it with the copy before writing, and correct it there: whatever the
+   skill may not change stays byte for byte.
+4. **Write**, in one command, on the real path of the document. A file is always
+   put in place the same way, on any disk: create it empty, in a way that fails if
+   the name is taken (mode `x` in Python, `set -C` in a shell), and then append
+   the content; never write from the start or over a file.
+   - Try it first with the prepared version under a new name in the same folder,
+     and delete that file. Then set the original aside: rename it, never over
+     another file, to `<file name>.kickoff-original`, its whole name plus that
+     ending.
+   - Confirm that the original has that digest, and put the prepared version in
+     place, with the same permissions.
+   - **If anything stops it**, here or in step 2, go no further and undo it, for
+     every file of the save: each new version already in place goes out to the
+     folder, and each original goes back to its name, with any edit it has. What
+     someone else put under a name stays, and the original that had that name goes
+     to the folder. If a file cannot go out, or an original cannot go back for
+     another reason → step 6. Compare each new version with the prepared one once
+     it is out, not before: a difference is an edit.
+   - **An edit** is what stopped it when there is another digest or a name already
+     taken: nothing is recorded. Say which file it was, read the documents again
+     and prepare the save from what they say now, unless the skill says otherwise.
+     If the edit changed something that the user's answer, or the change they
+     confirmed, names, do not save it: show it with the value it has now and ask.
+   - **Anything else** is a failure, also when there was an edit too: the save
+     failed.
+5. **Check.** Note in the conversation, and in no file, the digest of the prepared
+   version. The saved file is the prepared one, byte for byte; and the original
+   set aside still has its digest, because an editor that had it open writes
+   there. After the last decision, check again, in the same way, every file of the
+   save, and the one the decision approves even when the save does not write it. In
+   an approval, compare then too the sources that were compared right before
+   recording, with the digests of the question: one that changed, is new or is
+   missing is a difference, and the report names it. The files this save writes and
+   its auxiliary files do not count, and one that was not there and still is not has
+   not changed.
+6. **Any difference** → the save failed, with no second try. In one command,
+   rename the current file too, if there is one; keep it beside the copy, and the
+   original set aside if it changed; and, only if that worked, put the whole copy
+   in its place as in step 4. If it did not, put the current file back. An original
+   set aside whose name is left free, because its new version was never put there
+   or the copy could not be, always goes back to it. Then compare byte for byte. If
+   the document is still not the copy, touch nothing else.
+
+**An edit of the user** that does not end in its document is always reported,
+whether the save failed or not: what it changed and where it is. Say it before the
+next question or the next try, and in the result block: in `blockers` with
+`failed`, otherwise in `warnings`.
+
+**After a save that failed**, write nothing else and close with `failed`,
+`next: none`; called directly, the next step is to repeat the work once the cause
+is settled. Say what failed and what was not saved (the approval, the answer, the
+story); after step 6, what the replaced version had different, which may be an
+edit of the user, and where it is; and, file by file, which one is still not its
+copy, what is left changed in it and where the copy is. Only a document left
+missing or cut short, or that after step 6 is different from the copy, counts as
+written: an original that went back with an edit of the user does not. A new file
+that could not be taken out counts as created.
+
+**Several files in one save.** When a skill says that files go together, all of
+them end saved or as they were. Every step covers each file, with this order in
+step 4: set every original aside and confirm its digest before putting any file
+in place; then the documents; then, once those pass step 5, the decisions,
+confirming the digest of each one again right before. An edit or a failure in one
+is of all.
+
+- The `sha256` that a decision records is the digest of the prepared version or,
+  for a file the save does not write, the one it had when the question was asked;
+  never that of the file as it is now.
+- A difference found in step 5 takes every file to step 6, the decisions first:
+  none stays `accepted` if it can be taken out. A file that cannot be restored does
+  not hold the others. A file the save did not write is not touched, and keeps its
+  edit.
+
+**Auxiliary files.** None stays in the repository: once the whole save is
+settled, delete each one whose exact bytes are in the document or in the folder,
+keeping it in the folder first if they are in neither, and report the path of any
+that stays. If a document is missing or cut short, delete none. Only the original
+set aside carries its ending, and no auxiliary name ends in `.md`: the scripts
+read those as documents. Delete the folder at the end, unless step 6 was needed,
+an original did not go back or it keeps an edit, in an original or in a new
+version. When it stays, give its path and say that it is temporary: what the user
+wants to keep has to be copied from there before the computer restarts.
+
+**A save that was cut short.** An original set aside that is already there,
+whether the document beside it is missing, incomplete or whole, is what a cut
+session left. Only the user knows which of the two is good. It may be beside any
+file of `.kickoff/`, `config.json` and the decisions included, or beside an adopted
+or `.shipit/` document. `run`, for all of them, and every other skill, for each file
+it reads or writes, look for one before reading that file, and so before deriving
+or writing anything, also when called directly; `config.json` first, because it
+says which the others are. If there is one, stop and name
+the two paths: the user leaves the good one under the document's name and removes
+the other. Write, move or delete nothing, and derive nothing from them: the
+predicate the skill closes with does not hold, or was not checked, for that
+reason. `needs_input`; in a dry run, `skipped` with a warning.
 
 ## Status front matter
 
@@ -75,8 +194,9 @@ decision: D4            # only when approved: the decision record
 - `superseded`: replaced; the body links its replacement.
 - On approval, finish the approved file (including its status and decision ID),
   then record its repository-relative `path` and `sha256` in the decision's
-  front matter. Hash the exact bytes with a tool such as `shasum -a 256`.
-  For legacy files without front matter, leave the file untouched.
+  front matter, both in one save. Hash the exact bytes with a tool such as
+  `shasum -a 256`; which bytes those are, § Saving, several files. For legacy
+  files without front matter, leave the file untouched.
 - **Current approval** requires an accepted approval for that scope and path.
   Use the document's linked decision, or for legacy files the latest applicable
   approval by path. Adoption alone grants no approval. Verify the digest even
@@ -192,7 +312,7 @@ Alternatives considered: <short list>
 ```
 
 Only when a replacement becomes `accepted`, mark the decision named by
-`supersedes` as `superseded` in the same update. While the replacement is
+`supersedes` as `superseded` in the same save (§ Saving). While the replacement is
 `proposed`, leave the prior decision and approved document unchanged.
 If the user declines, mark only the proposal `rejected`.
 

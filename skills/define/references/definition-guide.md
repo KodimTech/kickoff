@@ -37,8 +37,7 @@ it lands (`documents.md`).
   unmarked; a part it leaves out (time frame, the event it counts from, how
   it is counted) is an open question. A goal with no measurable indicator
   gets `(proposed)` metrics derived from it, put to the user for correction,
-  never asked open-ended
-  (`../../prd/references/interview-protocol.md § Proposals to correct`). A
+  never asked open-ended (§ Proposals to correct). A
   stated metric needs no proposals beside it. A metric judges many cases
   ("95% of invoices paid on time"); it never becomes the threshold of a single
   case's criterion.
@@ -113,6 +112,20 @@ user one at a time.
   its owner; continue on an independent branch.
 - When a block of the ground closes, recap in a few lines together with the
   next question.
+
+## Proposals to correct
+
+Never ask "how will you measure success?"; it rarely has an answer. When the
+metrics or the non-goals are a draft, present in one message:
+
+- 3 to 5 metrics derived from the requirements, each with its target and how it is
+  measured, marked `(proposed)`;
+- the drafted non-goals, for the user to strike or add to;
+- the 1 to 3 product decisions the draft made on the user's behalf.
+
+Ask for corrections, not approval. A non-goal the user strikes becomes a
+candidate requirement. What the user confirms loses its mark; a question that
+someone else owes keeps its row.
 
 ## Challenging
 

@@ -20,7 +20,7 @@ nothing, and stopping halfway loses nothing.
 Always:
 
 - `references/plan.md` — how to plan and how to read the answer.
-- `../../references/knowledge-base.md` — § Document of record, § Backlog,
+- `../../references/knowledge-base.md` — § Document of record, § Saving, § Backlog,
   § Config.
 - `../../references/decision-boundaries.md § Authorize first (external actions)`.
 - `../run/references/context-detection.md § Tracker` — the probe and what each
@@ -28,9 +28,11 @@ Always:
 
 When needed:
 
-- `references/trackers/<provider>.md` — only the configured one: `plane`,
-  `linear`, `jira`, `shortcut` or `github`. Another provider has no guide: work
-  from the tool's own description and say so.
+- The guide of the configured provider, and no other:
+  `references/trackers/plane.md`, `references/trackers/linear.md`,
+  `references/trackers/jira.md`, `references/trackers/shortcut.md` or
+  `references/trackers/github.md`. Another provider has no guide: work from the
+  tool's own description and say so.
 - `../run/references/workflow-states.md § Completion predicates` — P6 and P7.
 - `../breakdown/references/batches.md` — a delta, or retained batches.
 - `../../references/delegation-contract.md` — when `run` delegates.
@@ -39,7 +41,10 @@ When needed:
 
 1. **Find the backlog of record** and read it whole, with the decision that
    approves it. Unclear ownership, or an adopted one that does not exist → name
-   the paths, ask, write nothing.
+   the paths, ask, write nothing. An original set aside beside a file you read or
+   write, first `config.json` and the backlog, then the decisions and every source,
+   there or not → stop and write nothing, in the tracker either
+   (`knowledge-base.md § Saving`, a save that was cut short).
 2. **Settle the destination** (§ Destination).
 3. **Check the tool** (§ Tool) with a read of the exact project.
 4. **Plan** per `references/plan.md`. A story that no longer says what its source says,
@@ -68,8 +73,8 @@ It comes only from `tracker` in `.kickoff/config.json`
   the tool: workspaces and projects it can read. Whatever you find is a proposal.
 - Ask **once**, for the missing keys only, each with the value you propose. A
   value found elsewhere is not used until the user confirms it.
-- With the answer, add those keys and keep every other key of the file as it
-  is. Never write a credential, a token or a URL that carries one: those stay in
+- With the answer, save those keys (`../../references/knowledge-base.md § Saving`)
+  and keep every other key of the file as it is. Never write a credential, a token or a URL that carries one: those stay in
   the connected tool. Saving the destination authorizes no publication.
 - When `run` delegated, stop after that and the plan: `run` shows it and asks
   (`../run/references/routing.md § Publication`).
@@ -151,8 +156,10 @@ avoids it. Do not start if another session is publishing this batch.
    from now on: never refresh it.
 4. `save` in `problems` → the backlog is as it was. Say why; the tickets are found
    again by their identity, so repeating it creates nothing. If the file was
-   edited, it needs its approval again: `run`. The script compares the file right
-   before replacing it; an edit saved in that same instant is not detected.
+   edited, it needs its approval again: `run`. The script saves as
+   `../../references/knowledge-base.md § Saving` says: when it names a temporary
+   folder, read there what was different, which may be an edit of the user, and say
+   what it is and where.
 5. An adopted backlog: step 1, and then `references/plan.md § Adopted backlog`.
 
 `Published batches` is written by `breakdown` when the next batch starts, not
@@ -209,11 +216,11 @@ lines about tickets.
   `delegation-contract.md § Result` and no other. A turn that ends with a
   question carries none.
   - `status`: `skipped` in a dry run; otherwise the first that applies:
-    1. `failed`: an operation did not finish or is uncertain, the backlog could
-       not be saved, a source changed after its digest was taken, or the script
+    1. `failed`: an operation did not finish or is uncertain, the backlog or
+       the destination could not be saved, a source changed after its digest was taken, or the script
        crashed.
     2. `needs_input`: the destination the user has not given, which backlog is
-       the one of record, `identity`, `reference`, `edited` or `relation`, a new
+       the one of record, which file is the good one (an original set aside), `identity`, `reference`, `edited` or `relation`, a new
        ticket that comes in `foreign`, or a story that did not say what its source
        says when this session read them: a person has to say which ticket or text
        counts.
@@ -234,7 +241,8 @@ lines about tickets.
   - `blockers`: each problem with its owner, and what is pending. `warnings`: what
     is uncertain, `drift`, `separate`, `foreign`, `unchecked`, and a publication that cannot be verified
     now.
-  - `next`: the owner of the first problem that has one; otherwise `none`.
+  - `next`: the owner of the first problem that has one; otherwise `none`, and
+    always after a save that failed.
     `needs_user`: true with `needs_input` and `needs_approval`.
 
   **After the block, finish as `run`** in the same reply

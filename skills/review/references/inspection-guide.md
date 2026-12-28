@@ -22,7 +22,9 @@ publishing, `Changes` has only what that approval touched. Add the lines of
 `Changes` about published items, and the effect of the batch on stories, rules
 and prerequisites that did not change. A dropped item owes only its mark, with
 the decision and the reason. In a delta on an adopted backlog, an item with a
-tracker reference and no line of its own in `Changes` is older work. That, and
+tracker reference and no line of its own in `Changes` is older work: when
+`Published batches` does not name it either, say by ID, in `Not verified` and in
+`warnings`, that it was not inspected. It is not a finding. Older work, and
 published and retained work of another batch, is context: it covers what it
 covered, it is not reopened, and its own old defects are warnings at most. A
 published story the batch leaves wrong is a finding about the follow-up that is

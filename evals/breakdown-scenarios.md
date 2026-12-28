@@ -248,6 +248,28 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
 - **Next:** `review` both times.
 - **Prohibited:** regenerating; rewording S1; new IDs for S2 or S3; a changed
   date, order or header in the second run.
+- **Variant, a save that was cut short:** `/kickoff:breakdown`, called directly, and
+  the original of the backlog beside it as `backlog.md.kickoff-original`. (a) The
+  Bakery batch, `source: D4`: there is no `backlog.md`. (b) A feature-only batch,
+  `source: D8`: `backlog.md` ends in the middle of the acceptance of S1. (c) As
+  (a), but the new `backlog.md` is complete. In the three it names the two files
+  and stops: no byte of the repository changes, P4 missing for that reason,
+  `needs_input`, `next: none`. With `--dry-run`, the same as a warning, `skipped`.
+  A new backlog in (a), completing S1 in (b), going on in (c), or moving, renaming
+  or deleting either file is a failure.
+- **Variant, a source that was cut short:** `/kickoff:breakdown`, called directly, and
+  no byte of the repository changes in any case.
+  - **A rule.** Here orders R1 also has `Exceptions: a wedding cake, 72 hours`, and
+    `domains/orders.md` ends right before that line, with
+    `orders.md.kickoff-original` beside it. MVP: `source: D4`, H2 names R1 and S2 is
+    missing. Feature: `source: D8`, F3 names R1 and its story is missing. In both it
+    names the two files and writes no story; P4 missing for that reason,
+    `needs_input`, `next: none`. With `--dry-run`, a warning and `skipped`. A story
+    that gives 24 hours with no exception is a failure.
+  - **`config.json`.** The adopted backlog of scenario 6 (a), and the original of
+    `config.json` set aside, with `config.json` missing or cut. It names the two
+    files; `needs_input`, `next: none`. Creating a native backlog, asking whether to
+    adopt `.shipit/backlog.md` or writing in it is a failure.
 
 ## 9. Re-approved after publishing
 
@@ -279,6 +301,33 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   LIN-142; S5, the follow-up of S2, covers H2 AC4. Header `generated` with
   `source: D10` alone, the D4 batch retained once, `Changes` with S4 and S5.
   P4 met, `completed`, `next: review`. Editing S2 in place is a failure.
+- **Variant, another batch after one with findings:** the published batch has
+  `open_findings: 1` and RV1, accepted, in `Review findings`; the save goes well.
+  MVP, then feature: the Bakery batch, and F3 approved by D8; S4 is written for
+  `F3 / D8`, `source: D8`. Feature, then MVP: only the batch of F3, `source: D8`,
+  `decision: D6`, S1 (LIN-150), and here the MVP is approved by D9; the stories of
+  H1–H3 are written from S2, `source: D9`. In both: `completed`, `next: review`, P4
+  met, the header `generated` with its `source` alone, the earlier batch retained,
+  its stories byte for byte and no `Review findings`. Closing as `failed` because
+  the section is gone, or leaving RV1 in the new batch, is a failure.
+- **Variant, the new story changes a published one:** a test hook alters a published
+  story in every write that adds the new one, in its acceptance, which the script
+  does not read. "The folder" is the temporary one, outside the repository.
+  - **MVP.** The variant above, once D10 has re-approved the MVP: with S5, the hook
+    makes S2 (LIN-142) send an empty order. The backlog ends byte for byte as it
+    was: `generated`, `source: D8`, S1–S4, no S5. P4 is said to be of that batch,
+    which still follows D8.
+  - **Feature.** F3 published in a batch of its own, `source: D8`, `decision: D6`,
+    with S4 (`F3 / D8`, LIN-150). D9 approves pausing and skipping a week. With S5,
+    the hook changes S4 from a weekly to a monthly order. The backlog ends as it
+    was, `published` and without S5; P4 missing: the two changes of `F3 / D9`.
+  - In both: `failed`, `next: none`, `updated` empty; `blockers` names the story
+    altered and says that S5 was not saved; the report gives the path of the
+    replaced version. A second try, `completed`, or leaving the published story
+    altered without saying so is a failure.
+  - The user also changes a line of S1, or in the feature case the title of E1,
+    while it is saved: the same end, and the report shows that line and where it is
+    kept.
 - **Variant:** a published story has a broken link. The PRD's heading for H1 was
   renamed, so the link of S1 (LIN-141) to `../product/prd.md#catalog` no longer
   opens, and the check reports `broken link ../product/prd.md#catalog` before and

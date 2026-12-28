@@ -11,7 +11,7 @@ spec.loader.exec_module(base)
 
 
 class PublishSkillTest(base.SkillChecks, unittest.TestCase):
-    name, scenarios = "publish", 20
+    name, scenarios = "publish", range(1, 21)
     fields = ("Context", "Tracker", "Writes", "Local", "P7", "Status", "Next", "Prohibited")
 
     def test_run_routes_to_an_installed_skill(self):

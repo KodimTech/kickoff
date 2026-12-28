@@ -14,6 +14,12 @@ for the phase being evaluated.
    code present (source files, or a manifest such as `package.json`, `Gemfile`,
    `pyproject.toml`, `go.mod`), git history present, `AGENTS.md`, `CLAUDE.md`,
    `README.md`.
+   Look also for an original set aside (`../../../references/knowledge-base.md §
+   Saving`) beside every file of `.kickoff/`, first `config.json`, and beside every
+   adopted and `.shipit/` document, whether the file is there or not. One is
+   enough to stop, whatever was asked and also in a dry run: name it and its
+   document, derive no state, delegate nothing and write nothing. A missing or
+   incomplete document is then not a gap that its skill has to fill.
 2. **Agent instructions** — `AGENTS.md`, `CLAUDE.md`: only for documentation
    language, documentation paths and tracker conventions.
 3. **Knowledge base** — `.kickoff/config.json`, then the front matter (first
@@ -31,7 +37,7 @@ for the phase being evaluated.
 
 | Location | Usually holds |
 | --- | --- |
-| `.shipit/product/prd.md`, `.shipit/product/mvp.md` | PRD with `H…` and MVP cut (`prd` writes the PRD here; `define` continues it) |
+| `.shipit/product/prd.md`, `.shipit/product/mvp.md` | PRD with `H…` and MVP cut (`define` continues this PRD in place) |
 | `.shipit/glossary.md`, `.shipit/backlog.md` | Glossary, backlog |
 | `.konstruct/` | Engineering contract; product facts only as inferred evidence |
 | `docs/product/`, `docs/business/`, `docs/prd*`, `docs/requirements*` | PRD, business rules |

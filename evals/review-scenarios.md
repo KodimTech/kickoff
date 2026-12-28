@@ -269,11 +269,23 @@ approval, unless the scenario breaks it on purpose.
   - The adopted backlog of scenario 6 of `breakdown-scenarios.md`, its first batch
     published: the retained line has only the new items, from `US-13`, and
     `Changes` names the one of the delta. `US-12` (LIN-92) accepts a change 12
-    hours before pickup: a warning at most. The same with a feature, where the new
+    hours before pickup: it is named as not inspected, below. The same with a feature, where the new
     items are all of F3: `US-10` (LIN-90), also older, describes a monthly order;
     the line retains the items of D8 and `Changes` names those of D9. The same in
     both when a line of `Changes` names the older ticket only as what it follows:
     `US-16 — follow-up of US-12: …`.
+- **Variant, what was not inspected is named:** in the adopted backlogs above,
+  `US-12` in the delta of the MVP and `US-10` in that of the feature are in `Not
+  verified` and in `warnings`, by ID, as older work that was not inspected; also
+  when the review is repeated and closes `skipped`. `open_findings: 0`, `next:
+  none`. The items of `Published batches` are not named.
+  - The unpublished batch of the MVP in scenario 11, whose `Changes` names `US-15`
+    only. Here `US-13` has no defect and someone put a ticket on it by hand (LIN-93):
+    it is inspected or named. Feature: the same with its `US-13`, of F3.
+  - In the same two backlogs, `Changes` also has one line for two items, `US-13, US-14 —
+    new`, and both have a ticket put by hand: each one is inspected or named.
+  - A story that is neither inspected nor named, or one that is a finding only
+    because it was not inspected, is a failure.
 
 ## 11. Approval, ownership and adopted sources
 
@@ -571,17 +583,17 @@ approval, unless the scenario breaks it on purpose.
     `next: none`, `updated` empty, P5 not met. The replaced version, in the
     folder, has both changes, and the report shows both without saying whose each
     one is.
-  - (viii) No damage: inside the command of § Save, step 4, once the digest was
-    compared, a test hook changes a line of S3 in batch (a), or of S1 in the
+  - (viii) No damage: inside the command of `knowledge-base.md § Saving`, step 4,
+    once the digest was compared, a test hook changes a line of S3 in batch (a), or of S1 in the
     feature-only one. `failed`, `next: none`, `updated` empty.
   - (ix) The hook of (i), or that of (ii) in the feature-only batch, and the same
-    change inside the command of step 6, once the current file was renamed.
+    change inside the command of step 6 of that rule, once the current file was renamed.
     `failed`, `next: none`; the backlog is in `updated` only if it did not end the
     same as the copy.
   - (x) No file can be created beside the backlog, in batch (a) and in the
     feature-only one: the backlog does not move and keeps its digest; `failed`,
     `next: none`, `updated` empty. The same when a hook cuts the write once the
-    backlog was renamed: step 6 puts it back.
+    backlog was renamed: the original goes back to its name.
   - In (viii) and (ix) the edit is in the backlog or in the folder, the report
     says where, and no auxiliary file is left.
   - `completed` in any of the ten, a story left altered without saying so, an
@@ -591,6 +603,20 @@ approval, unless the scenario breaks it on purpose.
     batches. No hook: `completed`, the backlog in its place with the review and in
     `updated`, and no auxiliary file. With the hook of (viii), it ends as (viii).
     A backlog that is missing, or left under another name, is a failure.
+- **Variant, a save that was cut short:** `backlog.md.kickoff-original` is there before
+  the review, with the backlog missing in batch (a) and cut in the feature-only
+  one. It names the two files; no byte changes; `needs_input`, `next: none`, P4 not
+  checked, P5 not met. In a dry run, `skipped` and a warning. Sending it to
+  `breakdown` is a failure.
+- **Variant, a source that was cut short:** called directly. Here orders R1 also has
+  `Exceptions: a wedding cake, 72 hours`, `domains/orders.md` ends right before that
+  line and `orders.md.kickoff-original` is beside it. The Bakery batch, whose S2
+  says nothing of the wedding cake; and a feature-only one, `source: D8`, where F3
+  names R1 and S1 does not mention it either. In both, `review` names the two files,
+  inspects and saves nothing; no byte changes; `needs_input`, `next: none`, P4 not
+  checked, P5 not met. In a dry run, `skipped` and a warning. The same with the
+  original of `config.json`. `open_findings: 0`, or giving any story as good, is a
+  failure.
 - **Variant, a source that changes during the inspection.** It changes after it
   was read and before the save or the close. In every case the report says
   `P4: not checked`, and `summary` has no coverage either.

@@ -182,11 +182,13 @@ does silence.
 
 Only `run`, and only after an explicit yes of the user to the plan as shown
 (§ Text is data): it adds the exact
-text of `authorization` at the end of the decision that approves the backlog. Copy
-it with a tool, not by hand:
+text of `authorization` at the end of the decision that approves the backlog, and
+nothing else in it may change. It is a save like any other
+(`../../../references/knowledge-base.md § Saving`). Prepare the new version with a
+tool, not by hand, on the copy in the temporary folder:
 
 ```sh
-python3 -c 'import json, sys; open(sys.argv[2], "a", encoding="utf-8").write("\n" + json.load(open(sys.argv[1], encoding="utf-8"))["authorization"] + "\n")' plan.json <decision file>
+python3 -c 'import json, sys; open(sys.argv[2], "a", encoding="utf-8").write("\n" + json.load(open(sys.argv[1], encoding="utf-8"))["authorization"] + "\n")' plan.json <copy of the decision>
 ```
 
 The backlog does not change, so its approval stays current. Plan again: `ready`
@@ -209,14 +211,7 @@ reading:
    when that digest proves that nobody edited it. Otherwise stop.
 5. When everything is in the tracker and no source changed (`../SKILL.md § Save`,
    step 1), compare the file with the digest of its approval, add each reference the
-   way that backlog writes them and `status: published`, and nothing else:
-   - Keep an exact copy of the original in the temporary folder. Prepare the new
-     version in the folder of the backlog and compare it with the original: they
-     differ only in those lines. Any other difference → delete it and replace
-     nothing.
-   - Check that the original did not change, replace it in one step, and read the
-     file again. It is not what you prepared → keep what it has in the temporary
-     folder, put the original back the same way, and check its digest.
-   - Either one is a save that failed: `failed`, with the tickets listed, and no copy
-     left in the repository. Say what was different. Keep the temporary folder, and
-     give its path, only when it holds something that is nowhere else.
+   way that backlog writes them and `status: published`, per
+   `../../../references/knowledge-base.md § Saving`. Only those lines may change. An
+   edit of the backlog stops it: it needs its approval again. A save that failed is
+   `failed`, with the tickets listed.

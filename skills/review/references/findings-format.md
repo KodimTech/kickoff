@@ -36,7 +36,7 @@ Closes when: an acceptance case proves both results of H5 AC2.
 
 Affects: S8, S5
 Expected: S8 shows the cart, which S7 delivers.
-Observed: S8 depends on S5, the order history.
+Observed: S8 depends on S5, which creates the account.
 Impact: S8 waits for work it does not use.
 Correction: make S8 depend on S7 instead of S5.
 Owner: breakdown

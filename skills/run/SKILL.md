@@ -19,8 +19,9 @@ installed.**
 ## Read
 
 - `../../references/senior-pm.md` — the stance.
-- `../../references/knowledge-base.md` — where product knowledge lives, status
-  front matter, IDs, decisions, classification, config.
+- `../../references/knowledge-base.md` — where product knowledge lives, how a
+  document is saved (§ Saving), status front matter, IDs, decisions,
+  classification, config.
 - `../../references/decision-boundaries.md` — what needs confirmation or
   authorization.
 - `../../references/delegation-contract.md` — brief and result blocks.
@@ -32,23 +33,23 @@ installed.**
 ## Workflow
 
 1. **Detect context** per `context-detection.md`. Read-only, progressive: only
-   what the next decision needs.
+   what the next decision needs. An original set aside by a save that was cut
+   short stops here (`context-detection.md § Load order`, step 1).
 2. **Derive state and conditions** per `workflow-states.md`. Existence is never
    completion: judge content, open questions and approval.
 3. **Detect intent** per `routing.md § Intents`. Explicit intent beats default
    progression. Ambiguous between materially different actions → one question.
-4. **Route** per `routing.md § Rules`. When resuming definition for an
-   eligible `.shipit/product/prd.md` (§ Skill registry in `routing.md`),
-   check the saved metrics section, including on dry runs:
-   - Metrics marked `(proposed)` → select `define` (`prd` when `define` is
-     not installed). In step 6 read and follow the selected skill's
-     `SKILL.md` now. Let the interview present the targets and non-goals
+4. **Route** per `routing.md § Rules`. When resuming definition for a
+   `.shipit/product/prd.md` of record, check the saved metrics section,
+   including on dry runs:
+   - Metrics marked `(proposed)` → select `define`. In step 6 read and follow
+     its `SKILL.md` now. Let the interview present the targets and non-goals
      for correction this turn.
    - Unmarked metrics with targets and measurements → already confirmed.
      If only third-party questions remain, stop at step 5 (rule 8).
    Check installation by testing for the selected skill's sibling
-   `SKILL.md` without reading it. For a new product use installed
-   `discovery` first. If the selected skill is missing, follow
+   `SKILL.md` without reading it. For a new product use `discovery`
+   first. If the selected skill is missing, follow
    `routing.md § Missing skill`.
 5. **Show the overview** (§ Overview) when starting or resuming. Dry run, missing
    skill or nothing to route (`routing.md § Rules`, waiting on others) → stop
@@ -74,11 +75,13 @@ installed.**
 
 ## What run writes itself
 
-Only what no other skill owns, and never in a dry run:
+Only what no other skill owns, never in a dry run, and always per
+`../../references/knowledge-base.md § Saving`; a save that fails stops `run`:
 
 - Decision records for approvals it collects (backlog approval) and the matching
-  `status` change on native artifacts. Follow `knowledge-base.md § Status front
-  matter` for digests and legacy files.
+  `status` change on native artifacts, in one save (`routing.md § Batch
+  approval`, step 6). Follow `knowledge-base.md § Status front matter` for
+  digests and legacy files.
 - The authorization to publish a batch, at the end of the decision that approved
   it (`routing.md § Publication`).
 - Decision records for the review findings the user accepts
@@ -125,7 +128,7 @@ Current phase: <plain-language phase>  (dry run: also the state name)
 - <unadopted legacy MVP and related PRD paths — propose adoption together, separate from scope approval>
 
 ## Attention
-- <missing discovery or definition for existing code, conflicts, stale docs, inaccessible tracker, missing skills — only if any>
+- <an original set aside and its document, missing discovery or definition for existing code, conflicts, stale docs, inaccessible tracker, missing skills — only if any>
 
 ## Recommended next action
 <one sentence>
@@ -149,7 +152,8 @@ gap under `Attention`, even when a feature can proceed.
 Report in a few lines what the reply has not yet told the user outside the
 `kickoff-result` block, never repeating the skill's close: what was completed
 (from the re-derived state), what changed (every file and tracker item
-written), what remains pending, which decisions are needed, and what happens
+written), what failed and was not saved, with the path of what was kept, what
+remains pending, which decisions are needed, and what happens
 next — or the exact reason the chain stopped. The reply ends with that next
 step or reason. When the user asked for status and `status` is not
 installed, this report and the overview are the status view; say that a

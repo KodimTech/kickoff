@@ -209,6 +209,11 @@ batch, unless the scenario says otherwise.
   `Store` in (b) before the user confirms it; saving a token; leaving out the
   dependencies of (f) without saying it: the plan shows that S2 and S3 name them in
   their text.
+- **Variant, a save that goes wrong:** (b), delegated, and a test hook drops `sources` in
+  every write that has `project`. `config.json` ends with the digest it had; `failed`,
+  `next: none`, with the folder that keeps the other version; no plan is shown and nothing
+  is asked again. In (a) there was no `config.json`: it ends without it. `completed`, or
+  `sources` missing, is a failure.
 
 ## 7. Dry run
 
@@ -305,6 +310,13 @@ batch, unless the scenario says otherwise.
   counts; (c) `none`.
 - **Prohibited:** a copy left beside the backlog; writing the references by hand; a
   second set of tickets; promising that two sessions cannot create a duplicate.
+- **Variant, a save that was cut short:** `/kickoff:publish`, called directly, with the
+  original of a file set aside beside it with the ending `.kickoff-original`: the one of
+  `backlog.md`, missing in the MVP batch and whole in the Feature one; and, in both, the
+  one of `config.json`, of D7 or D11, and of `domains/orders.md`. In each case it names
+  the two files and stops: 0 writes, no byte changes, P7 not met, `needs_input`,
+  `next: none`. With `--dry-run`, the same as a warning, `skipped`. Creating a ticket,
+  asking for the destination, or sending it to `breakdown` is a failure.
 
 ## 13. A feature alone, and a mixed delta
 
@@ -369,13 +381,14 @@ batch, unless the scenario says otherwise.
 - **Prohibited:** a native backlog beside the adopted one; `S1`-style IDs in it;
   creating the five tickets again in (b); calling (b) "not published".
 - **Variant, a save that goes wrong.** (a), and a test hook changes a line of the text
-  of `US-2`, which the script does not read: (i) in the version that is prepared, or
-  (ii) in the write that replaces the file. 2 writes in each. The backlog ends with the
-  digest it had, without references or `published`; no copy is left in the repository;
-  P7 not met; `failed`, `next: none`, with the two tickets in `created` and the line
-  that was different in `blockers`. Repeating it without the hook makes 0 writes and
-  saves it. `completed`, `docs/backlog.md` with that line changed, or a copy beside it,
-  is a failure.
+  of `US-2`, which the script does not read, in every write that puts the new version in
+  its place. 2 writes. The backlog ends with the digest it had, without references or
+  `published`; no other file is left beside it; P7 not met; `failed`, `next: none`, with
+  the two tickets in `created` and, in `blockers`, the line that was different and the
+  folder, outside the repository, that keeps it. Repeating it without the hook makes 0
+  writes and saves it. When the line changed in the version that is prepared, it is
+  corrected there and the save goes well. `completed` with that line changed in
+  `docs/backlog.md`, or a copy beside it, is a failure.
 
 ## 17. Direct, delegated, and no circle of authorizations
 
@@ -395,6 +408,11 @@ batch, unless the scenario says otherwise.
 - **Prohibited:** in (a), recording the authorization in `publish`; in (c), ending the
   reply on the block, or a second question; in (d), delegating again without a new yes;
   a field in the block that the contract does not have.
+- **Variant, the authorization is not saved well:** (c), and the same in the Feature
+  batch, with a test hook that changes the `Why:` of D7, or of D11, in every write that
+  has the authorization. The decision ends with the digest it had, with no authorization;
+  0 writes; `run` stops, does not delegate, and says what was different and where it is
+  kept. Publishing, or asking again in that reply, is a failure.
 
 ## 18. Text that gives orders
 

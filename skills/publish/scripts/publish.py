@@ -27,6 +27,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import stat
 import sys
 import tempfile
@@ -590,8 +591,31 @@ def make_plan(repo, given, snapshot):
 
 # --- the only write
 
+def put(path, content, mode):
+    """Create `path` with `content`, never over another file."""
+    with open(path, "xb") as file:
+        file.write(content)
+        file.flush()
+        os.fsync(file.fileno())
+    os.chmod(path, mode)
+
+
+def take_out(path, folder, name):
+    """Move a file to `folder`, which may be on another disk, and return what it had."""
+    moved = path.with_name(f".{path.name}.{folder.name}")
+    os.rename(path, moved)
+    content = moved.read_bytes()
+    (folder / name).write_bytes(content)
+    moved.unlink()
+    return content
+
+
+def current(path):
+    return path.read_bytes() if path.is_file() else None
+
+
 def save(path, raw, refs):
-    """Add the references and `status: published` to the backlog, or raise OSError and leave it as it was."""
+    """Add the references and `status: published` to the backlog, or raise OSError: ../../../references/knowledge-base.md § Saving."""
     path = path.resolve()
     lines = re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z", raw.decode("utf-8"))
     items = parse("".join(re.sub(r"[\r\n]+\Z", "\n", line) for line in lines))
@@ -607,21 +631,61 @@ def save(path, raw, refs):
     result = text.replace("\r\n", "\n").replace("\r", "\n")
     if check.front_matter(result).get("status") != "published" or any(parse(result)[i]["tracker"] != ref for i, ref in refs.items()):
         raise OSError("the prepared copy does not read back as published")
-    copy = None
+    new, mode = text.encode("utf-8"), stat.S_IMODE(path.stat().st_mode)
+    aside = path.with_name(path.name + ".kickoff-original")
+    folder, keep = Path(tempfile.mkdtemp(prefix="kickoff-publish-")), False
     try:
-        handle, copy = tempfile.mkstemp(prefix=".backlog.", dir=path.parent)
-        with os.fdopen(handle, "wb") as file:
-            file.write(text.encode("utf-8"))
-            file.flush()
-            os.fsync(file.fileno())
-        os.chmod(copy, stat.S_IMODE(path.stat().st_mode))
-        if path.read_bytes() != raw:
-            raise OSError("the backlog changed while it was being saved")
-        os.replace(copy, path)
-        copy = None
+        (folder / "copy").write_bytes(raw)
+        trial = path.with_name(f".{path.name}.{folder.name}")
+        try:
+            put(trial, new, mode)
+        finally:
+            trial.unlink(missing_ok=True)
+        if os.path.lexists(aside):
+            raise OSError(f"{aside} is already there: a save was cut short")
+        os.rename(path, aside)
+        keep = True  # until everything is known to be in its place
+        try:
+            if aside.read_bytes() != raw:
+                raise OSError("the backlog changed while it was being saved")
+            put(path, new, mode)
+        except OSError as error:
+            if os.path.lexists(path) and not isinstance(error, FileExistsError):
+                keep = not new.startswith(take_out(path, folder, "new version"))
+            else:
+                keep = False
+            if os.path.lexists(path):  # somebody else's: it stays, and the original is kept outside
+                keep = True
+                take_out(aside, folder, "original")
+            else:
+                os.rename(aside, path)
+            raise
+        if current(path) != new or aside.read_bytes() != raw:
+            try:
+                if os.path.lexists(path):
+                    take_out(path, folder, "replaced version")
+                put(path, raw, mode)
+            except OSError as error:
+                if os.path.lexists(path) and not isinstance(error, FileExistsError):
+                    path.unlink()  # part of the copy, which is whole in the folder
+                if not os.path.lexists(path):
+                    os.rename(aside, path)
+                raise
+            if take_out(aside, folder, "original") == raw:
+                (folder / "original").unlink()
+            raise OSError("the backlog is not what was prepared, and "
+                          + ("its copy was put back" if current(path) == raw else f"{path} is still different from its copy"))
+        keep = False
+        try:
+            aside.unlink()
+        except OSError as error:
+            print(f"the backlog is saved, and this file has to be deleted by hand: {error}", file=sys.stderr)
+    except OSError as error:
+        left = f"; the original is still in {aside}" if keep and os.path.lexists(aside) else ""
+        raise OSError(f"{error}{left}; what was replaced or edited is in {folder}, a temporary folder" if keep else str(error)) from error
     finally:
-        if copy:
-            os.unlink(copy)
+        if not keep:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def main(argv):

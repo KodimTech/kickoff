@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import shutil
 import stat
 import tempfile
 import unittest
@@ -771,6 +772,85 @@ class LocalSaveTest(PublishCase):
         self.assertEqual(self.backlog.read_bytes(), edited)
         self.assertEqual((result["saved"], self.problems(result)), (False, [("save", None, None)]))
         self.assertEqual([p.name for p in self.backlog.parent.iterdir()], ["backlog.md"])
+
+    def hooked(self, tracker, hook):
+        """`finish` with `hook(path)` run after each file it syncs; the problem it reports."""
+        def after(path, content, mode, put=self.publish.put):
+            put(path, content, mode)
+            hook(path)
+        with mock.patch.object(self.publish, "put", after):
+            result = self.finish(tracker)
+        self.assertEqual((result["saved"], self.problems(result)), (False, [("save", None, None)]))
+        detail = result["problems"][0]["detail"]
+        found = re.search(r"is in (\S+), a temporary folder", detail)
+        if found:
+            self.addCleanup(shutil.rmtree, found[1])
+        self.assertEqual([p.name for p in self.backlog.parent.iterdir()], ["backlog.md"])
+        return {p.name: p.read_bytes() for p in Path(found[1]).iterdir()} if found else None
+
+    def test_a_saved_file_that_is_not_the_prepared_one_is_put_back(self):
+        tracker, before = self.done(), self.backlog.read_bytes()
+
+        def alter(path):
+            if path.name == "backlog.md" and b"published" in path.read_bytes():
+                path.write_bytes(path.read_bytes() + b"\nOtra cosa.\n")
+        kept = self.hooked(tracker, alter)
+        self.assertEqual(self.backlog.read_bytes(), before)
+        self.assertEqual((sorted(kept), kept["copy"]), (["copy", "replaced version"], before))
+        self.assertTrue(kept["replaced version"].endswith(b"\nOtra cosa.\n"))
+        self.assertTrue(self.finish(tracker)["saved"])
+
+    def test_an_edit_in_the_original_set_aside_is_kept_outside(self):
+        tracker, before = self.done(), self.backlog.read_bytes()
+        aside = self.backlog.with_name("backlog.md.kickoff-original")
+
+        def edit(path):  # an editor that had it open
+            if path.name == "backlog.md" and aside.exists():
+                aside.write_bytes(before + b"\nUna nota de Ana.\n")
+        kept = self.hooked(tracker, edit)
+        self.assertEqual(self.backlog.read_bytes(), before)
+        self.assertEqual(kept["original"], before + b"\nUna nota de Ana.\n")
+
+    def test_a_write_that_is_cut_puts_the_original_back(self):
+        tracker, before = self.done(), self.backlog.read_bytes()
+
+        def cut(path):
+            if path.name == "backlog.md":
+                path.write_bytes(path.read_bytes()[:40])
+                raise OSError("no space left")
+        self.assertIsNone(self.hooked(tracker, cut))
+        self.assertEqual(self.backlog.read_bytes(), before)
+
+    def test_a_copy_that_cannot_be_put_back_gives_its_place_to_the_original(self):
+        tracker, before, times = self.done(), self.backlog.read_bytes(), []
+
+        def alter(path):
+            if path.name == "backlog.md":
+                times.append(path)
+                path.write_bytes(path.read_bytes()[:40])
+                if len(times) == 2:
+                    raise OSError("no space left")
+        kept = self.hooked(tracker, alter)
+        self.assertEqual((len(times), self.backlog.read_bytes(), kept["copy"]), (2, before, before))
+
+    def test_a_file_somebody_puts_under_the_name_stays(self):
+        tracker, before, rename = self.done(), self.backlog.read_bytes(), os.rename
+
+        def renamed(old, new):
+            rename(old, new)
+            if str(new).endswith(".kickoff-original"):
+                self.backlog.write_bytes(b"de otra persona")
+        with mock.patch("os.rename", renamed):
+            kept = self.hooked(tracker, lambda path: None)
+        self.assertEqual((self.backlog.read_bytes(), kept["original"]), (b"de otra persona", before))
+
+    def test_a_save_that_was_cut_short_is_not_covered(self):
+        tracker, before = self.done(), self.backlog.read_bytes()
+        aside = self.backlog.with_name("backlog.md.kickoff-original")
+        aside.write_bytes(b"el bueno")
+        result = self.finish(tracker)
+        self.assertIn("kickoff-original is already there", result["problems"][0]["detail"])
+        self.assertEqual((result["saved"], self.backlog.read_bytes(), aside.read_bytes()), (False, before, b"el bueno"))
 
     def test_another_publisher(self):
         tracker = self.done()
