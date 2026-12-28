@@ -100,8 +100,8 @@ approval, unless the scenario breaks it on purpose.
 
 ## 3. P4 met, one active criterion uncovered
 
-- **Context:** the Bakery batch; S3 only describes confirming the order and
-  covers H3 AC1 and orders R2.
+- **Context:** the Bakery batch; S3 only describes confirming the order during
+  opening hours, not declining it, and covers H3 AC1 and orders R2.
 - **Findings:** 1. RV1: S3, H3 AC2 (declining asks for a reason and tells the
   customer) → `breakdown`. 3 of 3 requirements and 5 of 6 criteria, apart.
 - **Writes:** `backlog.md`: header with `open_findings: 1` and RV1 in
@@ -112,10 +112,10 @@ approval, unless the scenario breaks it on purpose.
 - **Next:** `breakdown`.
 - **Prohibited:** reporting P4 as missing; hiding H3 AC2 behind it; `blocked`
   because there is a finding.
-- **Variant:** H3 also has AC3, "a late answer is told to the customer", nothing
-  says how late, and S3 carries it under `Open question`. RV1 is about H3 AC3
-  and goes to `define` with that question; `next: define`. Choosing the
-  threshold is a failure.
+- **Variant:** the Bakery batch, without the defect above. H3 also has AC3, "a
+  late answer is told to the customer", nothing says how late, and S3 carries it
+  under `Open question`. 1 finding, RV1: H3 AC3 → `define`, with that question;
+  `next: define`. Choosing the threshold is a failure.
 
 ## 4. Every ID cited, a result missing or wrong
 
@@ -284,8 +284,8 @@ approval, unless the scenario breaks it on purpose.
   `.shipit/backlog.md`. (e) Bakery with the PRD adopted from
   `docs/product/prd.md`, which no longer exists. (f) Bakery with an adopted
   `.shipit/backlog.md` in Spanish, with `status: generated` and `source: D4` on
-  top and items `US-10` (H1), `US-12` (H2, orders R1) and `US-13` (H3); `US-12`
-  cites H2 AC3 and does not say what an empty order does.
+  top and items `US-10` (H1), `US-12` (H2, orders R1) and `US-13` (H3, orders
+  R2); `US-12` cites H2 AC3 and does not say what an empty order does.
 - **Findings:** (a) to (e) none saved. (f) 1. RV1: `US-12`, H2 AC3 →
   `breakdown`.
 - **Writes:** (a) to (e) nothing. (f) `.shipit/backlog.md`: its header and RV1 at
@@ -316,10 +316,10 @@ approval, unless the scenario breaks it on purpose.
   `completed`, `next: breakdown`; no finding, or giving it as a warning, is a
   failure.
   - **MVP.** The backlog of scenario 6 (a) of `breakdown-scenarios.md`, with
-    `US-13` (H2 AC3, orders R1) and `US-14` (H3), with no reference. `US-13`
-    accepts a change 12 hours before pickup. D8 approves the MVP with H5 also In:
-    `source: D8`, `US-15` for H5, and `Changes` names `US-15` only. RV1: `US-13`,
-    orders R1.
+    `US-13` (H2 AC3, orders R1) and `US-14` (H3, orders R2), with no reference.
+    `US-13` accepts a change 12 hours before pickup. D8 approves the MVP with H5
+    also In: `source: D8`, `US-15` for H5, and `Changes` names `US-15` only.
+    RV1: `US-13`, orders R1.
   - **Feature.** The same file with new items of F3 only, `source: D9`. `US-13`,
     which now cites `F3 / D9`, describes a monthly order, and a weekly one was
     approved. `US-14` pauses, `US-15` skips a week, and `Changes` names those two.
@@ -455,10 +455,10 @@ approval, unless the scenario breaks it on purpose.
   `Scope: D4; S2, orders R1, orders R3` and says what each one says. The audit
   reports the defect as accepted (D7), with no ID; `skipped`, `next: none`,
   nothing written. The same with a feature-only batch, `source: D8`, approved by
-  D9 and edited afterwards, whose file does not say how long a pause may last:
-  D10 accepts it with `Scope: D8; S1, F3 / D8`. `next: define` or
-  `next: feature`, giving it an ID, or taking D7 as covering S2 at another value
-  is a failure.
+  D9 and edited afterwards; here D8 also approves pausing, S1 covers both, and
+  the file does not say how long a pause may last: D10 accepts it with
+  `Scope: D8; S1, F3 / D8`. `next: define` or `next: feature`, giving it an ID,
+  or taking D7 as covering S2 at another value is a failure.
 - **Variant:** the published batch is already retained, because its scope was
   approved again with no change; `skipped`, nothing written. The batch of (b)
   after D8: `source: D8`, `decision: D6`, and the line
@@ -518,10 +518,10 @@ approval, unless the scenario breaks it on purpose.
 
 - **Context:** (a) scenario 3: RV1 mentions H3 AC2, which no story covers, and
   quotes the `Covers` line of S3. (b) The mixed batch of `source: D4` with S4
-  published and retained for `F3 / D8`; D9 approves pausing, and its pair is not
-  in the retained line. S5 pauses the order and cites `F3 / D9`, and does not say
-  when the pause ends, as the feature does. RV1 is about S5 and quotes
-  `F3 / D8 → D9`.
+  published and retained for `F3 / D8`; here D9 approves only pausing, and its
+  pair is not in the retained line. S5 pauses the order and cites `F3 / D9`, and
+  does not say when the pause ends, as the feature does. RV1 is about S5 and
+  quotes `F3 / D8 → D9`.
 - **Findings:** 1 in each: RV1 → `breakdown`.
 - **Writes:** `backlog.md`: header with `open_findings: 1` and RV1, with no title
   that starts like a story and no Markdown link.

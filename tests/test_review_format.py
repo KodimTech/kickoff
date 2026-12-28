@@ -73,11 +73,11 @@ class ReviewFormatTest(unittest.TestCase):
                 self.assertRegex(title, r"^[A-Z]+\d+\. \S")
                 prefix, number = re.match(r"([A-Z]+)(\d+)", title).groups()
                 self.assertNotIn(prefix, TAKEN)
-                numbers.append(number)
+                numbers.append(int(number))
                 for field in FIELDS:
                     self.assertRegex(body, rf"(?m)^{field}: *\S")
                 self.assertRegex(body, r"(?m)^Owner: (breakdown|define|mvp|feature)$")
-        self.assertEqual(len(set(numbers)), len(findings), "a finding ID is used twice")
+        self.assertEqual(len(set(numbers)), len(parts[1::2]), "a finding ID is used twice")
 
 
 if __name__ == "__main__":
