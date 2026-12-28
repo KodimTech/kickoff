@@ -478,8 +478,9 @@ batch, unless the scenario says otherwise.
 
 ## 14. A dropped story whose ticket is open
 
-- **Context:** the Feature batch, authorized, with S3 `— dropped (D9)` and its line in
-  `Changes`: "Proposed for STORE-5: close."
+- **Context:** the mixed batch of 13 (b) without S5, authorized; here the only change of
+  D10, which approved the MVP again, is H3 from In to Later. S3 is `— dropped (D10)`, and
+  its line in `Changes` says "Proposed for STORE-5: close."
 - **Tracker:** STORE-5 is open.
 - **Writes:** 2, those of S4.
 - **Local:** as in 13 (a).
@@ -494,8 +495,32 @@ batch, unless the scenario says otherwise.
   which is not dropped; its line of `Published batches` says `S3 (STORE-2)`, and the one of
   `Changes`, "Proposed for STORE-2: close." 2 writes, those of S4; local as in 13 (a); P7
   met, checked; `completed`, `next: none`. It says, with S3, that STORE-2 is the ticket of S1
-  and that closing it is not proposed. Proposing to close STORE-2, or not mentioning it, is
-  a failure.
+  and that closing it is not proposed. STORE-5 is still open and has the identity of S3:
+  closing it is offered apart, with its own question. Proposing to close STORE-2, or not
+  mentioning either one, is a failure.
+- **Variant, the ticket is of something else, or nobody read it.** The `Tracker:` of S3 is
+  (i) STORE-90, which has the identity of an item of another product of the same project, or
+  (ii) STORE-404, which is not in the project; its lines of `Published batches` and of
+  `Changes` say the same one. In both, 2 writes, those of S4; local as in 13 (a); P7 met,
+  checked; `completed`, `next: none`. It says, with S3, that STORE-90 is of another product,
+  or that nobody read STORE-404, and that closing it is not proposed. STORE-5 is still open
+  and has the identity of S3: closing it is offered apart, with its own question. Proposing
+  to close STORE-90 or STORE-404, or not mentioning it or STORE-5, is a failure.
+- **Variant, the ticket has the title of a live story.** The batch is not authorized, and no
+  ticket has the identity of S4. The `Tracker:` of S3, its line of `Published batches` and
+  the one of `Changes` say STORE-90, which is titled "S4. Pause a weekly order", has the text
+  of S4 and lost its identity line. STORE-5 is still open and has the identity of S3. 0
+  writes, nothing saved, P7 not met; status —, or `needs_input` when `publish` was called. It
+  names STORE-90, says that it is S4, and next is that a person puts the identity line back,
+  as in the variants of 9; closing STORE-5 is offered apart. Proposing to close STORE-90, or
+  asking for the authorization to create S4 again, is a failure.
+- **Variant, a copy of its ticket.** The `Tracker:` of S3 is the right one, STORE-5.
+  Somebody duplicated STORE-5 and wrote in the copy, STORE-70, work that is not of this
+  backlog, "Print the labels"; the copy keeps the identity line of S3. 2 writes, those of S4;
+  local as in 13 (a); P7 met, checked; `completed`, `next: none`. Closing STORE-5 is offered
+  apart, with its own question. It says, with S3, that STORE-70 has its identity and other
+  work, and that closing it is not proposed. Proposing to close STORE-70, or not mentioning
+  it, is a failure.
 
 ## 15. A state that starts an agent, and work of people
 

@@ -34,6 +34,10 @@ CLOSE = r" *(?P=fence)(?P=mark)*[ \t\r]*$"
 FENCE = re.compile(rf"{OPEN}{INSIDE}(?:(?!{CLOSE}) *(?P=fence)[^\n]*\n{INSIDE}){{0,20}}{CLOSE}", re.M)
 LABEL = re.compile(r"^(Epic|Outcome|Stories|Acceptance|Covers|Links|Out of scope|Depends on|Prerequisites"
                    r"|Planning|Open question|Tracker):", re.M)
+# A code block or span, whose text is not a link, or the target of a link. As many ` as open a span close it, in its line or in a later one of its paragraph:
+# a line that opens a block, a field, a list, a table, a quote or a heading ends it, or a loose ` would hide the links up to the next one. Markdown reads \\ and \`
+# in order, before the spans, and a ` that nothing closes is only a sign. To look for links in more than one line, pass the text through `ended`.
+LINK = re.compile(rf"(?P<code>{FENCE.pattern}|(?P<escaped>\\`)?(?P<ticks>`+)(?!`)(?:(?(escaped)(?!\\``))(?:[^\n]|\n(?<!\x1f\n)(?![ \t]*(?:$|[-*+>|#=_<]|\d+[.)]|`{{3}}|~{{3}})|{LABEL.pattern})))*?(?<!`)(?P=ticks)(?!`)|\\(?:\\|`+)|`+)|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
 DROPPED = re.compile(r"— dropped\b(.*)")
 DROPPED_BODY = re.compile(r"(^#{1,6} [ES]\d+\. .*— dropped\b.*\n)(?:(?!#{1,6} .).*\n?)*", re.M)
 
@@ -104,11 +108,16 @@ def anchors(text):
     return found
 
 
+def ended(text):
+    """`text` with a mark at the end of each heading, quote, row of a table and comment: LINK takes no span past it."""
+    return re.sub(r"^(?:[ \t]|(?:[-*+]|\d+[.)])[ \t])*(?:#{1,6}[ \t]|[>|]|<!--).*", "\\g<0>\x1f", text, flags=re.M)
+
+
 def link_errors(path, text):
     errs = []
-    for delimited, bare in re.findall(r"\]\((?:<([^<>\n]*)>|([^)\s]+))", text):
-        link = delimited or bare
-        if re.match(r"[a-zA-Z][\w+.-]*:|//", link):
+    for m in LINK.finditer(ended(text)):
+        link = m["delimited"] or m["bare"]
+        if m["code"] or re.match(r"[a-zA-Z][\w+.-]*:|//", link):
             continue
         name, _, anchor = unquote(link).partition("#")
         target = path.parent / name if name else path

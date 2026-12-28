@@ -43,8 +43,8 @@ before it finishes.
 - `links`: optional. The base of a durable link to the repository, up to the
   commit. Only when the commit is pushed, the sources are the same there and you
   opened one of the links. Without it, tickets carry the path from the root of the
-  repository. It is `http(s)://`, with no user before the host and no `?`: the remote
-  of the repository may carry a token, and this address goes in every ticket.
+  repository. It is `http(s)://`, with no user before the host and no `?` or `#`: the
+  remote of the repository may carry a token, and this address goes in every ticket.
 - `headings`: optional. The field labels of the ticket in the product's language:
   `Epic`, `Outcome`, `Stories`, `Acceptance`, `Covers`, `Links`, `Out of scope`,
   `Depends on`, `Prerequisites`, `Planning`, `Open question`.
@@ -157,11 +157,20 @@ say so.
   written after its `Tracker:`. An index before the first epic is not named. Also the
   ticket that may be of a dropped item, because it has its identity in a quote, cut or
   changed: a person looks at it and decides whether to close it. And the `Tracker:` of a
-  dropped item that is also the ticket of one that is not dropped: say both, and never
-  propose closing it. Neither one stops the batch.
+  dropped item that is also the ticket of one that is not dropped, that has the identity
+  of another item, of this product or of another one, that has no identity and the title of
+  one that is not dropped, or that nobody read in the project: say whose it is or seems to
+  be, or that it was not read, and never propose closing it. And a ticket with the identity
+  of a dropped item when another one has it too: "Duplicate" copies that line, and the copy
+  may be other work. Say both, and never propose closing the copy. When either one is, or
+  seems to be, of an item that the batch would create, read it and settle that before
+  asking, as with `same_title` (§ Show it). None of these tickets stops the batch, with one
+  exception: the ticket of an item that the batch has or uses is also a `reference` problem,
+  and that does stop it.
 - `differences`: what changed since the last authorization.
-- `separate`: tickets of dropped items that are of nothing still in the backlog. Closing
-  one is another proposal.
+- `separate`: tickets of dropped items that were read and that nothing says are of
+  something else: the one in `Tracker:` and, when that one does not have the identity of the
+  item, the only other one that does. Closing one is another proposal.
 - `drift`: what a ticket says that is not what is approved, and will not be
   changed. `blocked_by` there is a dependency that is not approved or, once the batch
   is published, an approved one that is missing: compare both sides and say which. A

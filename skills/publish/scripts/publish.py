@@ -47,8 +47,8 @@ HEADING = "## Publication authorization"
 RECORDED = re.compile(r"^```json kickoff-publication\n(.*)\n```$", re.M)
 # With four spaces or a tab before it, Markdown reads it as code: a quote.
 MARK = re.compile(r"^ {0,3}(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
-# A code block or span, whose text is not a link, or the target of a link. As many ` as open a span close it.
-LINK = re.compile(rf"(?P<code>{check.FENCE.pattern}|(?<!`)(?P<ticks>`+)(?!`)[^\n]*?(?<!`)(?P=ticks)(?!`))|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
+# What is a link, and what is code, is the same for the check of the backlog and for its tickets.
+LINK = check.LINK
 # Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product. ~/.name is where a program keeps its files, whoever
 # uses it. ~\, or the variable of the home or of OneDrive as a terminal, a Makefile or CMake writes it, is ~, but ${home.url} is of a product; the ~ of ~~~\n or \~\~
 # is a mark. /run/media and /var/home are of other Linux; /host_mnt, /run/desktop and /System/Volumes, the disk in Docker Desktop and macOS. /mnt/c, /cygdrive/c and
@@ -67,8 +67,8 @@ PRIVATE = re.compile(r"(?i:(?<![^\W_])(?:file://\S*|(?:smb|cifs|afp|nfs)://\S+|(
                      r"|(?:(?<![^\W_])(?<!~)~(?=\\+(?:\w|\.\.))|(?<![./-])(?<![^\W_])/home/\$[({]?(?:USER(?:NAME)?|LOGNAME|whoami)(?!\w)[)}]?"
                      r"|(?i:%(?:HOME|USERPROFILE|HOMEPATH|OneDrive(?:Consumer|Commercial)?)%|\$(?P<open>[({]\$?\{?|env\{)?(?:env:)?(?:HOME|USERPROFILE|HOMEPATH"
                      r"|OneDrive(?:Consumer|Commercial)?)(?!\w)(?(open)(?!\.)[^)}\s]{0,40}[)}]{1,2})))[\"']?[\\/]+(?![\\/]|\.\w|__?[^\w\s/]*(?:\s|$))\S+")
-# The base of a link, without a user or a query: either one can carry a credential.
-BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
+# The base of a link, without a user, a query or a fragment: any of them can carry a credential.
+BASE = re.compile(r"https?://[^/?#@\s]+(?:/[^?#\s]*)?", re.I)
 SECTIONS = ("Changes", "Published batches", "Review findings")
 
 
@@ -196,7 +196,7 @@ def content(name, items, target):
         parts.append(("Covers", ", ".join(covers)))
         parts.append(("Out of scope", "\n\n".join(f"{s}:\n{f['Out of scope']}" for s, f in own if f.get("Out of scope"))))
     text = [item["intro"], *(f"## {headings.get(label, label)}\n\n{value}" for label, value in parts if value), item["rest"].strip()]
-    return f"{name}. {item['title']}", LINK.sub(absolute(target.get("links") or ""), "\n\n".join(filter(None, text)))
+    return f"{name}. {item['title']}", LINK.sub(absolute(target.get("links") or ""), check.ended("\n\n".join(filter(None, text)))).replace("\x1f", "")
 
 
 def plain(text):
@@ -228,7 +228,7 @@ def unmark(body):
 def private(text):
     """The first path of this machine, or link that leaves the repository, or None."""
     text = text.replace("\\/", "/")  # the JSON of PHP writes each / so
-    outside = (m["delimited"] or m["bare"] for m in LINK.finditer(text) if not m["code"])
+    outside = (m["delimited"] or m["bare"] for m in LINK.finditer(check.ended(text)) if not m["code"])
     found = PRIVATE.search(text)
     return found[0] if found else next((link for link in outside if re.search(r"(?:^|/)\.\.(?:[/#]|$)", link)), None)
 
@@ -473,7 +473,7 @@ def make_plan(repo, given, snapshot):
         problem("representation", f"the target does not say how to represent: {', '.join(wrong)}")
     texts = {i: content(i, items, {} if wrong else target) for i in batch}
     for i in batch:
-        local = private("\n".join(texts[i]))
+        local = private("\n\n".join(texts[i]))
         if local and not published:
             problem("private", f"the ticket would carry a path that only exists on this machine: {local}", i, "breakdown")
         # Without its samples: the identity line would go inside this one as soon as somebody adds another to the ticket.
@@ -603,7 +603,7 @@ def make_plan(repo, given, snapshot):
                     waits = ticket.get("blocked_by")
                     if not isinstance(waits, list):
                         waits = []
-                        if refs[i] and item not in batch and last not in unread:  # one of the batch is said above
+                        if (i, n) in missing_links and refs[i] and item not in batch and last not in unread:  # one of the batch is said above
                             unread.add(last)
                             problem("tracker", f"{last} was read without its blocked_by, and what depends on it already exists", known.get(last))
                     approved = [refs[m] or m for m in live[item]["needs"] if m in live and m != item] if item in batch else []
@@ -623,13 +623,25 @@ def make_plan(repo, given, snapshot):
     named = set(re.findall(r"^[-*] +([ES]\d+)\b", section(text, "Changes"), re.M))
     for i, item in items.items():
         if item["dropped"]:
-            found = [item["tracker"]] if item["tracker"] and i in named else [] if item["tracker"] else sorted(
-                ref for ref, owner in known.items() if owner == i and i not in unclear)
+            found = sorted(ref for ref, owner in known.items() if owner == i and ref != item["tracker"] and i not in unclear)
+            if item["tracker"]:
+                found = [item["tracker"], *found] if i in named else []
+            # Of several with its identity, only the one in `Tracker:` is surely its own: another may be a copy somebody gave other work.
+            ours = [ref for ref in found if ref != item["tracker"] or claimed(t := (tickets or {}).get(ref, {})) == keys.get(i) or mentions(t, keys[i])]
             for ref in found:
-                says = claimed((tickets or {}).get(ref, {}))
-                owner = next((n for n in live if refs[n] == ref or says and says == keys.get(n)), None)
-                if owner:
+                ticket = (tickets or {}).get(ref, {})
+                says = claimed(ticket) or ""
+                # Without an identity that counts, one in a quote or in a line that changed is enough to not propose it.
+                names = [says] if says.startswith("kickoff:") else re.findall(r"kickoff:[^\s:`]+:[^\s:`]+:[ES]\d+", ticket.get("body") or "")
+                owner = next((n for n in live if refs[n] == ref or keys.get(n) in names), next((key for key in names if key != keys.get(i)), None))
+                if not (names or owner):  # a title is only a hint: any identity counts more
+                    owner = next((f"{n}, by its title" for n in live if plain(ticket.get("title") or "").casefold() in titles[n]), None)
+                if ref != item["tracker"] and len(ours) > 1:
+                    plan["unchecked"].append(f"{ref} has the identity of {i}, which is dropped, and so has {', '.join(o for o in ours if o != ref)}: it may be a copy with other work, and closing it is not proposed")
+                elif owner:
                     plan["unchecked"].append(f"{ref} is the `Tracker:` of {i}, which is dropped, and the ticket of {owner}: closing it is not proposed")
+                elif not (says.startswith("kickoff:") or isinstance(ticket.get("body"), str)):
+                    plan["unchecked"].append(f"{ref} is the `Tracker:` of {i}, which is dropped, and nobody read it in the project: closing it is not proposed")
                 else:
                     plan["separate"].append({"id": i, "ref": ref})
             if not found and not item["tracker"]:  # it may be of somebody else: it is not proposed for closing
@@ -729,7 +741,7 @@ def sources(repo, adopted):
     inside = (os.path.relpath(os.path.join(folder, name), repo) for folder, _, names in folders for name in names if name.endswith(".md"))
     # Only a regular file is read: a pipe or a device may never end.
     return {name: current(repo / name) if os.path.isfile(repo / name) else None
-            for name in {".kickoff/config.json", *inside, *adopted} if not os.path.realpath(repo / name).casefold().startswith(backlog.casefold())}
+            for name in {".kickoff/config.json", *inside, *adopted} if os.path.realpath(repo / name).casefold() not in (backlog.casefold(), f"{backlog}.kickoff-original".casefold())}
 
 
 def save(path, raw, refs, changed):

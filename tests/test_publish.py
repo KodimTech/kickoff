@@ -1263,14 +1263,14 @@ class TicketTextTest(PublishCase):
         self.product()
         for links in ("https://x-access-token:s3cr3t@git.acme.test/store/blob/abc/", "https://s3cr3t@git.acme.test/store/blob/abc/",
                       "https://git.acme.test/store/blob/abc/?token=s3cr3t", "ssh://git@git.acme.test/s3cr3t/", "git@git.acme.test:s3cr3t/store",
-                      "/srv/s3cr3t/"):
+                      "/srv/s3cr3t/", "https://git.acme.test/store/blob/abc#access_token=s3cr3t", "https://git.acme.test#s3cr3t"):
             with self.subTest(links):
                 plan = self.plan(FakeTracker(), {**TARGET, "links": links})
                 self.assertBlocked(plan, ("representation", None, None))
                 self.assertIn("links", plan["problems"][0]["detail"])
                 self.assertNotIn("s3cr3t", json.dumps(plan["problems"]))
-        # A port, or an @ in the path, is part of an ordinary address.
-        self.assertEqual(self.plan(FakeTracker(), {**TARGET, "links": "https://git.acme.test:8443/@acme/store/blob/abc/"})["status"], "unauthorized")
+        # A port, or an @ or a %23 in the path, is part of an ordinary address.
+        self.assertEqual(self.plan(FakeTracker(), {**TARGET, "links": "https://git.acme.test:8443/@acme/store%23/blob/abc/"})["status"], "unauthorized")
 
     NOTE = "### Notas\n\nNunca cobrar dos veces.\n\n"
 
@@ -1523,7 +1523,9 @@ class TicketTextTest(PublishCase):
 
     def test_a_long_line_of_backquotes_does_not_hold_the_plan(self):
         for case, text in (("each run longer", " ".join("`" * n for n in range(1, 300))), ("each run shorter", " ".join("`" * n for n in range(300, 0, -1))),
-                           ("one run", "`" * 40_000), ("one that nothing closes", "``" + " `" * 20_000)):
+                           ("one run", "`" * 40_000), ("one that nothing closes", "``" + " `" * 20_000),
+                           ("each run longer, in its own line", "\na ".join("`" * n for n in range(1, 300))), ("lines of blank space", "` `` ``` " + ("\n" + " " * 300 + "a") * 130),
+                           ("each one escaped", "\\``" * 20_000), ("in one heading", "#### " + "` " * 40_000), ("many headings", "- # a `\n" * 10_000), ("almost a heading", "- " * 40_000)):
             with self.subTest(case):
                 start = time.process_time()
                 self.publish.private(text)
@@ -2321,6 +2323,105 @@ class SampleTest(PublishCase):
                 self.assertEqual(json.dumps(found.titled("Hecho a mano")), theirs)
                 self.assertIn("\nTracker: STORE-99\n", self.backlog.read_text(encoding="utf-8"))
 
+    def test_a_broken_link_between_backquotes_holds_nothing(self):
+        s1, s3, s4 = "aparece como agotado.\n", "no se envía e informa el motivo.\n", "no se prepara esa semana.\n"
+        for item, text, line, docs, tracker in (("S1", MVP_BATCH, s1, {}, FakeTracker), ("S3", MVP_BATCH, s3, {}, FakeTracker),
+                                                ("E1", MVP_BATCH, "Outcome: el cliente pide sin llamar.\n", {}, FakeTracker), ("S4", FEATURE_BATCH, s4, FEATURE_DOCS, history)):
+            for sample in ("`[guide](missing.md)`", "``[guide](missing.md)``"):
+                with self.subTest(item, sample=sample):
+                    self.product(swap(text, (line, f"{line.rstrip()} Muestra {sample}.\n")), **docs)
+                    found, plan = tracker(), self.plan(tracker())
+                    self.assertEqual((plan["status"], plan["problems"]), ("unauthorized", []), "a sample of a link holds the batch")
+                    self.record(plan)
+                    self.execute(found)
+                    self.assertIn(f"Muestra {sample}.", found.titled(item)["body"])
+                    self.assertEqual(self.finish(found)["status"], "published")
+            with self.subTest(item, sample=None):
+                self.product(swap(text, (line, f"{line.rstrip()} Muestra `esto` y [guide](missing.md).\n")), **docs)
+                plan = self.plan(tracker())
+                self.assertBlocked(plan, ("coverage", None, "breakdown"))
+                self.assertIn("broken link missing.md", plan["problems"][0]["detail"])
+
+    def test_a_link_in_a_span_that_goes_on_in_the_next_line_is_a_sample(self):
+        s1, s3, s4 = "aparece como agotado.\n", "no se envía e informa el motivo.\n", "no se prepara esa semana.\n"
+        for item, text, line, docs, tracker in (("S1", MVP_BATCH, s1, {}, FakeTracker), ("S3", MVP_BATCH, s3, {}, FakeTracker),
+                                                ("E1", MVP_BATCH, "Outcome: el cliente pide sin llamar.\n", {}, FakeTracker), ("S4", FEATURE_BATCH, s4, FEATURE_DOCS, history)):
+            for link in ("../product/prd.md", "missing.md", "../../../"):
+                sample = f"``una\n  [guide]({link})``"
+                with self.subTest(item, link=link):
+                    self.product(swap(text, (line, f"{line.rstrip()} Muestra {sample}.\n")), **docs)
+                    found, plan = tracker(), self.plan(tracker())
+                    self.assertEqual((plan["status"], plan["problems"]), ("unauthorized", []), "a span that goes on in the next line holds the batch")
+                    self.record(plan)
+                    self.execute(found)
+                    self.assertIn(f"Muestra {sample}.", found.titled(item)["body"], "the link of a sample is changed")
+                    self.assertEqual(self.finish(found)["status"], "published")
+            # What Markdown reads as a link is one, also between two loose backquotes: this one leaves the repository.
+            for case, before, after in (("a block", "un ` suelto\n  ```\n  uno\n  ```\n ", "`"), ("a block with another one", "un ` suelto\n  ~~~\n  uno `\n  ~~~\n ", ""),
+                                        ("a block of ~~~", "un ` suelto\n  ~~~\n  uno\n  ~~~\n ", "`"),
+                                        ("a list", "un ` suelto\n  -", "`"), ("a paragraph", "un ` suelto\n\n ", "`"), ("two that are escaped", "\\`", "\\`")):
+                with self.subTest(item, after=case):
+                    self.product(swap(text, (line, f"{line.rstrip()} Muestra {before} [real](../../../) {after}\n")), **docs)
+                    self.assertBlocked(self.plan(tracker()), ("private", item, "breakdown"))
+
+    # A heading ends in its line, and so does a span of it. Markdown reads \\ and \` in order, before any span.
+    BESIDE = (("a heading", "#### Uso de ` suelto\nVer {} y `sku`."), ("a heading, before the backquote", "#### Ver {} y un ` suelto\ny `sku`."), ("a heading, after the backquote", "#### Un ` suelto y {}\ny `sku`."),
+              ("a heading of a bullet", "- #### Uso de ` suelto\n  Ver {} y `sku`."), ("a heading of a numbered item", "1. #### Uso de ` suelto\n   Ver {} y `sku`."), ("a heading inside a bullet", "- Uno\n\n     #### Uso de ` suelto\n     Ver {} y `sku`."),
+              ("a heading of a quote", "> #### Uso de ` suelto\nVer {} y `sku`."),
+              # So does a row of a table, a quote or a comment when the next line has no sign of being part of it.
+              ("a quote", "> Usa `npm\n> test`\ny {} y `sku`."), ("a line with a bar", "Usa `uno\n| dos`\ny {} y `sku`."), ("a comment", "<!-- un ` suelto -->\nVer {} y `sku`."),
+              ("two bars", "Usa \\\\`a` y {} y `b`."), ("two bars, twice", "Usa \\\\`a` y \\\\`b` y {} y `c`."), ("an escaped one before a span", "Usa \\``a` y {} y `b`."), ("three bars", "Usa \\\\\\` y {} y \\`."),
+              ("a heading with two bars", "#### Uso de \\\\` suelto\nVer {} y `sku`."), ("a heading with an escaped one", "#### Uso de \\`` suelto\nVer {} y `sku`."), ("two bars after a heading", "#### Un ` suelto\nUsa \\\\`a` y {} y `b`."))
+    # An item, a line of one of its fields and the last one: after a heading there are no more fields.
+    HOLDERS = (("S1", MVP_BATCH, "aparece como agotado.\n", "Links: [H1](../product/prd.md#catálogo)\n", {}, FakeTracker), ("E1", MVP_BATCH, "Outcome: el cliente pide sin llamar.\n", "Stories: S1, S2\n", {}, FakeTracker),
+               ("S4", FEATURE_BATCH, "no se prepara esa semana.\n", "Depends on: S2 — entrega el envío\n", FEATURE_DOCS, history))
+
+    def beside(self, holder, said):
+        """The product with `said` as a paragraph of that item, and an empty tracker of its batch."""
+        item, text, line, last, docs, tracker = holder
+        line = last if said.startswith("#") else line
+        # A dependency has that last line too: only the one of this item counts.
+        start = text.index(line, re.search(rf"^#+ {item}\. ", text, re.M).start())
+        self.product(f"{text[:start]}{line}\n{said}\n\n{text[start + len(line):]}", **docs)
+        return tracker()
+
+    def test_a_backquote_that_opens_nothing_hides_no_link(self):
+        for holder in self.HOLDERS:
+            item = holder[0]
+            for case, said in self.BESIDE:
+                with self.subTest(item, case=case):
+                    problems = {link: self.plan(self.beside(holder, said.format(f"[real]({link})")))["problems"] for link in ("../../../clientes/ana.md", "missing.md")}
+                    self.assertIn(("private", item), [(p["code"], p["id"]) for p in problems["../../../clientes/ana.md"]], "a loose backquote hides a link that leaves the repository")
+                    self.assertIn("broken link missing.md", [p["detail"] for p in problems["missing.md"]], "a loose backquote hides a broken link")
+                    # And the good one is changed, with every other character in its place.
+                    found = self.beside(holder, said.format("[real](../product/prd.md)"))
+                    self.authorize(found)
+                    self.execute(found)
+                    self.assertIn(said.format("[real](.kickoff/product/prd.md)"), found.titled(item)["body"])
+
+    def test_nor_one_in_the_title(self):
+        for item, text, old in (("S1", MVP_BATCH, "### S1. Consultar el catálogo del día\n"), ("E1", MVP_BATCH, "## E1. Recibir pedidos sin llamadas\n"), ("S4", FEATURE_BATCH, "### S4. Pausar un pedido semanal\n")):
+            docs, tracker = (FEATURE_DOCS, history) if item == "S4" else ({}, FakeTracker)
+            for mark in ("`", "\\\\`"):
+                for link, code, owner in (("../../../clientes/ana.md", "private", item), ("missing.md", "coverage", None)):
+                    with self.subTest(item, mark=mark, link=link):
+                        self.product(swap(text, (old, f"{old.rstrip()} con {mark}\nVer [real]({link}) y `sku`.\n")), **docs)
+                        self.assertIn((code, owner, "breakdown"), self.problems(self.plan(tracker())), "a loose backquote in the title hides a link")
+
+    def test_what_a_span_or_a_block_has_is_still_a_sample(self):
+        link = "[guide](../../../clientes/ana.md)"
+        for holder in self.HOLDERS:
+            for sample in (f"#### Nota\n`una\n{link}` y `sku`.", f"#### Uso de `{link}`\ny `sku`.", f"Usa \\\\`{link}`.", f"Usa \\\\`una\n{link}`.", f"Usa \\``{link}`.", f"Usa `fin\\` y `{link}`.",
+                           f"#### Un ` suelto\n\n```sh\n# un ` comentario\n## {link}\n```"):
+                with self.subTest(holder[0], sample=sample):
+                    found = self.beside(holder, sample)
+                    plan = self.plan(found)
+                    self.assertEqual((plan["status"], plan["problems"]), ("unauthorized", []), "a sample of a link holds the batch")
+                    self.record(plan)
+                    self.execute(found)
+                    self.assertIn(sample, found.titled(holder[0])["body"])
+                    self.assertEqual(self.finish(found)["status"], "published")
+
 
 class QuotedIdentityTest(PublishCase):
     """An identity line inside a sample is a quote, not the identity of the ticket. No ticket here has an external key."""
@@ -2837,6 +2938,37 @@ class DependencyCycleTest(PublishCase):
                 (tracker.titled("S1") if case == "mvp" else tracker.item("STORE-3"))["blocked_by"].append("OTHER-9")
                 self.assertEqual((self.plan(tracker)["status"], self.finish(tracker)["status"]), ("complete", "published"))
 
+    def test_a_ticket_read_without_its_blockers_holds_nothing_once_every_link_is_made(self):
+        # As one that was not read at all: no link is left that could close a circle.
+        for case, item in (("feature", "S2"), ("feature", "S1"), ("feature", "STORE-90"), ("mvp", "STORE-90")):
+            with self.subTest(case, without=item):
+                tracker = FakeTracker()
+                if case == "mvp":
+                    self.product()
+                    self.authorize(tracker)
+                else:
+                    tracker, _ = self.feature()
+                self.execute(tracker)
+                last = tracker.titled("S1") if case == "mvp" else tracker.item({"S2": "STORE-3"}.get(item, "STORE-2"))
+                if item == "STORE-90":  # of another team, at the end of the chain
+                    last["blocked_by"].append(item)
+                    last = ticket(item, "De otro equipo", trusted=True)
+                    tracker.items.append(last)
+                del last["blocked_by"]
+                plan = self.plan(tracker)
+                self.assertEqual((plan["status"], plan["problems"]), ("complete", []), "a field that nobody read holds a batch with every link made")
+                self.assertEqual(self.finish(tracker)["status"], "published")
+
+    def test_one_link_that_is_made_does_not_answer_for_another(self):
+        # S4 also depends on S3, and only that link is left; what blocks S3 was not read.
+        self.product(swap(FEATURE_BATCH, ("Depends on: S2 — entrega el envío\n\n## Changes", "Depends on: S2, S3 — entregan el envío\n\n## Changes")), **FEATURE_DOCS)
+        tracker = history()
+        self.authorize(tracker)
+        self.interrupt(tracker, 2, False)
+        self.assertEqual(tracker.titled("S4")["blocked_by"], ["STORE-3"])
+        del tracker.item("STORE-4")["blocked_by"]
+        self.assertBlocked(self.plan(tracker), ("tracker", "S3", None))
+
     def test_a_ticket_of_the_backlog_that_is_missing_is_said_once(self):
         tracker, _ = self.feature()
         tracker.items.remove(tracker.item("STORE-3"))
@@ -3004,7 +3136,7 @@ class ChangedSourceTest(PublishCase):
         if found:
             self.addCleanup(shutil.rmtree, found[1])
         self.assertIn(name, detail)
-        self.assertEqual({p.name: p.read_bytes() for p in self.backlog.parent.iterdir()}, {"backlog.md": approved})
+        self.assertEqual({p.name: p.read_bytes() for p in self.backlog.parent.iterdir() if p != file}, {"backlog.md": approved})
         self.assertEqual(file.read_bytes() if file.exists() else None, after, "the edit was lost")
         # Once it is as it was, the same tickets finish it.
         write(before)
@@ -3074,6 +3206,23 @@ class ChangedSourceTest(PublishCase):
                     old = {"decisions/D99-old.md": f"---\nstatus: superseded\npath: {name}\n---\n# D99. Vieja\n\nDecision: ya no vale.\n"}
                     result = self.finish(self.done(text, tracker(), **docs, **old))
                     self.assertEqual((result["saved"], result["problems"]), (True, []), "a decision that nobody cites keeps the batch from being published")
+
+    @unittest.skipIf(os.name == "nt", "it needs a permission to make links")
+    def test_a_name_that_starts_like_the_backlog_counts_too(self):
+        def note(old):
+            return old + b"\nUna nota.\n"
+        for batch, text, docs, tracker, _, _ in self.BATCHES:
+            for name in ("backlog.md.notas.md", "backlog.md.kickoff-original.md"):
+                with self.subTest(name, batch=batch):
+                    self.assertStops(self.done(text, tracker(), **docs, **{f"planning/{name}": "# Notas\n"}), f".kickoff/planning/{name}", note)
+            with self.subTest("a link to another file", batch=batch):
+                # Only a decision names that document, and its folder is not `.kickoff/`.
+                rules = {"docs/backlog-reglas.md": "# Reglas\n", "decisions/D99-rules.md": "---\nstatus: accepted\npath: docs/backlog-reglas.md\n---\n# D99. Reglas\n\nDecision: valen.\n"}
+                found = self.done(text, tracker(), **docs, **rules)
+                self.backlog.rename(self.repo / "docs/backlog")
+                self.backlog.symlink_to("../../docs/backlog")
+                self.assertStops(found, "docs/backlog-reglas.md", note, "trial")  # the real file has another name: this is its first write
+                self.assertTrue(self.backlog.is_symlink())
 
     @unittest.skipUnless(hasattr(os, "mkfifo") and hasattr(os, "openpty"), "it has no files like these")
     def test_a_file_that_never_ends_does_not_hold_the_publication(self):
@@ -3336,6 +3485,185 @@ class TicketOfLiveWorkTest(PublishCase):
         plan = self.plan(tracker)
         self.assertBlocked(plan, ("reference", "S1", None))
         self.assertNotProposed(plan, "S3", ref, "S1")
+
+    LINE = "kickoff:{}:p-1:{} sha256:" + "0" * 64
+
+    def batches(self):
+        """(name, backlog, the dropped item, its reference) for a story and an epic, with the batch of a feature and a mixed one."""
+        covered = ("Covers: H2 AC1, orders R1", "Covers: H2 AC1, H2 AC3, orders R1")
+        epic = swap(QuotedIdentityTest.TWO, ("\n## Changes", "\n## E3. Avisos — dropped (D9): se retira\n\nOutcome: el cliente recibe avisos.\nStories: S5\nTracker: STORE-15\n\n"
+                    + swap(base.FEATURE_STORY, ("### S4. Pausar un pedido semanal", "### S5. Avisar de un pedido semanal — dropped (D9): se retira"), ("Epic: E1", "Epic: E3")).strip()
+                    + "\nTracker: STORE-16\n\n## Changes"), ("S3 (STORE-4)", "S3 (STORE-4), E3 (STORE-15), S5 (STORE-16)"))
+        story = swap(FEATURE_BATCH, self.S3)
+        return (("feature", story, "S3", "STORE-4"), ("mixed", swap(story, covered, ("source: D9", "source: D4")), "S3", "STORE-4"), ("an epic", epic, "E3", "STORE-15"))
+
+    def start(self, text, item, ours, theirs):
+        self.product(self.wrong(text, item, ours, theirs), **FEATURE_DOCS)
+        self.assertEqual(base.check.check(self.repo)[1], [])
+
+    def test_nor_one_that_is_of_something_else_or_that_nobody_read(self):
+        def read(**fields):
+            return ticket("STORE-90", "De alguien", trusted=True, **fields)
+        no_text = read()
+        del no_text["body"]
+        for batch, text, item, ours in self.batches():
+            other, live = self.LINE.format("otra-tienda", item), self.LINE.format("pedidos", "S4")
+            for case, ref, there, owner in (
+                    ("another product", "STORE-90", read(body=f"Lo de otros.\n\n{other}"), "otra-tienda"),
+                    ("another product, in the field of the provider", "STORE-90", read(key=other.split()[0]), "otra-tienda"),
+                    ("another product, in a quote", "STORE-90", read(body=f"> Lo de otros.\n>\n> {other}"), "otra-tienda"),
+                    # S4 was created and its reference is not saved yet; it is created again unless somebody looks.
+                    ("a live story, in a quote", "STORE-90", read(body=f"> Pausar.\n>\n> {live}"), "S4"),
+                    ("a live story, in a sample", "STORE-90", read(body=f"```\n{live}\n```"), "S4"),
+                    ("a live story, without its digest", "STORE-90", read(body=f"_{live.split()[0]}_"), "S4"),
+                    ("nobody read it", "STORE-404", None, ""),
+                    ("read without its text", "STORE-90", no_text, ""),
+                    ("read without its text, with the key of another tool", "STORE-90", {**no_text, "key": "jira:77"}, ""),
+                    ("a live story, as a link", "[STORE-2](https://tracker.acme.test/STORE-2)", None, ""),
+                    ("a live story, in lower case", "store-2", None, "")):
+                with self.subTest(case, batch=batch):
+                    self.start(text, item, ours, ref)
+                    tracker = history()
+                    tracker.items += [there] if there else []
+                    before = json.dumps(tracker.items)
+                    plan = self.plan(tracker)
+                    self.assertEqual(plan["separate"], [], "the plan proposes closing a ticket of something else, or that nobody read")
+                    said = [line for line in plan["unchecked"] if ref in line]
+                    self.assertEqual([all(re.search(rf"\b{word}\b", line) for word in (item, owner)) for line in said], [True], plan["unchecked"])
+                    # It holds nothing, and once published nobody proposes it either.
+                    self.record(plan)
+                    self.execute(tracker)
+                    self.assertEqual(json.dumps(tracker.items[:len(json.loads(before))]), before)
+                    self.assertEqual((self.finish(tracker)["status"], self.plan(tracker)["separate"]), ("published", []))
+
+    def test_its_own_ticket_is_still_proposed(self):
+        for batch, text, item, ours in self.batches():
+            line, other = self.LINE.format("pedidos", item), self.LINE.format("pedidos", "S4")
+            for case, fields in (("its line", {"body": f"Lo que se envió.\n\n{line}"}), ("its key", {"key": line.split()[0]}),
+                                 ("its line, and a quote of another item", {"body": f"> {other}\n\nSe parece.\n\n{line}"}),
+                                 ("its line in a quote", {"body": f"> Lo que se envió.\n>\n> {line}"}), ("its key in italics", {"body": f"_{line.split()[0]}_"}),
+                                 ("no identity", {"body": "Lo escribió Ana antes de usar `kickoff:publish`."}), ("no text", {"body": ""})):
+                with self.subTest(case, batch=batch):
+                    self.start(text, item, ours, "STORE-90")
+                    tracker = history()
+                    tracker.items.append(ticket("STORE-90", "Lo suyo", trusted=True, **fields))
+                    plan = self.plan(tracker)
+                    self.assertEqual((plan["status"], plan["separate"]), ("unauthorized", [{"id": item, "ref": "STORE-90"}]), plan["unchecked"])
+                    self.assertEqual([said for said in plan["unchecked"] if "STORE-90" in said], [])
+            # Before anybody reads the project, nothing says whose it is.
+            with self.subTest("a preview", batch=batch):
+                plan = self.plan(None)
+                self.assertEqual((plan["separate"], len([said for said in plan["unchecked"] if "STORE-90" in said and item in said])), ([], 1))
+
+    def test_nor_one_with_the_title_of_a_live_item(self):
+        # Somebody deleted its identity line, or made it by hand. With its own identity, a title says nothing.
+        for batch, text, item, ours in self.batches():
+            for owner, title in (("S4", "S4. Pausar un pedido semanal"), ("S4", "pausar  un pedido SEMANAL"), ("S1", "Consultar el catálogo del día"), ("E1", "E1. Recibir pedidos sin llamadas")):
+                for case, fields in (("no identity", {"body": "Lo que hay que hacer."}), ("no text", {"body": ""}), ("the key of another tool", {"key": "jira:77"})):
+                    with self.subTest(title, batch=batch, case=case):
+                        self.start(text, item, ours, "STORE-90")
+                        tracker = history()
+                        tracker.items.append(ticket("STORE-90", title, trusted=True, **fields))
+                        before, plan = json.dumps(tracker.items), self.plan(tracker)
+                        self.assertNotProposed(plan, item, "STORE-90", owner)
+                        self.record(plan)
+                        self.execute(tracker)
+                        self.assertEqual(json.dumps(tracker.items[:5]), before)
+                        self.assertEqual((self.finish(tracker)["status"], self.plan(tracker)["separate"]), ("published", []))
+            with self.subTest("its own identity", batch=batch):
+                self.start(text, item, ours, "STORE-90")
+                tracker = history()
+                tracker.items.append(ticket("STORE-90", "S4. Pausar un pedido semanal", trusted=True, body=f"Lo que se envió.\n\n{self.LINE.format('pedidos', item)}"))
+                self.assertEqual(self.plan(tracker)["separate"], [{"id": item, "ref": "STORE-90"}])
+
+    def test_its_true_ticket_is_proposed_when_its_reference_is_wrong(self):
+        for batch, text, item, ours in self.batches():
+            line = self.LINE.format("pedidos", item)
+
+            def made(**fields):
+                tracker = history()
+                tracker.items = [t for t in tracker.items if t["ref"] != ours]
+                tracker.items += [ticket("STORE-90", "De otros", trusted=True, body=f"Lo de otros.\n\n{self.LINE.format('otra-tienda', item)}"), ticket(ours, "Lo suyo", **{"trusted": True, **fields})]
+                return tracker
+            for wrong in ("STORE-90", "STORE-404", "STORE-2"):  # of another product, that nobody read, and the one of S1
+                for case, fields in (("its line", {"body": f"Lo que se envió.\n\n{line}"}), ("its key", {"key": line.split()[0]})):
+                    with self.subTest(wrong, batch=batch, case=case):
+                        self.start(text, item, ours, wrong)
+                        tracker = made(**fields)
+                        before, plan = json.dumps(tracker.items), self.plan(tracker)
+                        self.assertEqual(plan["separate"], [{"id": item, "ref": ours}], "nobody says that the true ticket of a dropped item is open")
+                        self.assertEqual([item in said for said in plan["unchecked"] if re.search(rf"{wrong}\b", said)], [True], plan["unchecked"])
+                        # It holds nothing, and closing it is still another proposal.
+                        self.record(plan)
+                        self.execute(tracker)
+                        self.assertEqual(json.dumps(tracker.items[:len(json.loads(before))]), before)
+                        self.assertEqual((self.finish(tracker)["status"], self.plan(tracker)["separate"]), ("published", [{"id": item, "ref": ours}]))
+            with self.subTest("of a stranger", batch=batch):
+                self.start(text, item, ours, "STORE-90")
+                plan = self.plan(made(body=f"Lo que se envió.\n\n{line}", trusted=False))
+                self.assertEqual((plan["separate"], plan["foreign"]), ([], [{"id": item, "ref": ours}]))
+            with self.subTest("dropped in an earlier batch", batch=batch):
+                # `Changes` does not name it: whoever answered for its ticket did it then.
+                text = self.wrong(text, item, ours, "STORE-90")
+                self.product(re.sub(rf"^- {item} — dropped: .*\n", "", text, flags=re.M), **FEATURE_DOCS)
+                self.assertEqual(self.plan(made(body=f"Lo que se envió.\n\n{line}"))["separate"], [])
+
+    def test_a_copy_with_its_identity_may_be_other_work(self):
+        # «Duplicate» copies the text of a ticket, its last line included, and somebody writes another story over it.
+        for batch, text, item, ours in self.batches():
+            line = self.LINE.format("pedidos", item)
+
+            def made(*copies, trusted=True, **own):
+                tracker = history()
+                tracker.items = [t for t in tracker.items if t["ref"] != ours]
+                tracker.items += [ticket(ours, "Lo suyo", trusted=True, **{"body": f"Lo que se envió.\n\n{line}", **own}),
+                                  ticket("STORE-90", "De otros", trusted=True, body=f"Lo de otros.\n\n{self.LINE.format('otra-tienda', item)}")]
+                tracker.items += [ticket(ref, title, **{"trusted": trusted, "body": f"Otro trabajo.\n\n{line}", **fields}) for ref, title, fields in copies]
+                return tracker
+
+            def named(plan, ref, *words):
+                said = [note for note in plan["unchecked"] if re.search(rf"^{ref}\b", note)]
+                self.assertEqual([all(re.search(rf"\b{word}\b", note) for word in words) for note in said], [True], plan["unchecked"])
+            for title in ("S4. Pausar un pedido semanal", "Otro trabajo"):
+                for case, fields, own in (("its line", {}, {}), ("its key", {"key": line.split()[0]}, {}), ("the key in both", {"key": line.split()[0]}, {"key": line.split()[0], "body": "Lo que se envió."}),
+                                          ("its own line became a quote", {}, {"body": f"> Lo que se envió.\n>\n> {line}"})):
+                    with self.subTest(title, batch=batch, case=case):
+                        self.start(text, item, ours, ours)
+                        tracker = made(("STORE-70", title, fields), **own)
+                        before, plan = json.dumps(tracker.items), self.plan(tracker)
+                        self.assertEqual(plan["separate"], [{"id": item, "ref": ours}], "the plan proposes closing a copy, which may be other work")
+                        named(plan, "STORE-70", item, ours)
+                        self.record(plan)
+                        self.execute(tracker)
+                        self.assertEqual(json.dumps(tracker.items[:len(json.loads(before))]), before)
+                        self.assertEqual((self.finish(tracker)["status"], self.plan(tracker)["separate"]), ("published", [{"id": item, "ref": ours}]))
+            # With another reference, or none, nothing says which of the two is its own.
+            copy = ("STORE-70", "S4. Pausar un pedido semanal", {})
+            for wrong in ("STORE-90", "STORE-404"):
+                with self.subTest(wrong, batch=batch):
+                    self.start(text, item, ours, wrong)
+                    plan = self.plan(made(copy))
+                    self.assertEqual((plan["status"], plan["separate"]), ("unauthorized", []), "the plan proposes closing a copy, which may be other work")
+                    named(plan, "STORE-70", item, ours)
+                    named(plan, ours, item, "STORE-70")
+            with self.subTest("without a reference", batch=batch):
+                self.product(swap(text, (f"\nTracker: {ours}\n", "\n"), (f", {item} ({ours})", "")), **FEATURE_DOCS)
+                plan = self.plan(made(copy))
+                self.assertEqual((plan["status"], plan["separate"]), ("unauthorized", []), "the plan proposes closing a copy, which may be other work")
+                named(plan, "STORE-70", item, ours)
+                named(plan, ours, item, "STORE-70")
+                self.assertEqual(self.plan(made())["separate"], [{"id": item, "ref": ours}])
+            with self.subTest("a copy of a stranger", batch=batch):
+                self.start(text, item, ours, ours)
+                plan = self.plan(made(copy, trusted=False))
+                self.assertEqual(plan["separate"], [{"id": item, "ref": ours}])
+                self.assertIn({"id": item, "ref": "STORE-70"}, plan["foreign"])
+            with self.subTest("a reference that says nothing of the item", batch=batch):
+                # It may be the wrong one: the ticket with the identity is still offered.
+                self.start(text, item, ours, "STORE-91")
+                tracker = made()
+                tracker.items.append(ticket("STORE-91", "Sin identidad", trusted=True, body="Algo."))
+                self.assertIn({"id": item, "ref": ours}, self.plan(tracker)["separate"])
 
 
 class OldDecisionTest(PublishCase):

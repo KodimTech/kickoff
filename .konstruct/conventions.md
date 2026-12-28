@@ -27,7 +27,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 ## Scripts
 
 - Standard library only; read-only, except `publish.py finish`, which writes the backlog (`skills/publish/scripts/publish.py`); the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
-- What is inside a code block is a sample, never a heading, field, link, marker or ID, also inside the value of a field; nor is a link inside a span of code, with one backquote or several. A script that looks for one of those in Markdown skips the blocks with `FENCE` (`skills/breakdown/scripts/check.py:34`) and, for links, the spans as `LINK` does (`skills/publish/scripts/publish.py:51`), never with a pattern of its own: `skills/publish/scripts/publish.py:79`, `skills/publish/scripts/publish.py:106`.
+- What is inside a code block is a sample, never a heading, field, link, marker or ID, also inside the value of a field; nor is a link inside a span of code, with one backquote or several, in one line or in more. A script that looks for one of those in Markdown skips the blocks with `FENCE` (`skills/breakdown/scripts/check.py:34`) and looks for links only with `LINK` of that file, never with a pattern of its own; text of more than one line goes first through its `ended`, or a loose backquote hides a real link (`skills/breakdown/scripts/check.py:118`): `skills/publish/scripts/publish.py:79`, `skills/publish/scripts/publish.py:106`.
 - What a script was not given (a ticket nobody read, a field left out) is unknown, never "there is none": it says what is missing, and stops when a write depends on it: `skills/publish/scripts/publish.py:490`, `skills/publish/scripts/publish.py:600`.
 
 ## Things that change together
