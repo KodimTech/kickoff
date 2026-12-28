@@ -18,6 +18,7 @@ class PublishEdgesTest(base.PublishCase):
         self.product(swap(base.MVP_BATCH, ("### S2. Enviar un pedido\n\n", "### S2. Enviar un pedido\n\nPedido por Ana.\n\n"),
                           ("entrega el producto elegido\n", "entrega el producto elegido\n\n#### Notas\n\nHablar con cocina.\n")))
         tracker = FakeTracker()
+        self.assertEqual(self.plan(tracker)["unchecked"], [])
         self.authorize(tracker)
         self.execute(tracker)
         for part in ("Pedido por Ana.", "#### Notas\n\nHablar con cocina."):
@@ -85,6 +86,9 @@ class PublishEdgesTest(base.PublishCase):
         plan = self.plan(base.history())
         self.assertEqual((plan["status"], plan["problems"], len(plan["unchecked"])), ("unauthorized", [], 1))
         self.assertIn("Notas", plan["unchecked"][0])
+        # Nor does a line of signs after the reference.
+        self.product(swap(base.FEATURE_BATCH, ("Tracker: STORE-1\n", "Tracker: STORE-1\n\n---\n")), **base.FEATURE_DOCS)
+        self.assertEqual(self.plan(base.history())["unchecked"], [])
         # The items under a heading that groups them still have their ticket.
         self.product(swap(base.MVP_BATCH, ("### S2. ", "## Envío\n\n### S2. ")))
         plan = self.plan(FakeTracker())
@@ -109,11 +113,17 @@ class PublishEdgesTest(base.PublishCase):
         self.product(header="open_findings: 0\n# quien revisa: Ana")
         self.assertEqual(self.plan(FakeTracker())["unchecked"], [])
 
-    def test_a_published_batch_read_without_who_created_it_is_not_verified(self):
+    def test_a_published_batch_is_verified_without_who_created_its_tickets(self):
         tracker = self.published()
-        del tracker.titled("S1")["trusted"]
+        for item in tracker.items:
+            del item["trusted"]
+        plan = self.plan(tracker)
+        self.assertEqual((plan["status"], [(p["code"], p["id"]) for p in plan["problems"]]), ("published", []))
+        # A copy that is no reference of the backlog is another matter.
+        tracker.items.append({**tracker.titled("S1"), "ref": "STORE-66"})
         plan = self.plan(tracker)
         self.assertEqual((plan["status"], [(p["code"], p["id"]) for p in plan["problems"]]), ("unverified", [("tracker", "S1")]))
+        self.assertIn("STORE-66", plan["problems"][0]["detail"])
 
     def test_routes_together_are_not_a_path(self):
         for text in ("`/home/promos`,`/home/ofertas`", "/home/promos,/home/ofertas", "https://file/x", "(~/.ssh/config)"):

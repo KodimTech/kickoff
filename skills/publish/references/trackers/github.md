@@ -21,9 +21,11 @@ and `-F` reads as a file a value that starts with `@`.
 | Labels | Existing ones. Look first: whether an unknown one is refused or created was not verified |
 | Update | The title and the body |
 
-- **`trusted`.** Anybody can open an issue in a public repository, with that line
-  copied. The author is `user`:
-  - The account you publish with (`GET /user`) → `true`.
+- **`trusted`.** Anybody can open an issue in a public repository, and whoever can read
+  a private one in that one, with that line copied. The author is `user`:
+  - The account that opens issues for a form, an email address or an automation → leave
+    the field out, whatever its permission, also when it is the account you publish with.
+  - The account you publish with (`GET /user`), when it does none of that → `true`.
   - Anybody else, when the issue has an identity line: always read
     `GET /repos/{owner}/{repo}/collaborators/{username}/permission`. `admin` or `write` →
     `true`; `read` or `none` → `false`. If it cannot be read, leave the field out: the

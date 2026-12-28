@@ -70,18 +70,32 @@ Nothing here is a question for the user: propose it, and the plan shows it.
 - `key` is the provider's external field, `null` when it is empty or does not
   exist.
 - `body` is the Markdown that was sent. A provider that keeps another format is
-  converted back as its guide says. Blank space may differ; words may not. When
-  you cannot convert it, say so: never put there the text you sent, or what the
-  ticket should say.
+  converted back as its guide says. Blank space may differ, except inside a code
+  block: there the line breaks and the spaces of each line are part of the text, and
+  you copy them as they are. Words may not differ. When you cannot convert it, say so:
+  never put there the text you sent, or what the ticket should say.
 - `trusted`: whether who created the ticket can write in the project. The account
   you publish with always can. The identity line is no secret and anybody can compute
-  it, so with `false` the ticket is never taken as an item. When the project accepts no
-  tickets from outside (a public repository, a form, a portal, an email address), every
-  ticket carries `true`. When it does, or you do not know, read who created it and what
-  that person can do: the guide of the provider says from where. Never deduce it from
-  what the ticket says. If you cannot read it, leave it out: nobody is trusted by
-  omission, and the script stops, with any provider, at a ticket that has the identity
-  of an item and neither `true` nor `false`.
+  it, so with `false` the ticket is never taken as an item.
+  - A ticket with the identity of an item that another account created carries what the
+    permission of its author says, in a public project and in a private one: read who
+    created it and what that person can do, from where the guide of the provider says.
+    Never deduce it from what the ticket says.
+  - Every ticket carries `true` only when you know that whoever can create a ticket there
+    can also write. That the project is private, or accepts no tickets from outside, does
+    not say it: in a private repository of GitHub, who can only read opens issues.
+  - When the author is the account of a form, a portal or an email address, it does not
+    say who wrote the ticket: leave it out, whatever that account can do, also when it is
+    the one you publish with. In that case, which the tickets that are there or the user
+    tell you, nothing it creates could be recognized later: with something to create, stop
+    before the first write and before asking for the authorization, and say that another
+    account has to publish, and why. A batch already published is checked as always.
+  - If you cannot read the permission, leave it out. Nobody is trusted by omission: the
+    script stops, with any provider, at a ticket that has the identity of an item and
+    neither `true` nor `false`. Where nobody can read permissions, what another person
+    started cannot be resumed.
+  - The only exception is the ticket that is already the saved `Tracker:` of that same
+    item: it does not need the field.
 - Leave out a field that you did not read. The script stops where it matters
   instead of taking it as equal.
 - No access, or no tool → no file: the plan still shows what is known.
@@ -123,10 +137,11 @@ say so.
   tickets of somebody else with that title: they are shown, never used.
 - `foreign`: tickets with `trusted: false` that carry the identity or the title of an
   item. They are never used, updated or proposed for closing, and they hold nothing.
-- `unchecked`: what nobody checked: coverage of an adopted document, and each heading
-  of the backlog whose text goes in no ticket of the batch: a section of its own, what
-  comes before the first epic, and a note beside published or dropped work. An index
-  before the first epic is not named.
+- `unchecked`: what nobody checked: coverage of an adopted document, and each text
+  of the backlog that goes in no ticket of the batch: a section of its own, what
+  comes before the first epic, a note beside published or dropped work, and, inside an
+  epic or story that is published or dropped, a deeper heading (`#### Note`) or what is
+  written after its `Tracker:`. An index before the first epic is not named.
 - `differences`: what changed since the last authorization.
 - `separate`: tickets of dropped stories. Closing one is another proposal.
 - `drift`: what a ticket says that is not what is approved, and will not be
@@ -150,7 +165,12 @@ say so.
 What the script does not see, and still stops a publication: a later decision that
 changes what is in scope (`workflow-states.md § Derivation`), two sources in
 conflict that no decision accepts for this batch, and an accepted finding whose two sides no longer say what was
-accepted (`knowledge-base.md § Backlog`). Read the decisions for that.
+accepted (`knowledge-base.md § Backlog`). Read the decisions for that. Nor does it see
+a condition added to published or dropped work where `unchecked` does not name it, nor
+one in `Changes`, `Published batches` or `Review findings`: it goes in no ticket. Read
+those three sections and all the text of that work, also between its title and its first
+field, for one that limits a story of the batch, and settle it as a line of `unchecked`
+(§ Show it).
 
 ## Show it
 
@@ -203,8 +223,10 @@ reading:
 1. The same conditions: approval, scope, coverage, findings, destination.
 2. The same tickets, with that backlog's own IDs and labels. Each one ends with the
    identity line, `kickoff:<product>:<project_id>:<ID>`, followed by a space,
-   `sha256:` and the digest of what was sent before it. It counts only in a ticket
-   whose author can write in the project (§ Tracker, `trusted`).
+   `sha256:` and the digest of what was sent before it. To find a ticket, it counts
+   only when its author can write in the project (§ Tracker, `trusted`). A ticket that
+   is already the saved reference of that item does not need that permission; one that
+   says it is another item is a wrong reference, whoever created it.
 3. The authorization says in words the destination, the target, and each ID with
    its action. It goes in the same decision.
 4. A ticket that already exists and does not say what is approved: update it only

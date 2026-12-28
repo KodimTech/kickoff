@@ -10,7 +10,8 @@ authorization. `--tracker`: what the agent read from the project, {"project_id",
 "complete", "items": [{"ref", "key", "title", "body", "parent", "blocked_by",
 "trusted"}]}. `trusted` false: who created the ticket cannot write in the project, so
 it is never an item; a ticket with the identity of an item and neither `true` nor
-`false` stops the plan. Both files, with every field: ../references/plan.md.
+`false` stops the plan, unless it is already the `Tracker:` of that item. Both files,
+with every field: ../references/plan.md.
 
 Prints one JSON object: status, items, pending operations, problems, the tickets of
 strangers that look like an item (`foreign`), what nobody checked and the text that no
@@ -21,6 +22,7 @@ the references and `status: published` in the backlog, and nothing else. It neve
 to a tracker. Standard library only.
 """
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -31,6 +33,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import textwrap
 from pathlib import Path
 from urllib.parse import quote
 
@@ -46,9 +49,11 @@ MARK = re.compile(r"^[ \t]*(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
 # A code block or span, whose text is not a link, or the target of a link.
 LINK = re.compile(r"(^ *```.*?^ *```|`[^`\n]+`)|\]\((?:<([^<>\n]*)>|([^)\s]+))", re.M | re.S)
 # Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product.
-# ~/.name is where a program keeps its files, whoever uses it; /mnt/c and /c are the disk of Windows seen from WSL and Git Bash.
-PRIVATE = re.compile(r"(?i:\bfile://\S*|\b(?!https?:)[a-z][\w+.-]{0,30}://file/\S*|\b[a-z]:\\Users\\\S+)"
-                     r"|(?<![\w./-])(?:/(?:(?:(?:mnt/)?[a-zA-Z]/)?Users|Volumes|root|private/var|var/folders)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))\S+")
+# ~/.name is where a program keeps its files, whoever uses it. /mnt/c, /cygdrive/c and /c are a disk of Windows seen from WSL,
+# Cygwin and Git Bash: all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from Windows,
+# and git writes it //wsl$. JSON writes each \ twice. A run of bars is only tried from its first one, or a long one would take seconds.
+PRIVATE = re.compile(r"(?i:\bfile://\S*|\b(?!https?:)[a-z][\w+.-]{0,30}://file/\S*|\b[a-z]:(?:\\|(?<!\w/[a-z]:)/)[\\/]*Users[\\/]+\S+|(?:(?<!\\)\\+|(?<![:\w/])/+)wsl(?:\$|\.localhost)[\\/]+\S+)"
+                     r"|(?<![\w./-])(?:(?:(?<!:)/)?/(?i:[a-z]/Users)/|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root|private/var|var/folders)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))\S+")
 # The base of a link, without a user or a query: either one can carry a credential.
 BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
 SECTIONS = ("Changes", "Published batches", "Review findings")
@@ -75,7 +80,7 @@ def parse(text):
                 item = last = None
             elif item and len(head[1]) > item["level"]:
                 item["rest"] += "\n\n" + text[head.start():end].strip()
-                if text[start:end].strip():
+                if re.search(r"\w", text[start:end]):
                     item["within"].append(head[2].strip())
             else:
                 item = None
@@ -84,7 +89,7 @@ def parse(text):
             continue
         labels = list(check.LABEL.finditer(mask, start, end))
         item = last = {"level": len(head[1]), "title": named[2].strip(), "dropped": bool(check.DROPPED.search(named[2])),
-                "intro": text[start:labels[0].start() if labels else end].strip(), "fields": [], "tracker": "", "rest": "", "beside": [], "within": [],
+                "intro": text[start:labels[0].start() if labels else end].strip(), "fields": [], "tracker": "", "rest": "", "beside": [], "within": [], "after": False,
                 "span": (start, end), "last_line": text.count("\n", 0, len(text[:end].rstrip()))}
         found[named[1]] = item
         for label, following in zip(labels, [*labels[1:], None]):
@@ -94,6 +99,7 @@ def parse(text):
                 item["tracker"], _, value = value.partition("\n")
                 item["tracker"] = item["tracker"].strip()
                 item["rest"] += "\n\n" + value.strip()
+                item["after"] = item["after"] or bool(re.search(r"\w", value))
             else:
                 item["fields"].append((label[1], value))
     for item in found.values():
@@ -181,8 +187,15 @@ def content(name, items, target):
 
 
 def plain(text):
-    """`text` without the differences of blank space a tracker may introduce."""
-    return " ".join(text.split())
+    """`text` without the differences of blank space a tracker may introduce. Inside a code block, line breaks and spaces are the sample."""
+    text, parts, end = text.replace("\r\n", "\n").replace("\r", "\n"), [], 0
+    for block in check.FENCE.finditer(text):
+        first, *code, last = block[0].split("\n")
+        # The list a sample is in may indent its fences and its code by a different amount.
+        code = textwrap.dedent("\n".join(line.rstrip() for line in code if line.strip()))
+        parts += [" ".join(text[end:block.start()].split()), " ".join(first.split()), code, last.strip()]
+        end = block.end()
+    return "\n".join(filter(None, [*parts, " ".join(text[end:].split())]))
 
 
 def digest(title, body):
@@ -197,6 +210,7 @@ def unmark(body):
 
 def private(text):
     """The first path of this machine, or link that leaves the repository, or None."""
+    text = text.replace("\\/", "/")  # the JSON of PHP writes each / so
     outside = (m[2] or m[3] for m in LINK.finditer(text) if not m[1])
     found = PRIVATE.search(text)
     return found[0] if found else next((link for link in outside if re.search(r"(?:^|/)\.\.(?:[/#]|$)", link)), None)
@@ -268,8 +282,8 @@ def eligibility(repo, text, items, decisions, problem):
     for i, item in items.items():
         if item["tracker"] or item["dropped"]:
             # It can be history, or a condition of the story that follows.
-            unchecked += [f"the text under `{title}`, after {i}, goes in no ticket of the batch"
-                          for title in (item["within"] if i[0] == "E" else []) + item["beside"]]
+            unchecked += [f"the text after `Tracker:` in {i} goes in no ticket of the batch"] if item["after"] else []
+            unchecked += [f"the text under `{title}`, after {i}, goes in no ticket of the batch" for title in item["within"] + item["beside"]]
         elif item["beside"]:
             problem("coverage", f"no ticket would carry the text under `{'`, `'.join(item['beside'])}`, after {i}", owner="breakdown")
         epic = items.get(item["epic"])
@@ -328,11 +342,11 @@ def differences(old, destination, target, batch):
             changed = was.get("text") != i["text"]
             if changed:
                 why.append("its approved text changed")
+            if was.get("ref") not in (None, i["ref"]) and not elsewhere:
+                why.append(f"its ticket was {was['ref']}, now {i['ref'] or 'none'}")
             if i["action"] == "update" and was.get("action") != "update" and (changed or not elsewhere):
                 why.append(f"{i['ref']} already exists with an earlier text, and its update was not shown")
             elif not i["ref"]:
-                if was.get("action") != "create" and not elsewhere:
-                    why.append("the ticket to update is not in the tracker")
                 new = [ref for ref in i["same_title"] if ref not in was.get("same_title", [])]
                 if new:
                     why.append(f"{', '.join(new)} has the same title")
@@ -361,7 +375,7 @@ def authorization(decision, destination, target, shown, batch):
             line += f" — another ticket has the same title: {', '.join(i['same_title'])}"
         lines.append(line)
     data = {"destination": destination, "target": target,
-            "items": {i["id"]: {k: i[k] for k in ("action", "text", "same_title")} for i in batch}}
+            "items": {i["id"]: {k: i[k] for k in ("action", "ref", "text", "same_title")} for i in batch}}
     return (f"{HEADING}\n\nBatch: {decision}\nDestination: {where}\nTarget: {how}\n\n" + "\n".join(lines)
             + f"\n\n```json kickoff-publication\n{json.dumps(data, ensure_ascii=False)}\n```")
 
@@ -459,7 +473,8 @@ def make_plan(repo, given, snapshot):
         for i in (n for n in items if n in batch or n in used):
             ref, found = refs[i], matches.get(keys[i], [])
             if ref:
-                other = identity(tickets[ref]) if ref in tickets else None
+                # Whoever created it, a ticket that says it is another item is the wrong reference.
+                other = claimed(tickets[ref]) if ref in tickets else None
                 if ref not in tickets:
                     problem("reference", f"{ref} is not in the tracker", i)
                 elif known[ref] != i or (other or "").startswith("kickoff:") and other != keys[i]:
@@ -477,7 +492,7 @@ def make_plan(repo, given, snapshot):
                 refs[i] = found[0]
         for i in items:
             for ref in matches.get(keys[i], []):
-                if not isinstance(tickets[ref].get("trusted"), bool):
+                if ref != items[i]["tracker"] and not isinstance(tickets[ref].get("trusted"), bool):
                     problem("tracker", f"{ref} has the identity of this item and was read without its trusted, true or false", i)
                     unclear.add(i)
         unread = [ref for ref, t in tickets.items() if t.get("trusted") is not False and not t.get("key")
@@ -600,18 +615,41 @@ def put(path, content, mode):
     os.chmod(path, mode)
 
 
-def take_out(path, folder, name):
-    """Move a file to `folder`, which may be on another disk, and return what it had."""
+def place(path, folder, content, mode):
+    """`put`, and take away what it left when it fails. A file that was already there is somebody else's, and it stays."""
+    try:
+        put(path, content, mode)
+    except FileExistsError:
+        raise
+    except OSError:
+        if os.path.lexists(path):
+            take_out(path, folder, "new version", content.startswith)
+        raise
+
+
+def take_out(path, folder, name, spare=lambda content: False):
+    """Move a file to `folder`, which may be on another disk, or delete it when it is `spare`. If it cannot be kept there, it goes back."""
     moved = path.with_name(f".{path.name}.{folder.name}")
     os.rename(path, moved)
-    content = moved.read_bytes()
-    (folder / name).write_bytes(content)
+    try:
+        content = moved.read_bytes()
+        if not spare(content):
+            (folder / name).write_bytes(content)
+    except OSError:
+        with contextlib.suppress(OSError):
+            (folder / name).unlink()
+        if not os.path.lexists(path):
+            os.rename(moved, path)
+        raise
     moved.unlink()
-    return content
 
 
 def current(path):
-    return path.read_bytes() if path.is_file() else None
+    """What a file has, or None when there is none or it cannot be read."""
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
 
 
 def save(path, raw, refs):
@@ -633,7 +671,7 @@ def save(path, raw, refs):
         raise OSError("the prepared copy does not read back as published")
     new, mode = text.encode("utf-8"), stat.S_IMODE(path.stat().st_mode)
     aside = path.with_name(path.name + ".kickoff-original")
-    folder, keep = Path(tempfile.mkdtemp(prefix="kickoff-publish-")), False
+    folder, keep, checking = Path(tempfile.mkdtemp(prefix="kickoff-publish-")), False, False
     try:
         (folder / "copy").write_bytes(raw)
         trial = path.with_name(f".{path.name}.{folder.name}")
@@ -644,45 +682,48 @@ def save(path, raw, refs):
         if os.path.lexists(aside):
             raise OSError(f"{aside} is already there: a save was cut short")
         os.rename(path, aside)
-        keep = True  # until everything is known to be in its place
+        keep, ours = True, b""  # what this save puts under the name
         try:
             if aside.read_bytes() != raw:
                 raise OSError("the backlog changed while it was being saved")
-            put(path, new, mode)
-        except OSError as error:
-            if os.path.lexists(path) and not isinstance(error, FileExistsError):
-                keep = not new.startswith(take_out(path, folder, "new version"))
-            else:
-                keep = False
-            if os.path.lexists(path):  # somebody else's: it stays, and the original is kept outside
-                keep = True
-                take_out(aside, folder, "original")
-            else:
-                os.rename(aside, path)
-            raise
-        if current(path) != new or aside.read_bytes() != raw:
-            try:
+            ours = new
+            place(path, folder, new, mode)
+            checking = True
+            if current(path) != new or current(aside) != raw:
                 if os.path.lexists(path):
                     take_out(path, folder, "replaced version")
-                put(path, raw, mode)
-            except OSError as error:
-                if os.path.lexists(path) and not isinstance(error, FileExistsError):
-                    path.unlink()  # part of the copy, which is whole in the folder
+                ours = raw
+                place(path, folder, raw, mode)
+                raise OSError("the backlog was not what was prepared once it was saved")
+        except OSError as error:
+            if isinstance(error, FileExistsError):
+                ours = b""
+            with contextlib.suppress(OSError):  # what cannot be undone stays, and is named below
+                found = current(path)
                 if not os.path.lexists(path):
                     os.rename(aside, path)
-                raise
-            if take_out(aside, folder, "original") == raw:
-                (folder / "original").unlink()
-            raise OSError("the backlog is not what was prepared, and "
-                          + ("its copy was put back" if current(path) == raw else f"{path} is still different from its copy"))
+                # Beside a file that this save left cut short, the original stays.
+                elif found is not None and (found == ours or not ours.startswith(found)):
+                    take_out(aside, folder, "original", lambda content: checking and content == raw)
+            raise
         keep = False
         try:
             aside.unlink()
         except OSError as error:
             print(f"the backlog is saved, and this file has to be deleted by hand: {error}", file=sys.stderr)
     except OSError as error:
-        left = f"; the original is still in {aside}" if keep and os.path.lexists(aside) else ""
-        raise OSError(f"{error}{left}; what was replaced or edited is in {folder}, a temporary folder" if keep else str(error)) from error
+        said, there = [str(error)], os.path.lexists(path)
+        if not there:
+            said.append(f"there is no {path}")
+        elif current(path) != raw:
+            said.append(f"{path} is not what was approved")
+        left = [p for p in (aside, *path.parent.glob(f".*.{folder.name}")) if os.path.lexists(p)]
+        said += [f"{p} is left in the repository" for p in left]
+        kept = sorted(p.name for p in folder.iterdir())
+        keep = keep and bool(checking or left or not there or len(kept) > 1)
+        if keep:
+            said.append(f"what this save kept is in {folder}, a temporary folder: {', '.join(kept)}")
+        raise OSError("; ".join(said)) from error
     finally:
         if not keep:
             shutil.rmtree(folder, ignore_errors=True)

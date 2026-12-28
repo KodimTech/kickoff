@@ -40,7 +40,7 @@ text, in code and out of it, and every `href`: `&` as `&amp;`, `<` as `&lt;`, `>
 | `## Title` | `<h2>` |
 | A paragraph | `<p>`; a line break inside it, `<br>` |
 | `- case` | `<ul><li>` |
-| A code block | `<pre><code>` |
+| A code block | `<pre><code>`; with a language, ` ```json `, `<pre><code class="language-json">`: what follows the opening marks, escaped |
 | `` `code` ``, `**bold**` | `<code>`, `<strong>` |
 | A link to `http:`, `https:` or `mailto:`, in upper or lower case, or to a path of the repository, which has no scheme | `<a href="…">`, with the target as it is, escaped |
 | Any other link, `[guide](javascript:…)` | Not a link: its Markdown as text, escaped |
@@ -48,19 +48,24 @@ text, in code and out of it, and every `href`: `&` as `&amp;`, `<` as `&lt;`, `>
 - A target with a `:` before its first `/`, `?` or `#` has a scheme. A link sent as text
   comes back as the same words, so it is not an edit.
 - The last line of the `body`, the identity, is a `<p>` of its own.
-- When you read it, ignore the attributes and wrappers that Plane adds, write each
+- When you read it, ignore the attributes and wrappers that Plane adds, except the
+  `language-…` class of a code block, which gives its opening line back. Write each
   element with the same marks as above, and then decode the entities, once: a story
   that says `&lt;` was sent as `&amp;lt;`. A mark the table
   does not have is something somebody added: write it as Markdown, do not drop it.
 - `description_stripped` has lost the headings, lists and links: it does not serve
   to compare.
-- Not known until a real project is used: whether Plane rewrites a relative link,
-  or changes the HTML in a way this table does not undo. The check after the first
-  ticket (`../../SKILL.md § Execute`, step 3) finds out with one ticket created.
+- Not known until a real project is used: whether Plane keeps the class of a code
+  block, rewrites a relative link, or changes the HTML in a way this table does not
+  undo. The check after the first ticket (`../../SKILL.md § Execute`, step 3) finds out
+  with one ticket created. That one is an epic and may have no code: read the project and
+  plan again also after creating the first ticket that has a code block, and stop there
+  if the plan calls it `edited`.
 
 ## Limits
 
 Not verified: whether Plane refuses a second work item with the same
 `external_source` and `external_id`. The documentation does not say, so do not
 count on it. Nor what `created_by` says for an item that comes from a public form or an
-email: when it is empty, leave `trusted` out. A work item in the trash is in no list: the plan sees it as missing.
+email: when it is empty, or is the account of the form or the email, leave `trusted` out,
+whatever its role. A work item in the trash is in no list: the plan sees it as missing.

@@ -48,8 +48,9 @@ When needed:
 2. **Settle the destination** (§ Destination).
 3. **Check the tool** (§ Tool) with a read of the exact project.
 4. **Plan** per `references/plan.md`. A story that no longer says what its source says,
-   or a line of `unchecked` that limits the batch, stops it as `blocked` does: the script
-   sees neither. Otherwise its `status` decides:
+   a line of `unchecked` that limits the batch, or, with something to create, publishing
+   with an account that also opens the tickets of a form (`references/plan.md § Tracker`,
+   `trusted`), stops it as `blocked` does: the script sees none of them. Otherwise its `status` decides:
    - `blocked` → say each cause with its owner and stop. Nothing of the batch is
      written, not even the part that has no problem.
    - `unauthorized` → show the plan and stop: `run` asks for the authorization
@@ -154,7 +155,9 @@ avoids it. Do not start if another session is publishing this batch.
    `Tracker:` and `status: published`. Never edit those by hand.
 3. `saved: true` and `published` → done. The digest in the approval is history
    from now on: never refresh it.
-4. `save` in `problems` → the backlog is as it was. Say why; the tickets are found
+4. `save` in `problems` → the backlog is as it was, unless `detail` says otherwise: that
+   there is none, that it is not what was approved, or that a file is left beside it.
+   Then tell the user where each text is. Say why it failed; the tickets are found
    again by their identity, so repeating it creates nothing. If the file was
    edited, it needs its approval again: `run`. The script saves as
    `../../references/knowledge-base.md § Saving` says: when it names a temporary
@@ -224,10 +227,11 @@ lines about tickets.
        ticket that comes in `foreign`, or a story that did not say what its source
        says when this session read them: a person has to say which ticket or text
        counts.
-    3. `needs_approval`: the plan is `unauthorized` and no line of `unchecked` stops
-       it, unless this call saved the destination.
+    3. `needs_approval`: the plan is `unauthorized` and neither a line of `unchecked`
+       nor the account you publish with stops it, unless this call saved the destination.
     4. `blocked`: any other problem, the tool's included, and a line of `unchecked` that
-       stops the batch: its owner is `breakdown`.
+       stops the batch: its owner is `breakdown`. When the account you publish with is
+       what stops it, it has no owner.
     5. `completed`: the batch was published now, or this call saved the
        destination and the plan is `unauthorized`: nothing changed after a yes, and
        `run` goes on with the plan.

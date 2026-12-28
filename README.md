@@ -317,7 +317,7 @@ tracker.
 | --- | --- | --- | --- |
 | Plane | Its MCP tool's description and public API reference | Native; the Epic type only if the project has it | External key and text |
 | Linear | Its MCP tool's description and public reference | Native, as sub-issues | Text only |
-| Shortcut | Its MCP tool's description | Native | External key and text |
+| Shortcut | Its MCP tool's description and, for who created a ticket, its public REST reference | Native | External key and text |
 | GitHub Issues | Public REST reference | Native, as sub-issues | Text only |
 | Jira | Public Cloud reference, in part | Native when the site has those link types | Text only |
 

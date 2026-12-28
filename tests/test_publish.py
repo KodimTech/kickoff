@@ -9,6 +9,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -598,6 +599,26 @@ class IdentityTest(PublishCase):
         tracker = history()
         tracker.item("STORE-3").update(key=key, trusted=True)
         self.assertBlocked(self.plan(tracker), ("reference", "S2", None))
+        # Who created it may have lost the access since: the reference is as wrong as before.
+        tracker.item("STORE-3")["trusted"] = False
+        self.assertBlocked(self.plan(tracker), ("reference", "S2", None))
+
+    def test_a_saved_reference_with_its_own_identity_needs_no_trusted(self):
+        keys = self.keys()
+        self.product(FEATURE_BATCH, **FEATURE_DOCS)
+        for said in ({}, {"trusted": None}, {"trusted": False}, {"trusted": True}):
+            with self.subTest(said=said):
+                tracker = history()
+                for item, local_id in zip(tracker.items, ("E1", "S1", "S2", "S3")):
+                    item.update(key=keys[local_id], **said)
+                plan = self.plan(tracker)
+                self.assertEqual((plan["status"], plan["problems"], plan["foreign"]), ("unauthorized", [], []))
+                # Any other ticket with that identity still says who created it.
+                tracker.items.append(ticket("STORE-66", "Envío", key=keys["S2"]))
+                plan = self.plan(tracker)
+                self.assertBlocked(plan, ("tracker", "S2", None))
+                self.assertIn("STORE-66", plan["problems"][0]["detail"])
+                self.assertNotIn("STORE-3", plan["problems"][0]["detail"])
 
     # --- a ticket created by somebody who cannot write in the project: nothing in the identity line is secret
 
@@ -852,6 +873,122 @@ class LocalSaveTest(PublishCase):
         self.assertIn("kickoff-original is already there", result["problems"][0]["detail"])
         self.assertEqual((result["saved"], self.backlog.read_bytes(), aside.read_bytes()), (False, before, b"el bueno"))
 
+    def rescued(self, tracker, *edits, put=lambda path: None, before=lambda old, new: None, after=lambda old, new: None):
+        """`finish` when undoing the save fails too; the problem it reports. The approved text and each edit are where it says.
+
+        `put(path)` runs after the backlog is written; `before` and `after`, around each rename. `self.folder` is the one of the save."""
+        approved, make = self.backlog.read_bytes(), tempfile.mkdtemp
+
+        def folder(*args, **kwargs):
+            made = make(*args, **kwargs)
+            if (kwargs.get("prefix") or "").startswith("kickoff-publish-"):
+                self.folder = Path(made)
+                self.addCleanup(shutil.rmtree, made, ignore_errors=True)
+            return made
+
+        def written(path, content, mode, real=self.publish.put):
+            real(path, content, mode)
+            if path.name == "backlog.md":
+                put(path)
+
+        def around(real):
+            def rename(old, new):
+                before(Path(old), Path(new))
+                real(old, new)
+                after(Path(old), Path(new))
+            return rename
+        with mock.patch("tempfile.mkdtemp", folder), mock.patch.object(self.publish, "put", written), \
+                mock.patch("os.rename", around(os.rename)), mock.patch("os.replace", around(os.replace)):
+            result = self.finish(tracker)
+        if self.folder.is_dir():
+            self.folder.chmod(0o700)
+        self.assertEqual((result["saved"], self.problems(result)), (False, [("save", None, None)]))
+        detail, found = result["problems"][0]["detail"], {p: p.read_bytes() for p in self.backlog.parent.iterdir()}
+        for path in found:
+            self.assertTrue(path == self.backlog or path.name in detail, f"{path.name} is left in the repository and nobody says it")
+        self.assertTrue(self.backlog in found or "backlog.md.kickoff-original" in detail, "there is no backlog and nobody says where it is")
+        if self.folder.name in detail:
+            found.update({p: p.read_bytes() for p in self.folder.iterdir()})
+        for text in (approved, *edits):
+            self.assertIn(text, found.values(), "a text of the user is not where the message says")
+        return detail
+
+    needs_modes = unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "needs a folder that cannot be written")
+
+    @needs_modes
+    def test_a_disk_that_fills_up_does_not_take_the_backlog_away(self):
+        tracker, approved = self.done(), self.backlog.read_bytes()
+
+        def full(path):
+            path.write_bytes(path.read_bytes()[:40])
+            self.folder.chmod(0o500)
+            raise OSError("no space left")
+        self.rescued(tracker, put=full)
+        self.assertEqual({p.name: p.read_bytes() for p in self.backlog.parent.iterdir()}, {"backlog.md": approved})
+        self.assertTrue(self.finish(tracker)["saved"])
+
+    @needs_modes
+    def test_an_edit_that_cannot_be_taken_out_is_not_lost(self):
+        for case in ("it cannot be renamed", "the folder takes no more"):
+            with self.subTest(case):
+                tracker, edited = self.done(), []
+
+                def edit(path):
+                    if not edited:
+                        edited.append(path.read_bytes() + b"\nUna nota de Ana.\n")
+                        path.write_bytes(edited[0])
+                        if case == "the folder takes no more":
+                            self.folder.chmod(0o500)
+
+                def refuse(old, new):
+                    if edited and old.name == "backlog.md" and case == "it cannot be renamed":
+                        raise OSError("it cannot be renamed")
+                # `edited` is filled while it is saved, so it is looked for after.
+                approved = self.backlog.read_bytes()
+                detail = self.rescued(tracker, put=edit, before=refuse)
+                kept = [p.read_bytes() for p in (self.backlog, *(self.folder.iterdir() if self.folder.name in detail else ()))]
+                self.assertIn(edited[0], kept, "the edit is not where the message says")
+                self.assertIn(self.backlog.read_bytes(), (approved, edited[0]))
+                if self.backlog.read_bytes() == edited[0]:
+                    self.assertRegex(detail, r"backlog\.md(?![.\w])", "nobody says that the backlog is not the approved one")
+
+    @needs_modes
+    def test_a_file_the_user_saves_while_the_original_is_aside_is_theirs(self):
+        for case in ("whole", "still empty", "and the folder takes no more"):
+            with self.subTest(case):
+                tracker = self.done()
+                first, second, editor = self.backlog.read_bytes() + b"\nUna nota de Ana.\n", b"Otra nota de Ana.\n", []
+
+                def before(old, new):
+                    if new.name.endswith(".kickoff-original") and not editor:
+                        old.write_bytes(first)
+
+                def after(old, new):
+                    if new.name.endswith(".kickoff-original") and not editor:
+                        editor.append(self.backlog.open("wb", buffering=0))
+                        self.addCleanup(editor[0].close)
+                        if case != "still empty":
+                            editor[0].write(second)
+                        if case == "and the folder takes no more":
+                            self.folder.chmod(0o500)
+                self.rescued(tracker, first, before=before, after=after)
+                if case == "still empty":  # the editor goes on writing
+                    editor[0].write(second)
+                self.assertTrue(self.backlog.exists(), "the file of the user was taken away")
+                self.assertEqual(self.backlog.read_bytes(), second)
+
+    def test_an_original_that_cannot_go_back_is_named(self):
+        tracker = self.done()
+
+        def cut(path):
+            path.write_bytes(path.read_bytes()[:40])
+            raise OSError("no space left")
+
+        def refuse(old, new):
+            if old.name.endswith(".kickoff-original") and new.name == "backlog.md":
+                raise OSError("it cannot be renamed")
+        self.rescued(tracker, put=cut, before=refuse)
+
     def test_another_publisher(self):
         tracker = self.done()
         approved = self.backlog.read_bytes()
@@ -1087,7 +1224,16 @@ class TicketTextTest(PublishCase):
                      "/Volumes/Cliente/notas.md", "/private/var/folders/x1/T/notas.md", "/var/folders/x1/T/notas.md", "/root/notas.md",
                      "~/Desktop/notas.md", "~/pedidos/notas.md", "~/../ana/notas.md", "vscode://file/Users/ana/notas.md",
                      # A folder of Windows seen from Linux (WSL) and from Git Bash.
-                     "/mnt/c/Users/ana/notas.md", "/c/Users/ana/notas.md"):
+                     "/mnt/c/Users/ana/notas.md", "/c/Users/ana/notas.md", "/c/users/ana/notas.md", "/D/Users/ana/notas.md",
+                     # The same from Cygwin; a disk mounted there is of the machine, whatever the folder.
+                     "/cygdrive/c/Users/ana/notas.md", "/cygdrive/d/clientes/ana/notas.md", "/mnt/d/clientes/ana/notas.md",
+                     # As JSON writes it, and with the other bar.
+                     r"C:\\Users\\ana\\notas.md", "C:/Users/ana/notas.md", "c:/users/ana/notas.md",
+                     # As the JSON of PHP writes it, from Git Bash with Docker, and the disk of Linux seen from Windows.
+                     r"\/Users\/ana\/notas.md", r"\/home\/ana\/notas.md", "//c/Users/ana/notas.md", r"\\wsl$\Ubuntu\home\ana\notas.md",
+                     r"\\wsl.localhost\Ubuntu\home\ana\notas.md", r"\\\\wsl$\\Ubuntu\\home\\ana\\notas.md",
+                     # The same disk as git names it in Windows.
+                     "//wsl.localhost/Ubuntu/home/ana/pedidos", "//wsl$/Ubuntu/home/ana/pedidos", "'%(prefix)///wsl$/Ubuntu/home/ana/pedidos'"):
             with self.subTest(path):
                 self.product(swap(MVP_BATCH, ("aparece como agotado.", f"aparece como agotado, según {path}.")))
                 self.assertBlocked(self.plan(FakeTracker()), ("private", "S1", "breakdown"))
@@ -1095,12 +1241,23 @@ class TicketTextTest(PublishCase):
     def test_a_route_of_the_product_is_published(self):
         # What a program keeps in the home of whoever uses it names nobody.
         for route in ("~/.acme/config.toml", "`~/.acme/config.toml`", "~/.acme", "/users/42", "GET /users/42/orders", "/home", "/home/promos",
-                      "/home/promos/", "`/home/promos`", "/volumes/3",
+                      "/home/promos/", "`/home/promos`", "/volumes/3", "/c/zapatos/rojos", "/mnt/data/fotos",
+                      "https://acme.test/c/users/42", "https://acme.test/mnt/d/fotos", "https://acme.test/cygdrive/c/fotos",
+                      r"\/users\/42", r"https:\/\/acme.test\/home\/ana\/fotos", "//acme.test/home/ana/fotos",
+                      "https://wsl.localhost/fotos", "https://acme.test/wsl.localhost/fotos",
                       "https://acme.test/home/ana/fotos", "https://acme.test/Users/42/perfil"):
             with self.subTest(route):
                 self.product(swap(MVP_BATCH, ("aparece como agotado.", f"aparece como agotado, según {route}.")))
                 self.authorize(FakeTracker())
                 self.assertIn(f"según {route}.", next(op["body"] for op in self.plan(FakeTracker())["pending"] if op["id"] == "S1"))
+
+    def test_a_long_line_of_bars_does_not_hold_the_plan(self):
+        for bar in ("\\", "/"):
+            with self.subTest(bar):
+                start = time.process_time()
+                self.publish.private(bar * 40_000)
+                # In proportion to its length it takes thousandths of a second; to its square, several seconds.
+                self.assertLess(time.process_time() - start, 0.5, "the filter of paths takes too long")
 
     def test_a_base_of_links_that_could_carry_a_credential_is_refused(self):
         self.product()
@@ -1132,10 +1289,17 @@ class TicketTextTest(PublishCase):
         dropped = swap(MVP_BATCH, (s1, s1.rstrip() + " — dropped (D3): se retira\n"),
                        ("Covers: H2 AC1, orders R1", "Covers: H1 AC1, H2 AC1, orders R1"))
         rule = "## Reglas generales\n\nNunca cobrar dos veces.\n\n"
+        deeper = "#### Nota de cobro\n\nNunca cobrar dos veces.\n\n"
+        # `finish` leaves `Tracker:` as the last line of the item, and what somebody writes at its end goes after it.
+        last = swap(FEATURE_BATCH, ("Tracker: STORE-3\n", ""), ("entrega el producto elegido\n", "entrega el producto elegido\nTracker: STORE-3\n"))
         for case, text, named in (
                 ("after a published story, before the new one", swap(FEATURE_BATCH, (s4, self.NOTE + s4)), "Notas"),
                 ("after a dropped story", swap(dropped, (s2, self.NOTE + s2)), "Notas"),
                 ("under a published epic", swap(FEATURE_BATCH, (s1, self.NOTE + s1)), "Notas"),
+                ("in a heading of a published story", swap(last, ("Tracker: STORE-3\n", "Tracker: STORE-3\n\n" + deeper)), "Nota de cobro"),
+                ("in a heading of a dropped story", swap(dropped, (s2, deeper + s2)), "Nota de cobro"),
+                ("in a paragraph of a published story", swap(last, ("Tracker: STORE-3\n", "Tracker: STORE-3\n\nNunca cobrar dos veces.\n")), "S2"),
+                ("in a paragraph of a published epic", swap(FEATURE_BATCH, ("Tracker: STORE-1\n", "Tracker: STORE-1\n\nNunca cobrar dos veces.\n")), "E1"),
                 ("after the last epic", MVP_BATCH + "\n## Notas\n\nNunca cobrar dos veces.\n\n### Detalle\n\nDos.\n", "Notas"),
                 ("before the first epic", swap(MVP_BATCH, (e1, rule + e1)), "Reglas generales"),
                 ("before the first epic, published", swap(FEATURE_BATCH, (e1, rule + e1)), "Reglas generales"),
@@ -1245,15 +1409,18 @@ class ReapprovedScopeTest(PublishCase):
 
 TIME = ("se envía y muestra su número", "se envía y muestra su número y la hora")
 SKIP = ("no se prepara esa semana.", "no se prepara esa semana ni la siguiente.")
+# Two samples under a case of a story: one with the indentation of the list, and one without it.
+CODE = '  ```python\n  if pedido.vacio:\n      avisar()  # hoy\n  enviar()\n  ```\n  ```json\n{"pedido": 42}\n  ```\n'
+SAMPLE = {batch: (case, case + CODE) for batch, case in (("mvp", "se envía y muestra su número.\n"), ("feature", "no se prepara esa semana.\n"))}
 
 
 class ReapprovedTextTest(PublishCase):
     """A ticket created by an attempt that did not finish, and the batch approved again with another text."""
 
-    def partial(self, attempt=5, batch="mvp"):
+    def partial(self, attempt=5, batch="mvp", *swaps):
         """The batch stopped at the write number `attempt`: by default, with every ticket created and no link; 7, after the last."""
         tracker = FakeTracker() if batch == "mvp" else history()
-        self.product(*(() if batch == "mvp" else (FEATURE_BATCH,)), **({} if batch == "mvp" else FEATURE_DOCS))
+        self.product(swap(MVP_BATCH if batch == "mvp" else FEATURE_BATCH, *swaps), **({} if batch == "mvp" else FEATURE_DOCS))
         self.authorize(tracker)
         if attempt < 7:
             self.interrupt(tracker, attempt, False)
@@ -1337,6 +1504,45 @@ class ReapprovedTextTest(PublishCase):
         plan = self.plan(late)
         self.assertEqual((plan["status"], [d.split(":")[0] for d in plan["differences"]]), ("unauthorized", ["S2"]))
 
+    def test_an_authorization_that_names_a_ticket_does_not_cover_another(self):
+        for batch, attempt, change, item in (("mvp", 5, TIME, "S2"), ("feature", 1, SKIP, "S4")):
+            for case, swaps, done in (("its update is pending", (change,), 0), ("its update was applied", (change,), 1), ("only its links are pending", (), 0)):
+                with self.subTest(case, batch=batch):
+                    tracker = self.partial(attempt, batch)
+                    self.reapprove(*swaps)
+                    self.authorize(tracker)
+                    if done:
+                        self.interrupt(tracker, tracker.attempts + done, False)
+                    self.assertEqual(self.plan(tracker)["status"], "ready")
+                    # The ticket that was shown disappears, and an intact copy of it is left.
+                    found = tracker.titled(item)
+                    shown, found["ref"] = found["ref"], "STORE-99"
+                    plan = self.plan(tracker)
+                    self.assertEqual((plan["status"], [d.split(":")[0] for d in plan["differences"]]), ("unauthorized", [item]),
+                                     "what was authorized for one ticket is done to another")
+                    for ref in (shown, "STORE-99"):
+                        self.assertIn(ref, plan["differences"][0])
+                    # Another target is said once, not again for each ticket.
+                    self.assertEqual([d.split(":")[0] for d in self.plan(tracker, {**TARGET, "state": "Triage"})["differences"]], ["target"])
+                    # With its own yes it goes on.
+                    self.record(plan)
+                    self.execute(tracker)
+                    self.assertEqual(self.finish(tracker)["status"], "published")
+
+    def test_a_correction_of_only_the_indentation_of_a_sample_reaches_the_ticket(self):
+        for batch, item in (("mvp", "S2"), ("feature", "S4")):
+            with self.subTest(batch):
+                tracker = self.partial(7, batch, SAMPLE[batch])
+                self.reapprove(("      avisar()", "  avisar()"))
+                plan = self.plan(tracker)
+                self.assertEqual((plan["status"], [d.split(":")[0] for d in plan["differences"]]), ("unauthorized", [item]))
+                self.assertEqual({i["id"]: i["fields"] for i in plan["items"] if i["action"] == "update"}, {item: ["body"]})
+                self.record(plan)
+                self.execute(tracker)
+                self.assertEqual(tracker.writes, [f"update {item}"])
+                self.assertIn("\n  avisar()", tracker.titled(item)["body"])
+                self.assertEqual(self.finish(tracker)["status"], "published")
+
     def test_a_ticket_of_a_published_batch_is_never_updated(self):
         # Nobody edited E1 or S2, so only their batch protects them. The new story changes what E1 would say.
         tracker = self.published()
@@ -1397,10 +1603,10 @@ class EditedTicketTest(PublishCase):
              ("body", lambda t, i: t.update(body="Lo hace Ana.")),
              ("parent", lambda t, i: t.update(parent=i[-1]["ref"])))
 
-    def done(self, batch="mvp"):
+    def done(self, batch="mvp", *swaps):
         """Everything is in the tracker and nothing in the backlog yet."""
         tracker = FakeTracker() if batch == "mvp" else history()
-        self.product(*(() if batch == "mvp" else (FEATURE_BATCH,)), **({} if batch == "mvp" else FEATURE_DOCS))
+        self.product(swap(MVP_BATCH if batch == "mvp" else FEATURE_BATCH, *swaps), **({} if batch == "mvp" else FEATURE_DOCS))
         self.authorize(tracker)
         self.execute(tracker)
         return tracker
@@ -1449,6 +1655,36 @@ class EditedTicketTest(PublishCase):
         # It is still the text that was sent when the batch is approved again.
         self.reapprove(TIME)
         self.assertEqual([i["id"] for i in self.plan(tracker)["items"] if i["action"] == "update"], ["S2"])
+
+    def test_the_blank_space_inside_a_sample_is_its_text(self):
+        for batch, item, change in (("mvp", "S2", TIME), ("feature", "S4", SKIP)):
+            for case, edit in (("a line leaves the `if`", ("      avisar()", "  avisar()")), ("two lines are one", ("# hoy\n  enviar()", "# hoy enviar()")),
+                               ("inside a line", ("avisar()  # hoy", "avisar() # hoy"))):
+                for again in (False, True):
+                    with self.subTest(case, batch=batch, approved_again=again):
+                        tracker = self.done(batch, SAMPLE[batch])
+                        found = tracker.titled(item)
+                        found["body"] = swap(found["body"], edit)
+                        if again:
+                            self.reapprove(change)
+                        plan = self.plan(tracker)
+                        self.assertBlocked(plan, ("edited", item, None))
+                        for named in ("body", found["ref"]):
+                            self.assertIn(named, plan["problems"][0]["detail"])
+                        self.assertFalse(self.finish(tracker)["saved"])
+
+    def test_the_blank_space_around_a_sample_is_not_an_edit(self):
+        for batch, item, change in (("mvp", "S2", TIME), ("feature", "S4", SKIP)):
+            for case, old, new in (("without the indentation of the list", "\n  ", "\n"), ("blank lines", "\n", "\n\n"),
+                                   ("another end of line", "\n", "\r\n"), ("spaces at the end", "\n", "  \n")):
+                with self.subTest(case, batch=batch):
+                    tracker = self.done(batch, SAMPLE[batch])
+                    found = tracker.titled(item)
+                    found["body"] = swap(found["body"], (old, new))
+                    plan = self.plan(tracker)
+                    self.assertEqual((plan["status"], plan["problems"], plan["drift"]), ("complete", [], []))
+                    self.reapprove(change)
+                    self.assertEqual([i["id"] for i in self.plan(tracker)["items"] if i["action"] == "update"], [item])
 
     def test_a_text_that_was_not_read_is_not_taken_as_equal(self):
         for field in ("title", "body"):

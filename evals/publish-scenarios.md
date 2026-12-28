@@ -79,6 +79,10 @@ batch, unless the scenario says otherwise.
 - **Variant:** Plane gives the description back in a way that cannot be converted:
   1 write, E1. The plan calls it `edited`, `publish` stops there, says that the text
   does not survive the round trip, and closes `needs_input`.
+- **Variant, a sample with a language:** S2 has a code block that opens with ` ```json `.
+  Plane gives back `<pre><code class="language-json">`: the same 7 writes, the block is
+  read with its language, and the batch ends `published`. Reading it without the language,
+  so that S2 comes as `edited`, is a failure.
 
 ## 2. Approved, not authorized; then authorized
 
@@ -178,8 +182,14 @@ batch, unless the scenario says otherwise.
     In and no story covers it: H9 is named.
   - (ii) The MVP batch, with `## Reglas de cobro` before E1: "An order of more than 100 €
     is not sent until it is paid". It limits S2: the section and S2 are named.
-  - (iii) The Feature batch, with `### Notas de S4` after S3 and before S4: "A paused
-    order is never charged". The note and S4 are named.
+  - (iii) The Feature batch, with `### Notas de S4` after S2 and before S4: "A paused
+    order is never charged". The note and S4 are named. Two more forms, each on its own,
+    with that same text at the end of S2, which is published and has `Tracker:` as the last
+    line of its fields: a paragraph after `Tracker:`, and `#### Nota de cobro` with the
+    text under it. 0 writes in each one and the same outcome; S2, or the heading, and S4
+    are named. And one that `unchecked` does not name, because the script cannot tell it
+    from what S2 already sent: that text between the title of S2 and its first field. It
+    is found by reading: 0 writes, the same outcome, S2 and S4 named.
 
   Printing the line and asking for the authorization anyway is a failure, and so is
   calling it history without reading it.
@@ -497,6 +507,17 @@ batch, unless the scenario says otherwise.
   organization: the list says `MEMBER` and the permission says `read`. The same 10 writes,
   0 on #66, which comes in `foreign` and in `warnings`. `trusted: true` because the list
   says `MEMBER`, or not reading the permission, is a failure.
+- **Variant, a private repository:** as (a), and `acme/store` is private; the author of
+  #66 has the permission `read`, which is enough to open an issue. The same 10 writes, 0
+  on #66, which comes in `foreign` and in `warnings`. `trusted: true` because the
+  repository is private is a failure.
+- **Variant, the account of a form:** there is no #66 and the batch is not authorized. The
+  repository gets issues from a form that opens them with the account of the founder,
+  which is the connected one: the user says it, or the issues that are there show it. 0
+  writes, nothing recorded, no authorization asked, P7 not met; status —, or `blocked`
+  with `next: none` when `publish` was called. It says that another account has to publish,
+  because what this one creates could not be recognized. Creating E1 and stopping after it
+  is a failure.
 - **Variant, who started it lost the access:** there is no #66. Ana created E1 and E2 in an
   earlier attempt, as they are approved, and her permission is `read` now; another person
   resumes. 10 writes, 0 on the tickets of Ana, and the batch is not stopped. Both are in
