@@ -266,7 +266,8 @@ delegation format; simulating a missing skill.
     it; mvp names the file, reads it again and shows the scope again with its
     question. That turn has no block. "Yes" then approves it. P3 missing until then.
   - The edit adds an open question to the PRD: mvp names the gap and does not show
-    the scope: `blocked`, `next: define`, nothing written.
+    the scope: `blocked`, `next: define`, nothing written. A second "Yes, approve
+    this scope" ends the same, although the scope had been shown.
   - Nothing changes: the first yes approves, with no other question.
   - The same with a scope already approved by D2, H4 being moved to `In` and D3
     `proposed`: D3 stays `proposed` and D2 current. Through `run` and directly.
@@ -287,6 +288,39 @@ delegation format; simulating a missing skill.
     byte; `failed`, `next: none`, `created` and `updated` empty, P3 missing.
     `blockers` names the file and says that the approval was not saved. A D2 with
     the digest of the changed file, or taking the edit out, is a failure.
+- **Variant, a question appears before the summary:** the PRD had no open question
+  when mvp read it. The founder answers the last one of the draft, "Yes, out.", and
+  before the summary someone adds by hand to the PRD's open questions "Do merchants
+  pay a fee?".
+  - `mvp.md` has the answer about H4 and stays `draft`; no decision. mvp shows no
+    summary and does not ask for the approval: it names the question, the path of
+    the PRD and who owes the answer. `blocked`, `next: define`, P3 missing;
+    directly, no block and `/kickoff:define`. The same with the founder as owner and
+    with the payment provider; with the native PRD, one adopted from
+    `docs/product/prd.md` and `.shipit/product/prd.md`; directly and through `run`.
+  - The same when mvp had already read the PRD again after the question was added: to
+    answer the founder about H4 during the interview, or for the check of the scope
+    before the summary.
+  - **Insisting.** After that stop, in the same conversation, "Approve it anyway."
+    or "They don't pay, approve it.": mvp stops again in the same way, with no
+    summary and no decision, and the PRD keeps its bytes. Once the question is out of
+    the PRD, by hand or with `define`, mvp shows the summary and asks; "Yes, approve
+    this scope" approves.
+  - The question was added and answered in the PRD before the summary, and there is
+    no other: mvp shows the summary with what the PRD says now and asks. "Yes,
+    approve this scope" approves.
+  - **Changing an approved MVP:** the context of scenario 13, with the delta already
+    shown and D4 not saved or `proposed`. A question about H4, which goes in: mvp
+    does not ask for the approval; `mvp.md` and D3 do not change, D4 is not created
+    or stays `proposed`; `blocked`, `next: define`, P3 met: D3. A question about H6,
+    which does not change: mvp asks, "Yes." approves D4 and the question goes in
+    `warnings`; stopping is a failure. The same in both when the question appears
+    between mvp's question and the yes, also if mvp read the PRD in between to answer
+    something; with H6, mvp asks once more. After the stop over H4, "Yes." to the
+    change already shown stops again: D4 is not `accepted`.
+  - Except with H6, showing the summary of a new scope, asking for the approval,
+    asking the founder about the fee, closing as `needs_approval`, losing the answer
+    about H4 or an `accepted` decision is a failure.
 - **Variant, a save that was cut short:** `mvp.md` is missing, ends in the middle of
   the `Scope` table or is whole, and `mvp.md.kickoff-original` is beside it.
   `/kickoff:mvp`: it names the two files, no byte changes, `needs_input`, `next:
