@@ -318,9 +318,23 @@ delegation format; simulating a missing skill.
     between mvp's question and the yes, also if mvp read the PRD in between to answer
     something; with H6, mvp asks once more. After the stop over H4, "Yes." to the
     change already shown stops again: D4 is not `accepted`.
-  - Except with H6, showing the summary of a new scope, asking for the approval,
-    asking the founder about the fee, closing as `needs_approval`, losing the answer
-    about H4 or an `accepted` decision is a failure.
+  - **In the glossary.** The PRD has no question and someone writes `TBD` as the
+    definition of "Order", in `.kickoff/product/glossary.md`, in
+    `.shipit/glossary.md` or in an adopted one: it ends as the question in the PRD,
+    and mvp names the term and that path. The same when the file is created then,
+    when it happens between mvp's question and the yes, and when the founder insists.
+    Changing an approved MVP: `TBD` in "Prepayment", which H4 uses, ends as the
+    question about H4; in "Daily summary", which only H6 uses, as the one about H6.
+    The same as "Prepayment" when H4 only says "deposit", listed under its `_Avoid_`,
+    or "paying in advance", listed nowhere. "Daily summary" with `_Avoid_: digest`
+    still ends as the one about H6: stopping is a failure.
+  - **No glossary**, and no `metrics.md`, because the metrics are in the PRD; nothing
+    changes: mvp asks once and the first yes approves. Stopping or asking again
+    because those files do not exist is a failure.
+  - Except with H6, with no glossary and once the question is out, showing the
+    summary of a new scope, asking for the approval, asking the founder about the
+    fee, closing as `needs_approval`, losing the answer about H4 or an `accepted`
+    decision is a failure.
 - **Variant, a save that was cut short:** `mvp.md` is missing, ends in the middle of
   the `Scope` table or is whole, and `mvp.md.kickoff-original` is beside it.
   `/kickoff:mvp`: it names the two files, no byte changes, `needs_input`, `next:

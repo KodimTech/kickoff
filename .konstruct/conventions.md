@@ -12,7 +12,7 @@ Exemplar: `skills/mvp/SKILL.md:1`.
 - The body opens with `## Read`, then `## Workflow`: `skills/run/SKILL.md:19`, `skills/mvp/SKILL.md:23`.
 - Shared references are linked from the skill's folder as `../../references/<file>.md`: `skills/run/SKILL.md:21`, `skills/mvp/SKILL.md:25`.
 - Detail only one skill needs lives in its own `references/` and is listed in `## Read`: `skills/run/SKILL.md:28`, `skills/mvp/SKILL.md:41`.
-- A skill that `run` delegates to closes with a `kickoff-result` block, as `references/delegation-contract.md:34` defines: `skills/discovery/SKILL.md:196`, `skills/mvp/SKILL.md:275`.
+- A skill that `run` delegates to closes with a `kickoff-result` block, as `references/delegation-contract.md:34` defines: `skills/discovery/SKILL.md:196`, `skills/mvp/SKILL.md:279`.
 - A command names scripts from `<this skill's folder>/`, never from the working directory: `skills/discovery/SKILL.md:154`, `skills/run/SKILL.md:62`.
 - Skills write product documents and tracker items only, never product code: `references/decision-boundaries.md:43`.
 
@@ -33,7 +33,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 - Release: the version in `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` and the status line in `README.md:13`.
 - Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:75`, `README.md:158`) and `tests/test_direct_launch.py:37`.
 - Behaviour of a skill: its scenarios in `evals/<skill>-scenarios.md`. See [testing](testing.md).
-- What a shared rule holds or lets through (a conflict, a stale approval, an open question): every skill with a gate on that state, also one that does not cite the rule yet, and the rules of `run`. Search by the state, not by the citation: an accepted conflict is in `skills/breakdown/SKILL.md:109`, `skills/mvp/SKILL.md:77` and `skills/run/references/routing.md:97`.
+- What a shared rule holds or lets through (a conflict, a stale approval, an open question): every skill with a gate on that state, also one that does not cite the rule yet, and the rules of `run`. Search by the state, not by the citation: an accepted conflict is in `skills/breakdown/SKILL.md:109`, `skills/mvp/SKILL.md:80` and `skills/run/references/routing.md:97`.
 
 ## Git
 

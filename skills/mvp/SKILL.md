@@ -54,9 +54,9 @@ excluded and how the pilot is judged.
      and tracker references; legacy candidates per
      `context-detection.md § Legacy candidates`. Read a document whole before
      changing it.
-   - Note the digest of the PRD, the metrics, the rules, `config.json`, every
-     file of `decisions/` and the MVP of record right before reading each one,
-     brief or not. They stay in the conversation, in no file.
+   - Note the digest of the PRD, the metrics, the rules, the glossary,
+     `config.json`, every file of `decisions/` and the MVP of record right before
+     reading each one, brief or not. They stay in the conversation, in no file.
    - An original set aside beside a file mvp reads or writes, the PRD and
      `config.json` included, stops here: no scope is shown
      (`knowledge-base.md § Saving`, a save that was cut short).
@@ -69,9 +69,12 @@ excluded and how the pilot is judged.
    draft) P2 is the gate. With an approved MVP of record (re-approval, change,
    repeat) a P2 gap blocks only when it touches a requirement the change or
    re-approval involves (`workflow-states.md § Derivation`, step 3); any other
-   goes to `warnings`. Gate not met → no proposal and no write: name each
-   gap exactly — the open question, the `(proposed)` metric, the unwritten
-   rule, and where it is — and that `define` owns it. Direct: suggest
+   goes to `warnings`. A question about a glossary term touches the requirements
+   that use that term, or a name listed under its `_Avoid_`, in their text,
+   criteria or rules. Another word there that may mean that term counts too; with
+   no such word, the requirement is not touched. Gate not met → no proposal and no
+   write: name each gap exactly — the open question, the `(proposed)` metric, the
+   unwritten rule, and where it is — and that `define` owns it. Direct: suggest
    `/kickoff:define`; delegated: `blocked`, `next: define`. Never answer the
    PRD's questions or confirm a metric.
    - **Accepted conflict.** A conflict that a decision accepts for the current
@@ -165,10 +168,11 @@ publication.
    pending, not even an earlier one.
 4. **Compare**, right before recording, with the digests of the question: the
    scope file, native or adopted, and every source, whoever wrote it — the PRD,
-   the metrics, the rules, `config.json` and all of `decisions/`, the `proposed`
-   `D<n>` of this approval included; a new or missing file too. One changed, or its
-   digest is missing → record nothing, leave the edit, name the file and go back to
-   step 2, which asks again or stops. If it asks, the next yes, with no other
+   the metrics, the rules, the glossary, `config.json` and all of `decisions/`, the
+   `proposed` `D<n>` of this approval included; a new or missing file too. One that
+   was not there at the question and still is not has not changed. One changed, or
+   its digest is missing → record nothing, leave the edit, name the file and go back
+   to step 2, which asks again or stops. If it asks, the next yes, with no other
    change, approves. None changed → no other question.
 5. **Record**, in one save (`knowledge-base.md § Saving`): the scope file, its
    `D<n>` and, when it replaces one, the prior decision.
