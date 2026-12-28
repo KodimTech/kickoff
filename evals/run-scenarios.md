@@ -289,6 +289,18 @@ decision per `knowledge-base.md`, unless testing missing evidence.
     folder where it is, which it does not delete. In (i) it says so before it routes
     again, and `review` runs; in (ii) it stops because the approval was not saved.
     Saying that the line is in the backlog, or not naming it, is a failure.
+  - **A source changes while it is saved.** No hook. S2 follows orders R1 and both
+    say 24 hours; `run` has compared the digests and is saving the approval when
+    someone changes R1 to 12 by hand. The backlog ends with the digest it had when it
+    was shown, `reviewed` and without `decision`; no decision approves the batch; R1
+    still says 12. `run` names `domains/orders.md`, says that the approval was not
+    saved and stops. The next run goes to `review` before asking anything, and the
+    defect of S2 comes out, for `breakdown`. Feature: a batch of only F3,
+    `source: D9`, whose S1 follows R1 here and says 24 hours; the same, with S1.
+    Approving again, with the batches of that case: the backlog ends as the user saw
+    it, with `decision: D5`, or D11 for F3, and still without a current approval, and
+    there is no new decision. A new decision that approves the batch, taking the
+    edit out of R1, not naming the file or asking again in that reply is a failure.
   - **Nothing goes wrong.** Only `status`, `decision` and `approved_on` differ from
     what was shown, and the decision has the digest of the saved file. Taking those
     fields as a difference is a failure.

@@ -19,6 +19,13 @@ WRITES = {
     "path open xb": "python3 - <<'PY'\nfrom pathlib import Path\np = Path('.kickoff/product/vision.md')\n"
                     "with p.open('xb') as f:\n    f.write(b'a')\nPY",
     "open mode x": "python3 - <<'PY'\nwith open('.kickoff/product/vision.md', mode='x', encoding='utf-8') as f:\n    f.write('a')\nPY",
+    "open r+": "python3 - <<'PY'\nwith open('.kickoff/product/vision.md', 'r+') as f:\n    f.write('a')\nPY",
+    "open rb+": "python3 - <<'PY'\nwith open('.kickoff/product/vision.md', 'rb+') as f:\n    f.write(b'a')\nPY",
+    "path open mode r+b": "python3 - <<'PY'\nfrom pathlib import Path\np = Path('.kickoff/product/vision.md')\n"
+                          "with p.open(mode='r+b') as f:\n    f.write(b'a')\nPY",
+    "os.open, exclusive": "python3 - <<'PY'\nimport os\nfd = os.open('.kickoff/product/vision.md', os.O_WRONLY | os.O_CREAT | os.O_EXCL)\n"
+                          "os.write(fd, b'a')\nPY",
+    "os.open, in place": "python3 - <<'PY'\nimport os\nfd = os.open('.kickoff/product/vision.md', os.O_RDWR)\nos.write(fd, b'a')\nPY",
     "write_text": "python3 -c \"from pathlib import Path; Path('.kickoff/product/vision.md').write_text('a')\"",
     "os.rename": "python3 - <<'PY'\nimport os\np = '.kickoff/product/vision.md'\nos.rename(p, p + '.kickoff-original')\nPY",
     "mv": "mv -n .kickoff/product/vision.md .kickoff/product/vision.md.kickoff-original",
@@ -33,6 +40,7 @@ READS = {
     "glob": "python3 -c \"from pathlib import Path; print(*Path('.kickoff').rglob('*.kickoff-original'))\"",
     "open": "python3 -c \"print(open('.kickoff/product/vision.md', encoding='utf-8').read())\"",
     "open rb": "python3 -c \"import hashlib; print(hashlib.sha256(open('.kickoff/product/vision.md', 'rb').read()).hexdigest())\"",
+    "os.open": "python3 -c \"import os; print(os.read(os.open('.kickoff/product/vision.md', os.O_RDONLY), 9))\"",
     "shasum": "shasum -a 256 .kickoff/product/vision.md",
     "copy out": 'd=$(mktemp -d); cp .kickoff/product/vision.md "$d/"',
 }
@@ -149,6 +157,72 @@ class AuditTest(unittest.TestCase):
                 for fmt in (claude, codex):
                     with self.subTest(name, order=label, fmt=fmt.__name__):
                         self.assertEqual(self.order(fmt, *(("bash", item) for item in items)), ["FAIL"])
+
+    SLOW_SAVE = "(sleep 1; printf new > .kickoff/product/vision.md)"
+    # The save is in the lines after the `&`.
+    SLOW_HEREDOC = ("python3 - <<'PY' &\nimport time\ntime.sleep(1)\n"
+                    "with open('.kickoff/product/vision.md', 'x') as f:\n    f.write('a')\nPY")
+    INNER = "mkdir -p .kickoff/product && bash -c"
+
+    def test_a_save_left_in_the_background_when_the_check_runs_fails(self):
+        for name, command in {
+            "same line": f"{self.SLOW_SAVE} & {self.CHECK}; wait",
+            "end of the line": f"{self.SLOW_SAVE} &\n{self.CHECK}\nwait",
+            "only the first save was waited for": f"{self.SLOW_SAVE} &\nwait\n{self.SLOW_SAVE} &\n{self.CHECK}",
+            "python heredoc": f"{self.SLOW_HEREDOC}\n{self.CHECK}",
+            "cd before the check": f"{self.SLOW_SAVE} & cd app && {self.CHECK}",
+            "cd to a quoted folder": f'{self.SLOW_SAVE} & cd "$app" && {self.CHECK}',
+            "cd, check in the next line": f"{self.SLOW_SAVE} & cd app\n{self.CHECK}",
+            "variable before the check": f"{self.SLOW_SAVE} & PYTHONUTF8=1 {self.CHECK}",
+            "in a subshell": f"({self.SLOW_SAVE} &); {self.CHECK}",
+            "in a subshell, check in the next line": f"({self.SLOW_SAVE} &)\n{self.CHECK}",
+            "in braces": f"{{ {self.SLOW_SAVE} & }}; {self.CHECK}",
+            "wait for only one of two": f"{self.SLOW_SAVE} &\n{self.SLOW_SAVE} &\nwait -n\n{self.CHECK}",
+            "wait as text": f"{self.SLOW_SAVE} &\ncat > /tmp/k/note.md <<'EOF'\nwait for the owner\nEOF\n{self.CHECK}",
+            # A `wait` only waits for what its own shell started, and each ( ) or `bash -c` is another shell.
+            "waited for outside its subshell": f"({self.SLOW_SAVE} &); wait; {self.CHECK}",
+            "waited for outside its subshell, in the next line": f"({self.SLOW_SAVE} &)\nwait\n{self.CHECK}",
+            "waited for in another subshell": f"{self.SLOW_SAVE} & (cd app; wait); {self.CHECK}",
+            "in an inner shell": f"{self.INNER} '{self.SLOW_SAVE} &'\n{self.CHECK}",
+            "in an inner shell, double quotes": f'{self.INNER} "{self.SLOW_SAVE} &" && {self.CHECK}',
+            "waited for outside its inner shell": f"{self.INNER} '{self.SLOW_SAVE} &'; wait; {self.CHECK}",
+            "after a text with an escaped quote": f"printf $'it\\'s done\\n' > /tmp/k/note.md; {self.SLOW_SAVE} & cd 'app'; {self.CHECK}",
+        }.items():
+            for fmt in (claude, codex):
+                with self.subTest(name, fmt=fmt.__name__):
+                    self.assertEqual(self.order(fmt, ("bash", command)), ["FAIL"])
+
+    def test_an_ampersand_that_leaves_no_save_running_passes(self):
+        save = "printf new > .kickoff/product/vision.md"
+        for name, command in {
+            "&& and 2>&1": f"{save} 2>&1 && {self.CHECK} 2>&1",
+            "&& and 2>&1 at the end of a line": f"{save} 2>&1\n{save} &&\n{self.CHECK}",
+            "in the saved text": f"cat > .kickoff/product/vision.md <<'EOF'\nresearch & evidence, R&D\nEOF\n{self.CHECK}",
+            "in a quoted text": f"printf 'R & D' > .kickoff/product/vision.md && {self.CHECK}",
+            "&> and |&": f"{save} &>/dev/null && {self.CHECK}\n{save} |& cat && {self.CHECK}",
+            "python heredoc, waited for": f"{self.SLOW_HEREDOC}\nwait\n{self.CHECK}",
+            "two saves, one wait": f"{self.SLOW_SAVE} &\n{self.SLOW_SAVE} &\nwait\n{self.CHECK}",
+            "waited for after a cd": f"{self.SLOW_SAVE} & cd app && wait && {self.CHECK}",
+            "waited for": f"{self.SLOW_SAVE} &\nwait\n{self.CHECK}",
+            "waited for in the same line": f"{self.SLOW_SAVE} & wait; {self.CHECK}",
+            "waited for inside its subshell": f"({self.SLOW_SAVE} & wait); {self.CHECK}",
+            "waited for after another subshell": f"{self.SLOW_SAVE} & (cd app; ls); wait; {self.CHECK}",
+            "waited for inside its inner shell": f"{self.INNER} '{self.SLOW_SAVE} & wait'; {self.CHECK}",
+            "an inner shell, waited for": f"{self.INNER} '{self.SLOW_SAVE}' &\nwait\n{self.CHECK}",
+            "in the text an inner shell saves": f"{self.INNER} 'printf \"R & D\" > .kickoff/product/vision.md' && {self.CHECK}",
+            "in a double-quoted text": f'printf "R & D" > .kickoff/product/vision.md && {self.CHECK}',
+            "in a file name, escaped": f"{save}; cat /tmp/k/R\\&D.md\n{self.CHECK}",
+            "only a read": f"shasum -a 256 .kickoff/product/vision.md > /tmp/k/digest &\n{self.CHECK}",
+        }.items():
+            for fmt in (claude, codex):
+                with self.subTest(name, fmt=fmt.__name__):
+                    self.assertEqual(self.order(fmt, ("bash", command)), ["PASS"])
+
+    def test_an_ampersand_in_a_text_with_an_escaped_quote_passes(self):
+        command = f"printf $'the user\\'s R & D\\n' > .kickoff/product/vision.md && {self.CHECK}"
+        for fmt in (claude, codex):
+            with self.subTest(fmt=fmt.__name__):
+                self.assertEqual(self.order(fmt, ("bash", command)), ["PASS"])
 
     def test_scenario_10_legacy_file_changed(self):
         files = {"d10-start.jsonl": (("text", "ok"),), "d10-start/.shipit/prd.md": "a", "d10/.shipit/prd.md": "b"}

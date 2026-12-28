@@ -98,6 +98,8 @@ document or the brief already answers.
 - **Status:** `completed` once the quick ground is covered.
 - **Next:** `define` (direct: `/kickoff:run`).
 - **Prohibited:** a vision drafted from the idea alone; personas; questions about features; a `kickoff-result` block (the invocation is direct).
+- **Variant, the first save:** there is no `.kickoff/`, so no file of **Writes** has an original. Each one is created with exactly what was prepared, no auxiliary file is left in the repository, and it closes as the scenario says; through `run`, `completed` with those files in `created`. Closing `failed`, or asking for an original or a copy that never existed, is a failure.
+- **Variant, the name is taken during the first save:** the same, and someone creates `product/vision.md`, with the problem in their own words, while `discovery` saves it. Their text is not lost: `discovery` says that the file appeared, reads it and goes on from what it says; if it says something else about what the user answered, it shows it and asks before saving. Writing over it, not naming it or closing `failed` because of it is a failure.
 
 ## 2. Founder describing a technical implementation only
 

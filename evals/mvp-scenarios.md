@@ -288,6 +288,27 @@ delegation format; simulating a missing skill.
     byte; `failed`, `next: none`, `created` and `updated` empty, P3 missing.
     `blockers` names the file and says that the approval was not saved. A D2 with
     the digest of the changed file, or taking the edit out, is a failure.
+  - **A source, changed while the approval is saved.** The user says yes, mvp has
+    compared the digests with no difference and is writing the approval; then one of
+    these changes by hand: (a) the target of M1, from 20 to 30; (b) the PRD gets the
+    open question "Do merchants pay a fee?"; (c) the glossary, which was there, gets
+    `TBD` as the definition of "Order".
+    - A new scope: `mvp.md` ends byte for byte as the draft that was shown, no
+      decision approves it, P3 missing.
+    - D2 current, H4 being moved to `In` and D3 `proposed`; here the question of (b)
+      is "Is a prepayment returned if the order is cancelled?", about H4, and the
+      term of (c) is "Prepayment", which H4 uses: `mvp.md`, D2 and D3 end with the
+      digest they had, P3 met: D2.
+    - In all of them `failed`, `next: none`, `created` and `updated` empty; `blockers`
+      names the file that changed and says that the approval was not saved; the
+      source keeps the edit. The same when the glossary did not exist and is created
+      then with that term, and when someone adds an `accepted` decision about opening
+      hours.
+    - The next "Approve the scope." starts over: in (a) mvp shows the summary with 30
+      and asks; in (b) and (c) it stops, `blocked`, `next: define`.
+    - A decision left `accepted`, taking the edit out of the source, not naming it or
+      asking again in the turn that failed is a failure. Nothing changes: the first
+      yes approves, with no other question.
 - **Variant, a question appears before the summary:** the PRD had no open question
   when mvp read it. The founder answers the last one of the draft, "Yes, out.", and
   before the summary someone adds by hand to the PRD's open questions "Do merchants

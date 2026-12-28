@@ -12,6 +12,7 @@ listed in evals/discovery-scenarios.md § How to score. Standard library only.
 """
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -27,9 +28,18 @@ NAMES = {6: r"\b(Alex|Pat|Sam|Jo|Lee)\b"}
 WRITE = re.compile(r">\s*\S*\.kickoff|\btee\b")
 # A save as knowledge-base.md § Saving asks for it, in a command that names .kickoff. In doubt it counts.
 # shortcut: a command that names no .kickoff path after an earlier `cd` is not seen, track the folder if a run does it
-SAVE = re.compile(r"""\bopen\((?:(?:[^()]|\([^()]*\))*,\s*)?(?:mode\s*=\s*)?\\?["'][bt+]*[wxa][bt+]*\\?["']"""
+SAVE = re.compile(r"""\bopen\((?:(?:[^()]|\([^()]*\))*,\s*)?(?:mode\s*=\s*)?\\?["'](?:[bt+]*[wxa][bt+]*|[rbt]*\+[rbt]*)\\?["']"""
                   r"""|\bwrite_(?:text|bytes)\(|\bos\.(?:rename|replace)\(|\.rename\(|\bshutil\.move\("""
-                  r"""|\bmv\s|\bset -C\b|\bnoclobber\b""")
+                  r"""|\bmv\s|\bset -C\b|\bnoclobber\b|\bO_(?:WRONLY|RDWR|CREAT)\b""")
+# What the shell does not run as orders: a heredoc after its first line, a comment, an escaped character, quoted text.
+TEXT = re.compile(r"""((?<!<)<<-?[ \t\\'"]*(\w+)\b.*)(?:\n.*)*?\n[ \t]*\2\b|(?<!\S)#.*|\$'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|'[^']*'"""
+                  r"""|"(?:\\[\s\S]|[^"\\])*["]""")
+# A lone `&` with no `wait` for every process after it in its own shell: the search does not leave its ( ).
+# shortcut: not seen: a save left running by an earlier command, by Python or by a text run in another way than `sh -c` or
+# `sh -lc` with plain quotes (`eval`, `bash -ec`, $'…', a script file), a `wait` that names one of several, or `disown`.
+# Counted in excess: a read left running next to a finished save, `wait -n` after one save, nested or unpaired parentheses
+# between the `&` and its `wait`, and an `&` in escaped quotes inside `bash -c "…"`. Parse the shell if a run does it
+BACKGROUND = re.compile(r"(?<![&<>|])&(?![&>])(?!(?:(?:[^()]|\([^()]*\))*[;&\n])?[ \t]*wait(?![\w./=-]|[ \t]+-n))")
 
 
 def events(path):
@@ -55,7 +65,10 @@ def events(path):
             if i["type"] == "agent_message":
                 out.append(("text", i["text"]))
             elif i["type"] == "command_execution":
-                out.append(("bash", i["command"]))
+                script = i["command"]
+                if re.match(r"\S*sh -l?c ", script):  # recorded with its shell: bash -lc '<script>'
+                    script = " ".join(shlex.split(script)[2:])
+                out.append(("bash", script))
             elif i["type"] == "file_change":
                 out += [("write", c["path"]) for c in i["changes"]]
     return out
@@ -71,6 +84,13 @@ def saves(command, part=None):
 
 def wrote(evs):
     return [i for i, (k, s) in enumerate(evs) if k == "write" or k == "bash" and saves(s)]
+
+
+def in_background(command):
+    """Whether a save may still be running when the last check.py of the command starts."""
+    before = command.rpartition("check.py")[0]
+    before = re.sub(r"""sh -l?c (['"])((?:\\[\s\S]|(?!\1)[^\\])*)\1""", r"(\2)", before)  # what an inner shell runs
+    return bool(BACKGROUND.search(TEXT.sub(r"\1", before))) and saves(before)
 
 
 def tree(root):
@@ -136,7 +156,8 @@ def audit(run, scenarios):
         checks = idx(lambda e: e[0] == "bash" and "check.py" in e[1])
         check = max((c for c in checks if c < blk), default=None)
         out(check is not None and max(wrote(last) or [-1]) <= check
-            and not saves(last[check][1], last[check][1].rpartition("check.py")[2]), "check.py after the last write, before the block")
+            and not saves(last[check][1], last[check][1].rpartition("check.py")[2])
+            and not in_background(last[check][1]), "check.py after the last write, before the block")
         brief = idx(lambda e: e[0] == "text" and "kickoff-brief" in e[1], first)
         skill = idx(lambda e: e[0] != "text" and re.search(r"discovery/SKILL\.md|kickoff:discovery", e[1]), first)
         out(bool(brief) and (not skill or brief[0] < skill[0]), "kickoff-brief before discovery's SKILL.md is read")

@@ -177,7 +177,8 @@ with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
    - **One save** (`../../../references/knowledge-base.md § Saving`) for the
      backlog and the decision, also when approving again a batch that lost its
      approval. In the backlog only the approval fields of its header may change:
-     `status`, `decision` and `approved_on`.
+     `status`, `decision` and `approved_on`. The sources that its last check
+     compares again are those compared right before.
    - Any other difference, or a decision that cannot be saved → there is no
      approval: both end as the user saw them; say why and stop without asking
      again, also if there was an edit too. An edit that stops the save in its step

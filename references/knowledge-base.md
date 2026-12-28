@@ -65,6 +65,14 @@ says only what may change in its own files: that is not a difference. Anything
 else is one, also in text that no script reads. Compare bytes with a tool, never
 by eye.
 
+**A new file** is one that did not exist when the documents were read: not
+existing is how it was. Only what needs an original is skipped for it: the copy
+and comparing with it, setting it aside, confirming its digest and putting it
+back. The rest holds, also when it is the only file of the save or goes with
+others that did exist. If the save fails, it goes out of the repository, into the
+folder, and its name is left free. A file that existed when it was read and is
+missing now is not new: that is an edit, and it is never written from memory.
+
 1. **Nothing to change** → no write at all: no date, no new wording, no new
    number.
 2. **Prepare.** In a new temporary folder outside the product repository, which
@@ -101,7 +109,12 @@ by eye.
    version. The saved file is the prepared one, byte for byte; and the original
    set aside still has its digest, because an editor that had it open writes
    there. After the last decision, check again, in the same way, every file of the
-   save, and the one the decision approves even when the save does not write it.
+   save, and the one the decision approves even when the save does not write it. In
+   an approval, compare then too the sources that were compared right before
+   recording, with the digests of the question: one that changed, is new or is
+   missing is a difference, and the report names it. The files this save writes and
+   its auxiliary files do not count, and one that was not there and still is not has
+   not changed.
 6. **Any difference** → the save failed, with no second try. In one command,
    rename the current file too, if there is one; keep it beside the copy, and the
    original set aside if it changed; and, only if that worked, put the whole copy
@@ -137,8 +150,8 @@ is of all.
   never that of the file as it is now.
 - A difference found in step 5 takes every file to step 6, the decisions first:
   none stays `accepted` if it can be taken out. A file that cannot be restored does
-  not hold the others. A new file has no copy: it goes out of the repository, into
-  the folder. A file the save did not write is not touched, and keeps its edit.
+  not hold the others. A file the save did not write is not touched, and keeps its
+  edit.
 
 **Auxiliary files.** None stays in the repository: once the whole save is
 settled, delete each one whose exact bytes are in the document or in the folder,

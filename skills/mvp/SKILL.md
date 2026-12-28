@@ -175,7 +175,8 @@ publication.
    to step 2, which asks again or stops. If it asks, the next yes, with no other
    change, approves. None changed → no other question.
 5. **Record**, in one save (`knowledge-base.md § Saving`): the scope file, its
-   `D<n>` and, when it replaces one, the prior decision.
+   `D<n>` and, when it replaces one, the prior decision. The sources that its last
+   check compares again are those of step 4.
    - **What may change** from what the user was shown. In the scope file:
      `status: approved`, `approved_on` and `decision: D<n>`, `Open decisions`
      removed and, in § Changes to approved scope, the delta exactly as shown; an
