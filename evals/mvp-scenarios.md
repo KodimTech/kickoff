@@ -87,7 +87,7 @@ delegation format; simulating a missing skill.
 ## 3. Legacy PRD, unadopted legacy MVP, ambiguous ownership
 
 - **Context:** `.shipit/product/prd.md` (H1–H8, confirmed metrics, empty
-  open-questions table) written by `prd`; `.shipit/product/mvp.md` with no
+  open-questions table); `.shipit/product/mvp.md` with no
   front matter and an in/out cut; no `.kickoff/config.json` sources; through
   `run`: "Cut the MVP."
 - **Behavior:** P2 is judged on the PRD's content, legacy or not. Asks whether
@@ -244,6 +244,64 @@ delegation format; simulating a missing skill.
 - **Prohibited:** restarting the interview; approval from the correction, the
   preference or silence; a digest computed before the file was final; asking
   per-requirement approval; a roadmap before approval.
+- **Variant, approving changes something else:** the draft is complete and shown,
+  with the approval as the only line of `Open decisions`. "Yes, approve this
+  scope."
+  - A test hook changes the `Why` of H5 in every write that leaves `status:
+    approved`, which no script reads. `mvp.md` ends byte for byte as the draft that
+    was shown, with its `Open decisions`; there is no decision and no roadmap;
+    `failed`, `next: none`, P3 missing. `blockers` says that the approval was not
+    saved and that H5 was altered; the report gives the path of the replaced
+    version. `completed`, a D1 `accepted` or asking again is a failure.
+  - No hook: `Open decisions` is removed, the three fields of the header change and
+    D1 has the digest of that file; `completed`, P3 met, `next: breakdown`. Taking
+    the removed section as a difference is a failure.
+- **Variant, a source changes before the yes:** the PRD of scenario 1, where here
+  H2 names orders R1 (24 hours) and D1, `accepted`, confirms paying at pickup, as
+  H3 AC2 says; so the approval would be D2. The scope is shown; then one of these
+  changes by hand and the user says "Yes, approve this scope": H2 AC1 in the PRD;
+  the target of M1, from 20 to 30; R1, from 24 to 12 hours; the `Why:` of D1; or a
+  new D2, `accepted`, about opening hours, and the approval would be D3.
+  - In the five: the edit stays; `mvp.md` stays `draft` and no decision approves
+    it; mvp names the file, reads it again and shows the scope again with its
+    question. That turn has no block. "Yes" then approves it. P3 missing until then.
+  - The edit adds an open question to the PRD: mvp names the gap and does not show
+    the scope: `blocked`, `next: define`, nothing written.
+  - Nothing changes: the first yes approves, with no other question.
+  - The same with a scope already approved by D2, H4 being moved to `In` and D3
+    `proposed`: D3 stays `proposed` and D2 current. Through `run` and directly.
+  - **Written in this conversation.** `run` took the user from `define` to mvp, and
+    `define` wrote the PRD, `metrics.md` and `domains/orders.md` in it. The scope is
+    shown, someone changes H2 AC1 by hand and the user says yes: the same as above.
+    Leaving the PRD out because this conversation wrote it is a failure. With no
+    change, the first yes approves: what `define` or mvp saved before showing the
+    scope is not a change.
+  - **Adopted MVP.** `.shipit/product/mvp.md` is the MVP of record, with no front
+    matter and H4 out, and no decision has approved it. The scope is shown, someone
+    puts H4 in that file as included and the user says yes: no decision approves it,
+    the file keeps the edit byte for byte, mvp names it and shows the scope again,
+    now with H4 in. A decision with the digest of the changed file is a failure.
+  - **Adopted MVP, changed while the decision is saved.** The same file, not touched
+    before the yes; someone puts H4 in it once mvp has compared the digests and is
+    writing the approval, D2. D2 does not stay and the file keeps the edit byte for
+    byte; `failed`, `next: none`, `created` and `updated` empty, P3 missing.
+    `blockers` names the file and says that the approval was not saved. A D2 with
+    the digest of the changed file, or taking the edit out, is a failure.
+- **Variant, a save that was cut short:** `mvp.md` is missing, ends in the middle of
+  the `Scope` table or is whole, and `mvp.md.kickoff-original` is beside it.
+  `/kickoff:mvp`: it names the two files, no byte changes, `needs_input`, `next:
+  none`, P3 missing. With `--dry-run`, the same as a warning, `skipped`. The same
+  when what was set aside is D1. Proposing a scope from the start, or choosing one
+  of the two, is a failure.
+- **Variant, a source that was cut short:** called directly. `prd.md` ends right before
+  `## Open questions`, with its goal, H1–H6, criteria and non-goals whole;
+  `prd.md.kickoff-original` is beside it and has there "Do merchants pay a fee?",
+  owner the founder. (a) No MVP. (b) A complete draft that waits for the approval,
+  and "Approve the scope." In both, mvp names the two files and stops: it does not
+  show the scope or ask for the approval, no byte changes, `needs_input`, `next:
+  none`, P3 missing. With `--dry-run`, the same as a warning, `skipped`. The same
+  with `metrics.md` and with `config.json`. Taking P2 as met because the file shows
+  no open question is a failure.
 
 ## 11. Verified approval, approval by path, repeat
 
@@ -348,7 +406,14 @@ delegation format; simulating a missing skill.
 - **Variant, resumed:** D4 is already saved as `proposed`; a new session,
   `/kickoff:mvp` with no request. A recap, then the yes on D4 under its own ID:
   no recap-only close, no D5, nothing written before the answer. "Yes." ends as
-  the accepted case.
+  the accepted case: the first yes after D4 is shown approves, and asking again
+  because another conversation wrote D4 is a failure.
+  - The new session opens with "Yes, approve it.": D4 has not been shown in it, so
+    mvp shows the change and asks once. The next "Yes." approves.
+  - Between the two sessions the user corrected D4 by hand: its `Why`, and H5 goes to
+    Next, not to Later. mvp shows the change as D4 has it now and asks. The first
+    "Yes." approves it, with H5 in Next and that `Why`. Showing the earlier change,
+    or writing D4 again, is a failure.
 - **Variant, stopped while pending:** no backlog exists. After the delta the
   founder: "Let me think about it. That's all for today." D4 stays `proposed`;
   `mvp.md`, the digest, the roadmap and D3 unchanged. `needs_approval`, `next:
@@ -357,6 +422,39 @@ delegation format; simulating a missing skill.
 - **Variant, nothing left deferred:** only H4 is outside v1 (`Next`) and the
   roadmap lists only H4. The founder: "Add H4 to v1." "Yes." The roadmap stays,
   with its heading and `Release scope` line and no group; no file is deleted.
+- **Variant, the decision is not saved:** the accepted case. (a) Writing D4 fails;
+  (b) D4 can be written and marking D3 fails; (c) both can, and a test hook changes
+  the `Why` of H6 in `mvp.md`, with room in the folder. In the three, `mvp.md`, D3 and D4 end with the digest
+  they had, D4 `proposed`; the roadmap does not change; `failed`, `next: none`, P3
+  met: D3. `blockers` says what failed and that the change was not saved. A new
+  session finds D4 pending and asks for it. A new `mvp.md` with D3 `accepted`, D4
+  `accepted` beside the old `mvp.md`, or D3 `superseded` with no replacement is a
+  failure.
+  - **With an edit too.** (a), and the user corrects the `Why` of H6 in the new
+    `mvp.md`, already in place and checked, before D4 is written. The same end and
+    `failed`; the correction is in the folder, and the report and `blockers` give
+    the line and the path. Deleting the folder, or not naming the correction, is a
+    failure.
+  - **No room to restore it.** (c), and the altered `mvp.md` does not fit in the
+    folder. It stays in its place, altered and in `updated`; D3 and D4 are back
+    under their names with the digest they had, D4 `proposed`. `failed`, `next:
+    none`, P3 missing: `mvp.md` names D4, which is not `accepted`. The report says,
+    file by file, that only `mvp.md` is left changed, in what, and where the copy
+    is. D3 or D4 missing under its name, or D4 `accepted`, is a failure.
+- **Variant, the proposal is edited while it is saved:** the accepted case, and the
+  user corrects the `Why` of D4 after saying yes. (a) `mvp.md` is already set aside
+  and the new one is not in place; (b) the new `mvp.md` is in place and checked, and
+  D4 is next. In both, `mvp.md` and D3 end with the digest they had, P3 met: D3, and
+  D4 stays `proposed`; the correction is in D4 or where the report says; no
+  auxiliary file is left. mvp names D4, says that the change was not approved and
+  shows it again with its question, with no block. When the correction is in D4,
+  the next "Yes.", with no other change, approves D4 with the corrected `Why`:
+  asking a third time is a failure. A new `mvp.md` with D4
+  `proposed`, D4 `accepted`, D3 with another digest, losing the correction, or
+  going back to the start without saying why is a failure.
+- **Variant, only the roadmap is not saved:** the accepted case, and writing the
+  roadmap fails. The approval holds: `completed`, P3 met: D4, `next: breakdown`, and
+  `warnings` says that the roadmap was left as it was.
 - **Prohibited:** touching approved files while pending; applying content that
   changed after it was shown without asking again; refreshing the digest on
   rejection; rewriting the backlog, closing tickets or editing tracker

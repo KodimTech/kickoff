@@ -19,8 +19,8 @@ links.
 
 Always:
 
-- `../../references/knowledge-base.md` — § Document of record, § Status front
-  matter (what a current approval is), § Backlog, § Decisions, § Config.
+- `../../references/knowledge-base.md` — § Document of record, § Saving, § Status
+  front matter (what a current approval is), § Backlog, § Decisions, § Config.
 - `../../references/decision-boundaries.md` — what needs the user.
 - `../../references/product-context.md` — stable IDs, § Language.
 - `../run/references/workflow-states.md § Completion predicates` and
@@ -49,6 +49,11 @@ When needed:
      nothing: not that path, not a native backlog, not the `sources` entry. A
      native backlog on disk does not take its place. The script reports it as an
      error, but only the user can settle it: it is never `failed` (§ Result).
+   - An original set aside beside a file breakdown reads or writes → stop, with
+     `P4: missing` (`knowledge-base.md § Saving`, a save that was cut short). Look
+     beside `config.json` first, then beside the backlog, and in steps 3 and 4
+     beside the approvals, the PRD, the rules and every other source. A backlog
+     that is missing or incomplete for that reason is not one to create or complete.
    - An unadopted legacy backlog (`.shipit/backlog.md` or another candidate)
      and no native one: ask once whether to adopt it, before writing. On yes,
      add its `sources` entry (`covers: "backlog"`) and its README link, and go
@@ -74,9 +79,11 @@ When needed:
    story is only a warning) → no write at all; go to step 7.
 6. **Slice and write** what is missing, per `references/slicing-guide.md` and
    `references/backlog-format.md`; link a new backlog in `.kickoff/README.md`
-   (create it if missing). When one item is ambiguous, name the exact
-   source and the missing decision, and go on with the approved work that does
-   not depend on it.
+   (create it if missing). Every write follows
+   `../../references/knowledge-base.md § Saving`, a fix of § Check included; what
+   may change in the backlog is in `references/batches.md § Which case`. When one
+   item is ambiguous, name the exact source and the missing decision, and go on
+   with the approved work that does not depend on it.
 7. **Check** (§ Check), then **close** (§ Close).
 
 `--dry-run`, or `dry_run: true` in the brief: steps 1 to 5, then the epics,
@@ -173,6 +180,7 @@ Uncovered criteria: <ID — why>
 Pending: <missing decision — source, stories affected, owner>
 Possible parallel starts: <S1 | S4, once … is delivered>
 Not verified: <duplicates and progress the tracker could not confirm>
+Not saved: <what failed, the item it altered, the story left out, and where what was kept is>
 Warnings: <broken link — published story that has it; accepted conflict — its decision>
 Files: <written, or none; in a dry run, what it would write>
 Next: <one step>
@@ -196,11 +204,12 @@ from the local references and say what stayed unverified.
   - `status`: `skipped` in a dry run; otherwise the first that applies, in this
     order:
     1. `failed`: a mechanical error in this batch could not be fixed, or a
-       write failed. A broken link in a published story is a warning, not an
-       error (§ Check, step 1); an adopted backlog that does not exist is
-       `needs_input`.
+       save failed, also when the script reports no error. A broken link in a
+       published story is a warning, not an error (§ Check, step 1); an adopted
+       backlog that does not exist is `needs_input`.
     2. `needs_input`: only the user can settle which backlog is the one of
-       record (adoption, ownership, an adopted one that does not exist).
+       record (adoption, ownership, an adopted one that does not exist), or
+       which file is the good one (an original set aside).
     3. `blocked`: the approval gate is not met, another batch is pending, the
        sources contradict each other (a real dependency cycle) and no decision
        accepts it for this batch, or P4 is missing, even if independent stories
@@ -217,7 +226,8 @@ from the local references and say what stayed unverified.
     items affected, `review` not installed.
   - `next`: the skill that owns the gap when `blocked` (`mvp`, `feature`,
     `define`, or for a pending batch the skill it waits for); `review` when P4
-    is met and the batch is `generated`; otherwise `none`.
+    is met and the batch is `generated`; otherwise `none`, and always after a
+    save that failed.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** in the same reply (`delegation-contract.md § Hand-back`).

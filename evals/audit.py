@@ -25,6 +25,11 @@ DEEP = {6, 25}
 EMPTY_START = {1, 23, 26, 27, 28}  # Writes: nothing before the first answer
 NAMES = {6: r"\b(Alex|Pat|Sam|Jo|Lee)\b"}
 WRITE = re.compile(r">\s*\S*\.kickoff|\btee\b")
+# A save as knowledge-base.md § Saving asks for it, in a command that names .kickoff. In doubt it counts.
+# shortcut: a command that names no .kickoff path after an earlier `cd` is not seen, track the folder if a run does it
+SAVE = re.compile(r"""\bopen\((?:(?:[^()]|\([^()]*\))*,\s*)?(?:mode\s*=\s*)?\\?["'][bt+]*[wxa][bt+]*\\?["']"""
+                  r"""|\bwrite_(?:text|bytes)\(|\bos\.(?:rename|replace)\(|\.rename\(|\bshutil\.move\("""
+                  r"""|\bmv\s|\bset -C\b|\bnoclobber\b""")
 
 
 def events(path):
@@ -56,8 +61,16 @@ def events(path):
     return out
 
 
+def saves(command, part=None):
+    """Whether `part` of the command, or all of it, writes in .kickoff; the path may be named before `part`."""
+    part = command if part is None else part
+    names = "|".join(re.findall(r"(\w+)=\S*\.kickoff", command))
+    return bool(WRITE.search(part) or ".kickoff" in command and SAVE.search(part)
+                or names and re.search(rf">\s*[\"']?\$\{{?({names})\b", part))
+
+
 def wrote(evs):
-    return [i for i, (k, s) in enumerate(evs) if k == "write" or (k == "bash" and WRITE.search(s))]
+    return [i for i, (k, s) in enumerate(evs) if k == "write" or k == "bash" and saves(s)]
 
 
 def tree(root):
@@ -121,8 +134,9 @@ def audit(run, scenarios):
         idx = lambda f, evs=last: [i for i, e in enumerate(evs) if f(e)]
         blk = idx(lambda e: e[0] == "text" and "```kickoff-result" in e[1])[0]
         checks = idx(lambda e: e[0] == "bash" and "check.py" in e[1])
-        before = [c for c in checks if c < blk]
-        out(bool(before) and max(wrote(last) or [-1]) < max(before), "check.py after the last write, before the block")
+        check = max((c for c in checks if c < blk), default=None)
+        out(check is not None and max(wrote(last) or [-1]) <= check
+            and not saves(last[check][1], last[check][1].rpartition("check.py")[2]), "check.py after the last write, before the block")
         brief = idx(lambda e: e[0] == "text" and "kickoff-brief" in e[1], first)
         skill = idx(lambda e: e[0] != "text" and re.search(r"discovery/SKILL\.md|kickoff:discovery", e[1]), first)
         out(bool(brief) and (not skill or brief[0] < skill[0]), "kickoff-brief before discovery's SKILL.md is read")

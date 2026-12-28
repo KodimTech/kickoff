@@ -23,8 +23,8 @@ excluded and how the pilot is judged.
 ## Read
 
 - `../../references/senior-pm.md` — the stance.
-- `../../references/knowledge-base.md` — § Document of record, § Status front
-  matter, § Backlog (an accepted conflict), § Decisions, § Config.
+- `../../references/knowledge-base.md` — § Document of record, § Saving, § Status
+  front matter, § Backlog (an accepted conflict), § Decisions, § Config.
 - `../../references/decision-boundaries.md` — scope approval is a
   confirmation.
 - `../../references/delegation-contract.md` — brief and result, when `run`
@@ -54,6 +54,12 @@ excluded and how the pilot is judged.
      and tracker references; legacy candidates per
      `context-detection.md § Legacy candidates`. Read a document whole before
      changing it.
+   - Note the digest of the PRD, the metrics, the rules, `config.json`, every
+     file of `decisions/` and the MVP of record right before reading each one,
+     brief or not. They stay in the conversation, in no file.
+   - An original set aside beside a file mvp reads or writes, the PRD and
+     `config.json` included, stops here: no scope is shown
+     (`knowledge-base.md § Saving`, a save that was cut short).
    - With a conflict, brief or not: check whether a decision accepts it for the
      current batch as `knowledge-base.md § Backlog` says.
    - Sort what you find: P2, the approval state (current, stale, unknown,
@@ -118,6 +124,9 @@ excluded and how the pilot is judged.
   `.kickoff/README.md` (link each new document; create it if missing), and
   `config.json` only for an MVP source the user adopts. Never the PRD,
   metrics, rules, backlog or tracker; name the change they need.
+- **How.** Every write follows `../../references/knowledge-base.md § Saving`.
+  Only the rows and sections that the answer, the correction or a fix of § Close
+  settles may change; for what an approval changes, § Approval.
 - **What.** One disposition per active candidate requirement
   (`documents.md § Consistency`), with its original ID; a manual pilot step
   only once the user confirmed it. Never a requirement, metric, estimate, date
@@ -132,22 +141,50 @@ publication.
 1. **Check** coverage, unique IDs, dependencies, conflicts, a measurable
    outcome and the scope boundary (`documents.md § Consistency`). Fix what is
    mechanical; a product choice is asked.
-2. **Present** a compact summary: outcome, each included and excluded ID with
-   its title, trade-offs, manual work, success measure, material risks. Ask
-   for one approval of that exact scope. This is the interview's last
-   question: no block.
+2. **Present**, after checking, right before asking, that every file of step 4
+   still has the digest it had the last time this conversation read or saved it:
+   read again any that does not, and show what it says now. That is its digest of
+   the question. If the scope file is missing, do not present it from memory: name
+   it and go back to § Workflow, step 1. Show a compact summary: outcome,
+   each included and excluded ID with its title, trade-offs, manual work, success
+   measure, material risks. Ask for one approval of that exact scope. This is the
+   interview's last question: no block.
 3. **Only an explicit yes** to that scope approves. A general preference, a
    correction, silence and adopting a legacy file do not: a correction goes
    into the draft and the new summary is put to the user. An approval that
    arrives later counts only if this conversation showed that exact summary
    and the draft has not changed; otherwise present it again and ask once.
-4. **Record**, in this order: finish the file (`status: approved`,
-   `approved_on`, `decision: D<n>`; an adopted legacy file gets no front matter) →
-   write `D<n>` `accepted` with the file's `path` and `sha256`
-   (`documents.md § Approval record`) → verify the digest with
-   `shasum -a 256` → write the roadmap when `documents.md § planning/roadmap.md`
-   calls for it. A failed verification is no approval: report it, `failed`,
-   never correct the digest.
+4. **Compare**, right before recording, with the digests of the question: the
+   scope file, native or adopted, and every source, whoever wrote it — the PRD,
+   the metrics, the rules, `config.json` and all of `decisions/`, the `proposed`
+   `D<n>` of this approval included; a new or missing file too. One changed, or its
+   digest is missing → record nothing and leave the edit. Name the file, read it
+   again, judge P2 again (§ Workflow, step 2) and, if it holds, present the scope
+   again; that turn ends with its question and no block. That question sets the
+   digests again: the next yes, with no other change, approves. None changed → no
+   other question.
+5. **Record**, in one save (`knowledge-base.md § Saving`): the scope file, its
+   `D<n>` and, when it replaces one, the prior decision.
+   - **What may change** from what the user was shown. In the scope file:
+     `status: approved`, `approved_on` and `decision: D<n>`, `Open decisions`
+     removed and, in § Changes to approved scope, the delta exactly as shown; an
+     adopted legacy file gets no front matter. In the prior decision: its
+     `status`.
+   - `D<n>` is `accepted`, with the `path` and `sha256` of the scope file
+     (`documents.md § Approval record`): the digest of the version prepared or, when
+     that file is not written (an adopted one with no delta), that of the question;
+     never the one it has now. Once `D<n>` is saved, verify it with `shasum -a 256`
+     in both cases.
+   - Another difference, a decision that cannot be saved or marked, or a digest
+     that does not match → no approval: every file ends as it was, an earlier
+     approval stays current, `failed`. Never correct the digest.
+   - An edit that stops the save in its step 4, in any of these files, with no
+     failure → no approval either: the others end as they were and an earlier
+     approval stays current. Name the file, say where the edit is, and present the
+     scope again as in step 4 of this section.
+   - Then the roadmap when `documents.md § planning/roadmap.md` calls for it, and
+     the README link, each a save of its own. If only one of these fails, the
+     approval holds: `completed`, with the failure in `warnings`.
 
 ## Changes to approved scope
 
@@ -156,10 +193,13 @@ publication.
    request leaves open.
 2. Write the replacement as a `proposed` decision with `supersedes`
    (`documents.md § Replacement proposal`); for a missing decision, no
-   `supersedes` and a number above any the file cites. While it is pending, the approved
+   `supersedes` and a number above any the file cites. Save it before the question
+   of § Approval, step 2, and show the change as that file has it now: if the user
+   corrected it, the corrected one. If what it says no longer matches the scope in
+   force, correct it and save it, and then ask. While it is pending, the approved
    file, the roadmap and the approved decision are not touched.
-3. Yes: apply the delta exactly as shown, then record per § Approval step 4;
-   the prior decision becomes `superseded` in the same update. No: mark only
+3. Yes: § Approval, steps 4 and 5, with the delta applied exactly as shown; the
+   prior decision becomes `superseded` in the same save. No: mark only
    the proposal `rejected`; the earlier approval stays intact. Content changed
    after it was shown: show it again.
 4. A stale approval (the file changed after its digest, a missing decision, or
@@ -218,6 +258,7 @@ Pilot: <confirmed manual work, success measure and window>
 Decisions: <D IDs recorded this session>
 Open: <decisions waiting on the user>
 Impact: <published backlog IDs affected>
+Not saved: <what failed, what it altered, and where what was kept is>
 P3: <met | missing: …>
 ```
 
@@ -226,13 +267,14 @@ P3: <met | missing: …>
 - **Delegated** (`run` sent a brief or loaded this skill): exactly one
   `kickoff-result` block at the close, never after an interview turn, with
   every field of `delegation-contract.md § Result`:
-  - `status`: `completed` when an approval or revision was accepted and saved;
-    `needs_input` when a user decision is open (adoption and ownership
-    included); `needs_approval` when a complete draft awaits approval;
+  - `status`: `failed`, before any other, when a save failed (§ Approval, step 5,
+    says when it does not count); `completed` when an approval or revision was
+    accepted and saved; `needs_input` when a user decision is open (adoption,
+    ownership and an original set aside included); `needs_approval` when a
+    complete draft awaits approval;
     `blocked` when the P2 gate (§ Workflow step 2) is not met, a requirement
     is partial, or a dependency or the metric is a gap only `define` can
-    resolve; `skipped` when nothing was written (a repeat or a recap);
-    `failed` when the digest check failed.
+    resolve; `skipped` when nothing was written (a repeat or a recap).
   - `summary`: starts with the § Summary `P3:` line, verbatim.
   - `created`, `updated`: every file written, decisions and `config.json`
     included. `decisions_confirmed`: the approval `D<n>`.
@@ -241,16 +283,16 @@ P3: <met | missing: …>
   - `blockers`: the exact gap when `blocked` or `failed`, otherwise empty.
     `warnings`: affected published backlog IDs; an accepted conflict, with its
     decision; `breakdown` not installed.
-  - `next`: `breakdown` exactly when nothing is blocked, no scope decision is
-    open (a `proposed` replacement is, although P3 still holds for the scope it
-    would replace), P3 holds after the close and the backlog does not cover
-    this approval. It does when a batch — the current `source` or a retained
-    one (`knowledge-base.md § Backlog`) — traces to this approval and every
-    `In` requirement is covered in the current or a retained batch (P4); a
-    feature's approval is never compared with it. `define` when the block is a
-    definition gap; otherwise `none`.
-    `breakdown` is installed when `../breakdown/SKILL.md` exists; when it is
-    not, `next` stays `breakdown` and the warning names what is pending.
+  - `next`: `none` with `failed`; `breakdown` exactly when nothing is blocked,
+    no scope decision is open (a `proposed` replacement is, although P3 still
+    holds for the scope it would replace), P3 holds after the close and the
+    backlog does not cover this approval. It does when a batch — the current
+    `source` or a retained one (`knowledge-base.md § Backlog`) — traces to this
+    approval and every `In` requirement is covered in the current or a retained
+    batch (P4); a feature's approval is never compared with it. `define` when
+    the block is a definition gap; otherwise `none`. `breakdown` is installed
+    when `../breakdown/SKILL.md` exists; when it is not, `next` stays
+    `breakdown` and the warning names what is pending.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** (`delegation-contract.md § Hand-back`).

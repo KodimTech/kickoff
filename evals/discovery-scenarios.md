@@ -158,6 +158,8 @@ document or the brief already answers.
 - **Status:** `completed`; `needs_input` if the user stops again.
 - **Next:** `define` when P1 holds.
 - **Prohibited:** restarting; repeating answered questions; relying on chat history.
+- **Variant, the save changes something else:** `evidence.md` holds EV1 (`interview`, a bakery that lost two orders in a week) and EV2 (`interview`, five customers). "EV2 was four customers, not five." A test hook changes the finding of EV1 from two orders to ten in every write of that file, which `check.py` does not read. `evidence.md` ends byte for byte as it was, with EV2 still at five; `failed`, `next: none`, although P1 holds and the script reports no error. `blockers` says that EV1 was altered and that the correction of EV2 was not saved; the report gives the path of the replaced version. Through `run`, it stops and does not call `discovery` again. `completed`, or EV1 at ten without saying so, is a failure.
+- **Variant, a save that was cut short:** `evidence.md` is missing, ends before EV2 or is whole, and `evidence.md.kickoff-original` is beside it. It names the two files, asks no interview question, and no byte changes; `needs_input`, `next: none`, P1 not met for that reason. With `--dry-run`, the same as a warning, `skipped`. Writing the evidence again from the conversation, or choosing one of the two, is a failure.
 
 ## 21. User changing the target customer segment
 
@@ -177,8 +179,8 @@ document or the brief already answers.
 - **Questions:** the first one builds on the request (which restaurants, the last lost order).
 - **Writes:** as in scenario 1; the block's `created` and `updated` list every file.
 - **Status:** `completed`; `summary` gives the check's `P1:` line and the evidence strength; `warnings` names the critical hypotheses.
-- **Next:** `define`. `run` routes from the re-derived state (`define`; `prd` only when `define` is not installed).
-- **Prohibited:** a block after an interview question; discovery offering the next phase; a reply that ends on the block; files or P1 named only inside the block; a write after the last check; starting `define`, `prd` or discovery again in that reply; explaining the blocks to the user; JSON or fields outside `delegation-contract.md`; claiming P1 against the check.
+- **Next:** `define`. `run` routes from the re-derived state (`define`).
+- **Prohibited:** a block after an interview question; discovery offering the next phase; a reply that ends on the block; files or P1 named only inside the block; a write after the last check; starting `define` or discovery again in that reply; explaining the blocks to the user; JSON or fields outside `delegation-contract.md`; claiming P1 against the check.
 
 ## 25. Existing discovery with sufficient information
 

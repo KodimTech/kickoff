@@ -92,7 +92,6 @@
     "copy": []
   },
   "unknown": [
-    "stack.python_min_version",
-    "conventions.eval_file_per_skill"
+    "stack.python_min_version"
   ]
 }

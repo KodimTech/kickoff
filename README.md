@@ -10,8 +10,8 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.8.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown`,
-> `review` and the legacy `prd`.**
+> **Status: 0.8.1 ships `run`, `discovery`, `define`, `mvp`, `breakdown` and
+> `review`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -231,7 +231,6 @@ scenarios: `evals/review-scenarios.md`.
 | Skill | Responsibility | Execution | Status |
 | --- | --- | --- | --- |
 | `run` | Entry point and orchestrator | — | Shipped |
-| `prd` | Legacy PRD interview that writes `.shipit/product/prd.md`; on request, or when `define` is absent | Conversational | Shipped (legacy) |
 | `discovery` | Product discovery and problem identification | Conversational | Shipped |
 | `define` | Product definition and business knowledge | Conversational | Shipped |
 | `mvp` | MVP scope and prioritization | Conversational | Shipped |
@@ -242,9 +241,7 @@ scenarios: `evals/review-scenarios.md`.
 | `sync` | Product knowledge synchronization | Automatic | Planned |
 | `status` | Progress and context report | Consultative | Planned |
 
-`run` uses `define` for product definition; `prd` stays available for
-existing Shipit projects and explicit invocations. Every skill `run`
-delegates to follows `references/delegation-contract.md`.
+Every skill `run` delegates to follows `references/delegation-contract.md`.
 
 ## Product knowledge
 
@@ -265,8 +262,14 @@ version-controlled with the code. Files appear only when they get content:
 
 There is no workflow state file: the state is derived from these documents
 (their `status` front matter and decision records) and from the tracker. Rules:
-`references/knowledge-base.md`. `prd` still writes `.shipit/product/prd.md`,
-which `run` reads as a product source and `define` continues in place.
+`references/knowledge-base.md`. A project that already has
+`.shipit/product/prd.md` keeps it: `run` reads it as a product source and
+`define` continues it in place.
+
+When a save changes something it should not, the skill puts the document back,
+keeps the other version outside the repository and tells you where. If a session
+is cut while saving, the original stays beside the document with the ending
+`.kickoff-original`: kickoff names both, stops, and you decide which one stays.
 
 ## Trackers
 

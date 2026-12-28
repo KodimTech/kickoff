@@ -19,7 +19,7 @@ most ambiguity from what will be built.
 ## Read
 
 - `../../references/senior-pm.md` — the stance.
-- `../../references/knowledge-base.md` — layout, § Document of record,
+- `../../references/knowledge-base.md` — layout, § Document of record, § Saving,
   status front matter, § Backlog (an accepted conflict), decisions,
   classification, config.
 - `../../references/decision-boundaries.md` — what needs confirmation or
@@ -50,6 +50,8 @@ most ambiguity from what will be built.
      `../run/references/context-detection.md § Legacy candidates`. Code only
      by targeted search, to answer a specific question. Tracker items
      read-only, and only when the request concerns them.
+   - An original set aside beside a file define reads or writes stops here
+     (`knowledge-base.md § Saving`, a save that was cut short).
    - With a conflict, brief or not: it is **covered** when a decision accepts it
      for the current batch (`knowledge-base.md § Backlog`), that batch is
      unpublished, and nothing outside that batch and its scope needs it. What
@@ -77,8 +79,7 @@ most ambiguity from what will be built.
    - Saved: a recap of three to five lines, then the most valuable open
      item. Saved `(proposed)` metrics or non-goals are presented for
      correction in this first turn, even while a third party owes another
-     answer (`../prd/references/interview-protocol.md § Proposals to
-     correct`).
+     answer (`definition-guide.md § Proposals to correct`).
    - A review request: findings first; a change: its impact first; a
      requested feature: the problem behind it first, before saved open items
      (`definition-guide.md § Requests`).
@@ -111,6 +112,11 @@ most ambiguity from what will be built.
   in; the text keeps their words. Rewording,
   reordering or restating is not a change: the same inputs leave every file
   byte for byte as it was.
+- **How.** Every write follows `../../references/knowledge-base.md § Saving`.
+  Only the items that the answer, the shown delta or § Close names may change,
+  as `documents.md § IDs` says; any other one that changed is a difference, a
+  rule's exception or example included. The documents a decision changes and its
+  `D<n>` are one save.
 - Formats and IDs per `references/documents.md`. Create a file on its first
   real content.
 - What the user has not confirmed carries its mark
@@ -194,6 +200,7 @@ Metrics: <confirmed | proposed: IDs>
 Decisions: <D IDs recorded this session, one line each>
 Open: <user decisions> · <questions others owe, with owner and due date>
 Impact: <approved MVP or backlog items affected by a change, and who re-approves>
+Not saved: <what failed, the item it altered, the answer left out, and where what was kept is>
 P2: <met | missing: …>
 ```
 
@@ -203,16 +210,20 @@ P2: <met | missing: …>
   `kickoff-result` block at the close, never after an interview turn, with
   every field of `delegation-contract.md § Result`, derived from § Close
   step 3:
-  - `status`: `needs_input` when a user item is open; otherwise `skipped`
-    when nothing was written; otherwise `completed`.
+  - `status`: `failed`, before any other, when a save failed; otherwise
+    `needs_input` when a user item is open or an original is set aside;
+    otherwise `skipped` when nothing was written; otherwise `completed`.
   - `summary`: starts with the § Summary `P2:` line, verbatim.
   - `decisions_pending`: the user's open items only; empty unless
     `needs_input`. `needs_user`: true exactly when `needs_input`.
+  - `blockers`: with `failed`, what the save altered and the answer that was not
+    saved.
   - `warnings`: questions only others can answer, with their owner; changes
     that affect an approved MVP or backlog; a covered conflict, with its
     decision, or with the batch it was accepted for when `run` has yet to
     record it.
-  - `next`: `mvp` exactly when P2 is met, otherwise `none`.
+  - `next`: `none` with `failed`; otherwise `mvp` exactly when P2 is met, else
+    `none`.
 
   Everything in the block is already saved. **After the block, finish as
   `run`** (`delegation-contract.md § Hand-back`).

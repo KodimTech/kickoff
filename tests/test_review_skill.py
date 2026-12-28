@@ -11,7 +11,7 @@ spec.loader.exec_module(base)
 
 
 class ReviewSkillTest(base.SkillChecks, unittest.TestCase):
-    name, scenarios = "review", 16
+    name, scenarios = "review", range(1, 17)
     fields = ("Context", "Findings", "Writes", "P4", "P5", "Status", "Next", "Prohibited")
 
     def test_run_routes_to_an_installed_skill(self):

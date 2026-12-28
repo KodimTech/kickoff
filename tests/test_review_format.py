@@ -79,6 +79,13 @@ class ReviewFormatTest(unittest.TestCase):
                 self.assertRegex(body, r"(?m)^Owner: (breakdown|define|mvp|feature)$")
         self.assertEqual(len(set(numbers)), len(parts[1::2]), "a finding ID is used twice")
 
+    def test_rv2_quotes_what_s5_really_is(self):
+        rv2 = re.search(r"^### RV2\. .*— resolved\n(.*?)(?=^### |\Z)", self.section, re.M | re.S)
+        self.assertTrue(rv2, "the example has no resolved RV2")
+        self.assertEqual(re.search(r"^Observed: (.*(?:\n(?![A-Z][a-z ]+:).+)*)", rv2.group(1), re.M).group(1).split(),
+                         "S8 depends on S5, which creates the account.".split())
+        self.assertEqual((self.header["open_findings"], re.search(r"^Owner: (\w+)$", rv2.group(1), re.M).group(1)), ("1", "breakdown"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 name: discovery
 model: claude-opus-5-5
 effort: medium
-description: Use to understand a product opportunity before defining it — a new idea, a customer problem, an existing product's positioning, new customer evidence, or "continue discovery" ("I want to build X", "small businesses lose customers because…", "I interviewed five customers", "analyze the current product's opportunity"). Interviews like a Senior PM, separates customer evidence from founder belief, and keeps `.kickoff/product/vision.md`, `users.md` and `.kickoff/research/`. Quick by default, deep on request. Not for the PRD or requirements (`define`, `prd`), MVP scope (`mvp`), tickets or code.
+description: Use to understand a product opportunity before defining it — a new idea, a customer problem, an existing product's positioning, new customer evidence, or "continue discovery" ("I want to build X", "small businesses lose customers because…", "I interviewed five customers", "analyze the current product's opportunity"). Interviews like a Senior PM, separates customer evidence from founder belief, and keeps `.kickoff/product/vision.md`, `users.md` and `.kickoff/research/`. Quick by default, deep on request. Not for the PRD or requirements (`define`), MVP scope (`mvp`), tickets or code.
 metadata:
   codex_direct_model: gpt-6.3-astra
   codex_direct_reasoning_effort: low
@@ -24,7 +24,7 @@ learning: the next question is the one that removes the most uncertainty.
 ## Read
 
 - `../../references/senior-pm.md` — the stance.
-- `../../references/knowledge-base.md` — layout, status front matter,
+- `../../references/knowledge-base.md` — layout, § Saving, status front matter,
   decisions, classification.
 - `../../references/decision-boundaries.md` — what needs confirmation or
   authorization.
@@ -49,6 +49,8 @@ learning: the next question is the one that removes the most uncertainty.
      per `../run/references/context-detection.md § Legacy candidates`;
      `README.md`. Code only by targeted search, to learn what the product
      does.
+   - An original set aside beside a file discovery reads or writes stops here
+     (`knowledge-base.md § Saving`, a save that was cut short).
    - Sort what you find into confirmed, inferred, hypothesis and open; note
      which conclusions the request may change and whether P1 already holds.
 2. **Pick stage and depth** (`interview-guide.md § Stage` and
@@ -79,14 +81,19 @@ learning: the next question is the one that removes the most uncertainty.
   per `knowledge-base.md`. Create a file on its first real content. If this
   session creates `.kickoff/`, also create `.kickoff/README.md`; link each new
   document from it.
+- Every write follows `../../references/knowledge-base.md § Saving`, a fix of §
+  Close step 6 included. Only the entries and sections that the answer or a step
+  of § Close touches may change; any other that changed is a difference, also
+  when the script reports no error. A decision and the documents it changes are
+  one save.
 - Update in place: read the document whole first, keep every ID, never
   delete an entry (retire it, with the reason).
 - Write only material changes: new information, or a correction from the
   user. Rewording, reordering, filling an empty format field, refreshing a
   date or restating the same conclusion is not a change. The same inputs
   leave every file byte for byte as it was.
-- An adopted source (`.kickoff/config.json` `sources`) or the PRD `prd`
-  wrote at `.shipit/product/prd.md` stays the authoritative copy of what it
+- An adopted source (`.kickoff/config.json` `sources`) or a PRD at
+  `.shipit/product/prd.md` stays the authoritative copy of what it
   covers: link to it and write only what it lacks. Any other legacy document
   is an inferred input (`(inferred: <path>)`) until adopted; adopting it is
   the user's yes, collected by `run`. Never edit, copy or migrate either.
@@ -178,6 +185,7 @@ Critical assumptions: <HYP IDs, one line each>
 Next validation: <EXP or method for the most critical>
 Assessment: P1 <met | missing: …> · evidence <none | limited | strong> · ready for significant investment <yes | no: why>
 Recommendation: <an outcome from evidence-and-validation.md § Assessment, and why>
+Not saved: <what failed, the entry it altered, the answer left out, and where what was kept is>
 ```
 
 ## Result
@@ -186,12 +194,14 @@ Discovery is complete when P1 holds. Neither depth adds a condition.
 
 - **Delegated** (`run` sent a brief or loaded this skill): one
   `kickoff-result` block at the close, never after an interview turn.
-  `status`: `skipped` when nothing was written; `needs_input` when P1 is
+  `status`: `failed`, before any other, when a save failed, with what it altered
+  and the answer that was not saved in `blockers`; `needs_input` when an original
+  is set aside; `skipped` when nothing was written; `needs_input` when P1 is
   missing or a decision this skill asked for (a segment change, a conflict)
   is still open; otherwise `completed`. `summary` gives the `P1:` line and
   the evidence strength; `warnings` names the critical hypotheses, the main
-  risks and any check error left; `next: define` when P1 holds and the
-  recommendation is to proceed or to validate, otherwise `none`. Everything
+  risks and any check error left; `next: define` when P1 holds, no save failed
+  and the recommendation is to proceed or to validate, otherwise `none`. Everything
   in the block is already saved and checked (§ Close step 6).
   **After the block, finish as `run`** (delegation-contract.md § Hand-back).
   Reserve P1 and the file list for this report. The user must be able to

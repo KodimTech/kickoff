@@ -82,8 +82,8 @@ and the user never has to say "continue".
   advice. None of them can satisfy a completion predicate or choose the next
   skill: routing uses the re-derived state. When the advice disagrees with it,
   report the difference and follow the state.
-- **No block.** A skill that ends without one (for example `prd`, written before
-  this contract) gets no status of its own: re-derive and route as above.
+- **No block.** A skill that ends without one gets no status of its own: re-derive
+  and route as above.
 - **Never simulate.** A skill that is not installed is not run, imitated or
   reported as done. `run` reports it per `skills/run/references/routing.md §
   Missing skill`.

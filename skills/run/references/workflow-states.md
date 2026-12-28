@@ -3,7 +3,7 @@
 A deterministic model of where a product stands. The state is **derived** each
 run from the artifacts in `knowledge-base.md` and the tracker; it is never
 stored. "Doc X" below means the `.kickoff/` file or the adopted source that
-covers that topic (`knowledge-base.md § Config`); the PRD written by `prd` at
+covers that topic (`knowledge-base.md § Config`); a PRD at
 `.shipit/product/prd.md` counts as discovery evidence (sections 1–2) and as
 definition evidence (the whole document, its open questions included). Its
 "(candidates)" heading means MVP candidates, not unconfirmed requirements.

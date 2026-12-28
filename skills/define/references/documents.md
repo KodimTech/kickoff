@@ -114,8 +114,8 @@ Target: <value and time frame> · Measured by: <how, observable>
 
 `(proposed)` stays on the heading until the user confirms the metric; a
 metric the user gave never carries it (`definition-guide.md § Ground`). When
-the PRD of record keeps its own metrics section (the `prd` template), the
-metrics stay there and this file is not created.
+the PRD of record keeps its own metrics section (as `.shipit/product/prd.md`
+does), the metrics stay there and this file is not created.
 
 ## `domains/<domain>.md`
 

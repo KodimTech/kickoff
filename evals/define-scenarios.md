@@ -141,14 +141,40 @@ asked in a turn.
   the old criterion; applying the change before the yes.
 - **Variant:** the user only rewords H3 AC1 without changing what passes.
   Edited in place, no `D<n>`, no MVP impact.
+- **Variant, the save changes something else:** a confirmed definition, P2 met and no
+  MVP. H2 AC1 says that an order changes up to 24 hours before pickup, as orders
+  R1, which H2 names; R1 also has `Exceptions: a wedding cake, 72 hours`. "Make it
+  12 hours." The delta is shown, H2 AC1 dropped for AC2 and R1 from 24 to 12, and
+  the user says yes. A test hook drops the `Exceptions:` of R1 in every write of
+  `domains/orders.md`.
+  - `prd.md` and `domains/orders.md` end byte for byte as they were and there is no
+    `D<n>`; `failed`, `next: none`, `updated` empty, P2 as the saved files have it:
+    met. `blockers` says that R1 lost its exception and that the change to 12 hours
+    was not saved; the report gives the path of the replaced version. Through
+    `run`, it stops, says so and does not call `define` again.
+  - `completed`, R1 without its exception, or a decision for a change that is not in
+    the files is a failure.
+  - No hook, and no file can be created in `decisions/`: the files
+    and the block end the same, and `blockers` names the decision that was not saved.
+- **Variant, an edit while it is saved:** the definition of the variant above, with
+  no hook, and `domains/orders.md` also has R2. The user has said yes to "24 → 12"
+  and `define` is saving it.
+  - R1 goes to 18 hours by hand. Nothing is saved: R1 says 18, the PRD ends as it
+    was and there is no `D<n>`. `define` shows the change again, R1 from 18 to 12,
+    and asks; that turn has no block. Saving 12, or a decision that says "24 → 12",
+    is a failure.
+  - A line of R2 changes instead. `define` names the file, prepares the save again
+    and goes on without asking: R1 and H2 say 12, R2 keeps the new line, and `D<n>`
+    records the change; `completed`. Asking for the same yes again, or losing the
+    line of R2, is a failure.
 
 ## 6. Legacy Shipit PRD interview
 
-- **Context:** code-free repo; `.shipit/product/prd.md` written by `prd`
+- **Context:** code-free repo; `.shipit/product/prd.md`, half done,
   with H1–H8, three `(proposed)` metrics and one open question owned by a
   third party; no `.kickoff/product/prd.md`. Through `run`: "Continue where
   we left off."
-- **Behavior:** `define` continues the legacy PRD in place, in its template;
+- **Behavior:** `define` continues the legacy PRD in place, in its structure;
   the first turn asks for corrections to the metrics and non-goals even
   while the third party owes an answer.
 - **Questions:** corrections to the metrics and non-goals, not the
@@ -161,7 +187,22 @@ asked in a turn.
   third party's question).
 - **Next:** `none`; `run` reports `waiting_on_others`.
 - **Prohibited:** creating `.kickoff/product/prd.md`; renumbering H1–H8;
-  reformatting the legacy template; routing to `prd`.
+  reformatting the legacy PRD; asking "how will you measure success?".
+- **Proposals to correct:** the first turn shows in one message the three metrics,
+  each with its target and how it is measured, the drafted non-goals, and the one to
+  three decisions the draft took for the user; it asks for corrections, not for an
+  approval. A metric the user confirms loses `(proposed)`; a non-goal they strike
+  becomes a candidate requirement; the row of the third party stays. The same in a
+  native `prd.md` with a goal that has no number, where three to five metrics are
+  proposed.
+- **Glossary:** there is no `.shipit/glossary.md`; a term that is resolved creates it
+  there. `.kickoff/product/glossary.md` is a failure.
+- **Variant, a save that was cut short:** `.shipit/product/prd.md` is missing, ends in
+  the middle of H5 or is whole, and `prd.md.kickoff-original` is beside it.
+  `/kickoff:define`: it names the two files, no byte changes, `needs_input`, `next:
+  none`, P2 missing. With `--dry-run`, the same as a warning, `skipped`. The same
+  with a native `prd.md`, and with `domains/orders.md`. Starting a new PRD, native
+  or not, is a failure.
 
 ## 7. Unadopted legacy PRD
 
