@@ -45,15 +45,28 @@ DESTINATION = ("provider", "workspace", "product", "project", "project_id")
 RELATIONS = ("native", "body")
 HEADING = "## Publication authorization"
 RECORDED = re.compile(r"^```json kickoff-publication\n(.*)\n```$", re.M)
-MARK = re.compile(r"^[ \t]*(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
+# With four spaces or a tab before it, Markdown reads it as code: a quote.
+MARK = re.compile(r"^ {0,3}(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
 # A code block or span, whose text is not a link, or the target of a link.
-LINK = re.compile(r"(^ *```.*?^ *```|`[^`\n]+`)|\]\((?:<([^<>\n]*)>|([^)\s]+))", re.M | re.S)
+LINK = re.compile(rf"(?P<code>{check.FENCE.pattern}|`[^`\n]+`)|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
 # Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product.
 # ~/.name is where a program keeps its files, whoever uses it. /mnt/c, /cygdrive/c and /c are a disk of Windows seen from WSL,
 # Cygwin and Git Bash: all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from Windows,
-# and git writes it //wsl$. JSON writes each \ twice. A run of bars is only tried from its first one, or a long one would take seconds.
-PRIVATE = re.compile(r"(?i:\bfile://\S*|\b(?!https?:)[a-z][\w+.-]{0,30}://file/\S*|\b[a-z]:(?:\\|(?<!\w/[a-z]:)/)[\\/]*Users[\\/]+\S+|(?:(?<!\\)\\+|(?<![:\w/])/+)wsl(?:\$|\.localhost)[\\/]+\S+)"
-                     r"|(?<![\w./-])(?:(?:(?<!:)/)?/(?i:[a-z]/Users)/|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root|private/var|var/folders)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))\S+")
+# and git writes it //wsl$. All of a disk of Windows is of the machine, except the folders of the system, and so is a network folder,
+# also as \\?\UNC\server. JSON writes each \ twice, and Markdown needs the first two twice.
+# B:\n stops even when it is a line break of JSON after a B: nothing tells it from a folder, and a path must not be published.
+# A network folder is also smb://, cifs://, afp:// or nfs://. /run/media and /var/home are the disks and the homes of other Linux.
+# A folder of the system that is left with .. leads to any other.
+# (?<![^\W_]) is \b without the _, which is no part of a word here: _C:\x_ is a path in italics. Its last _ is no name of a file.
+# A run of bars is only tried from its first one, or a long one would take seconds.
+PRIVATE = re.compile(r"(?i:(?<![^\W_])(?:file://\S*|(?:smb|cifs|afp|nfs)://\S+|(?!https?:)[a-z][\w+.-]{0,30}://file/\S*)"
+                     r"|(?:(?<!\\)\\+|(?<![:/])(?<![^\W_])/+)wsl(?:\$|\.localhost)[\\/]+\S+)"
+                     r"|(?<![^\W_])[a-zA-Z]:(?:\\|(?<![^\W_]/[a-zA-Z]:)/)[\\/]*"
+                     r"(?!(?i:Program Files|ProgramData|Windows)(?![\w-]|\.\w|\S{0,200}[\\/]\.\.[\\/]))[^\s\\/:*?\"<>|]\S*"
+                     r"|(?<!\\)(?<![^\W_])(?P<bar>\\{1,2})(?P=bar)(?:[?.]\\{1,2}(?i:UNC)\\{1,2})?\w[\w.@-]*(?:(?P=bar)|[\\/])[^\s\\/:*?\"<>|]\S*"
+                     r"|(?<![./-])(?<![^\W_])(?:(?:(?<!:)/)?/(?i:[a-z]/Users)/"
+                     r"|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root|private/var|var/folders|run/media|var/home)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))"
+                     r"(?!__?[^\w\s/]*(?:\s|$))\S+")
 # The base of a link, without a user or a query: either one can carry a credential.
 BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
 SECTIONS = ("Changes", "Published batches", "Review findings")
@@ -130,7 +143,7 @@ def loose_text(text, items):
                 continue
             # The index the format allows before the first epic: only IDs, titles, links and signs.
             if start < first and re.match(r"\s*(?:[-*+]|\d+[.)])\s", shown):
-                line = entry.sub("", LINK.sub(lambda m: m[1] or "", re.sub(r"^\s*\d+", "", line)))
+                line = entry.sub("", LINK.sub(lambda m: m["code"] or "", re.sub(r"^\s*\d+", "", line)))
             if re.search(r"\w", line):
                 return True
         return False
@@ -153,13 +166,13 @@ def retained(text):
 def absolute(links):
     """A replacement for LINK: a path relative to the backlog becomes one from the root of the repository."""
     def swap(m):
-        link = m[2] or m[3]
-        if m[1] or re.match(r"[a-zA-Z][\w+.-]*:|/", link):
+        link = m["delimited"] or m["bare"]
+        if m["code"] or re.match(r"[a-zA-Z][\w+.-]*:|/", link):
             return m[0]
         path, sep, anchor = link.partition("#")
         path = posixpath.normpath(posixpath.join(posixpath.dirname(check.BACKLOG), path)) if path else check.BACKLOG
         link = (links.rstrip("/") + "/" if links else "") + path + sep + anchor
-        return f"](<{link}>" if m[2] else f"]({link}"
+        return f"](<{link}>" if m["delimited"] else f"]({link}"
     return swap
 
 
@@ -192,7 +205,8 @@ def plain(text):
     for block in check.FENCE.finditer(text):
         first, *code, last = block[0].split("\n")
         # The list a sample is in may indent its fences and its code by a different amount.
-        code = textwrap.dedent("\n".join(line.rstrip() for line in code if line.strip()))
+        # Blank lines are of the sample too, except at its edges.
+        code = textwrap.dedent("\n".join(line.rstrip() for line in code).strip("\n"))
         parts += [" ".join(text[end:block.start()].split()), " ".join(first.split()), code, last.strip()]
         end = block.end()
     return "\n".join(filter(None, [*parts, " ".join(text[end:].split())]))
@@ -203,15 +217,16 @@ def digest(title, body):
 
 
 def unmark(body):
-    """(text, key, digest): the identity line `publish` puts at the end is taken apart from the text."""
-    marks = list(MARK.finditer(body))
+    """(text, key, digest): the identity line `publish` puts at the end is taken apart from the text. In a sample it is a quote."""
+    # Looking for the samples of a long text made on purpose takes long, and most tickets have no such line.
+    marks = list(MARK.finditer(blank(body))) if MARK.search(body) else []
     return (body[:marks[-1].start()] + body[marks[-1].end():], marks[-1][1], marks[-1][2]) if marks else (body, None, None)
 
 
 def private(text):
     """The first path of this machine, or link that leaves the repository, or None."""
     text = text.replace("\\/", "/")  # the JSON of PHP writes each / so
-    outside = (m[2] or m[3] for m in LINK.finditer(text) if not m[1])
+    outside = (m["delimited"] or m["bare"] for m in LINK.finditer(text) if not m["code"])
     found = PRIVATE.search(text)
     return found[0] if found else next((link for link in outside if re.search(r"(?:^|/)\.\.(?:[/#]|$)", link)), None)
 
@@ -349,7 +364,7 @@ def differences(old, destination, target, batch):
             elif not i["ref"]:
                 new = [ref for ref in i["same_title"] if ref not in was.get("same_title", [])]
                 if new:
-                    why.append(f"{', '.join(new)} has the same title")
+                    why.append(f"{', '.join(new)} has the same title, or the identity of this item in a quote")
         if why:
             lines.append(f"{i['id']}: {'; '.join(why)}")
     current = {i["id"] for i in batch}
@@ -372,7 +387,7 @@ def authorization(decision, destination, target, shown, batch):
         if i["depends_on"]:
             line += f" — blocked by {', '.join(i['depends_on'])}"
         if i["same_title"] and not i["ref"]:
-            line += f" — another ticket has the same title: {', '.join(i['same_title'])}"
+            line += f" — another ticket has the same title, or its identity in a quote: {', '.join(i['same_title'])}"
         lines.append(line)
     data = {"destination": destination, "target": target,
             "items": {i["id"]: {k: i[k] for k in ("action", "ref", "text", "same_title")} for i in batch}}
@@ -429,7 +444,8 @@ def make_plan(repo, given, snapshot):
     # Where it goes and how it is represented.
     tracker = config.get("tracker") or {}
     destination = plan["destination"] = {k: tracker[k] for k in (*DESTINATION, "team") if str(tracker.get(k) or "").strip()}
-    missing = [k for k in DESTINATION if k not in destination]
+    linear = str(destination.get("provider")).strip().lower() == "linear"  # it creates no issue without a team
+    missing = [k for k in (*DESTINATION, *(["team"] if linear else [])) if k not in destination]
     if missing:
         problem("unconfigured", f"`tracker` in .kickoff/config.json has no {', '.join(missing)}", missing=missing)
     allowed = recorded(decisions.get(name))
@@ -449,6 +465,10 @@ def make_plan(repo, given, snapshot):
         local = private("\n".join(texts[i]))
         if local and not published:
             problem("private", f"the ticket would carry a path that only exists on this machine: {local}", i, "breakdown")
+        # Without its samples: the identity line would go inside this one as soon as somebody adds another to the ticket.
+        opened = re.search(check.OPEN, check.FENCE.sub("·", texts[i][1] + "\n"), re.M)
+        if opened and not published:
+            problem("coverage", f"the ticket would carry a code block that is never closed: {opened[0].strip()}", i, "breakdown")
     nests, links = target.get("parent") == "native", target.get("dependencies") == "native"
 
     # What the tracker has.
@@ -475,10 +495,13 @@ def make_plan(repo, given, snapshot):
             if ref:
                 # Whoever created it, a ticket that says it is another item is the wrong reference.
                 other = claimed(tickets[ref]) if ref in tickets else None
+                copies = [copy for copy in found if copy != ref and tickets[copy].get("trusted") is True]
                 if ref not in tickets:
                     problem("reference", f"{ref} is not in the tracker", i)
                 elif known[ref] != i or (other or "").startswith("kickoff:") and other != keys[i]:
                     problem("reference", f"{ref} is the ticket of {known[ref] if known[ref] != i else other}", i)
+                elif copies:
+                    problem("identity", f"{', '.join([ref, *copies])} have the identity of this item", i)
                 else:
                     continue
                 unclear.add(i)
@@ -535,19 +558,35 @@ def make_plan(repo, given, snapshot):
         if kept:
             plan["drift"].append({"id": i, "fields": kept})
     if links and tickets and not published:
-        for i in batch:
-            for n in (n for n in live[i]["needs"] if n in live):
-                if refs[i] and refs[i] in ((tickets.get(refs.get(n)) or {}).get("blocked_by") or []):
-                    problem("relation", f"{refs[n]} is blocked by {refs[i]}, and {i} is what depends on {n}", i)
-        for n in (n for n in live if n in used and refs[n] in tickets):
-            if not isinstance(tickets[refs[n]].get("blocked_by"), list) and any(refs[i] in tickets and n in live[i]["needs"] for i in batch):
-                problem("tracker", f"{refs[n]} was read without its blocked_by, and what depends on it already exists", n)
+        unread = set()
+        for i in (i for i in batch if refs[i]):
+            for n in (n for n in live[i]["needs"] if n in live and n != i):
+                chains, seen = [[refs[n] or n]], set()  # an item without a ticket goes by its ID
+                for chain in chains:  # it grows while it is read
+                    last = chain[-1]
+                    if last == refs[i]:
+                        problem("relation", f"{i} depends on {n}, and that closes a cycle, where each one waits for the next: {' → '.join([refs[i], *chain])}", i)
+                        break
+                    if last in seen:
+                        continue
+                    seen.add(last)
+                    item, ticket = known.get(last, last), tickets.get(last, {"blocked_by": []})
+                    waits = ticket.get("blocked_by")
+                    if not isinstance(waits, list):
+                        waits = []
+                        if item not in batch and last not in unread:  # one of the batch is said above
+                            unread.add(last)
+                            problem("tracker", f"{last} was read without its blocked_by, and what depends on it already exists", known.get(last))
+                    approved = [refs[m] or m for m in live[item]["needs"] if m in live and m != item] if item in batch else []
+                    chains += [[*chain, ref] for ref in (*waits, *approved)]
 
     # What is shown.
     titles = {i: {plain(t).casefold() for t in (item["title"], f"{i}. {item['title']}")} for i, item in items.items()}
-    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and plain(t.get("title") or "").casefold() in titles[i])
+    # A ticket whose identity line became a quote may still be the item: it is asked, not created again in silence.
+    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and (
+                 plain(t.get("title") or "").casefold() in titles[i] or i in keys and f"{keys[i]} sha256:" in (t.get("body") or "")))
              for i in items}
-    strangers = {ref: claimed(t) for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
+    strangers = {ref: t.get("key") for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
     plan["foreign"] = [{"id": i, "ref": ref} for i in items for ref in sorted(strangers) if strangers[ref] == keys[i] or ref in alike[i]]
     for i in (n for n in items if n in batch or n in used):
         item, action = items[i], "update" if i in fields else "reuse" if i in used or published else "create"
@@ -679,9 +718,21 @@ def save(path, raw, refs):
             put(trial, new, mode)
         finally:
             trial.unlink(missing_ok=True)
-        if os.path.lexists(aside):
-            raise OSError(f"{aside} is already there: a save was cut short")
-        os.rename(path, aside)
+        try:
+            open(aside, "xb").close()  # the name is taken before the original goes there: nobody else's file is written over
+        except FileExistsError as error:
+            raise OSError(f"{aside} is already there: a save was cut short") from error
+        try:
+            os.replace(path, aside)
+        except OSError:
+            # Under a name that nobody else uses, no other save can put the original there between looking at it and deleting it.
+            taken = aside.with_name(f".{aside.name}.{folder.name}")
+            with contextlib.suppress(OSError):  # one that stays is named below
+                os.rename(aside, taken)
+                if taken.stat().st_size:  # somebody else's save put the original there: it goes back, never over another file
+                    os.link(taken, aside)
+                taken.unlink()
+            raise
         keep, ours = True, b""  # what this save puts under the name
         try:
             if aside.read_bytes() != raw:

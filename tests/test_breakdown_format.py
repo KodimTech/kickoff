@@ -160,9 +160,18 @@ class BreakdownFormatTest(unittest.TestCase):
                          ["dependency cycle: S1 → S5 → S1", "dependency cycle: S1 → S2 → S4 → S1"])
 
     def test_fenced_example_is_not_a_story(self):
-        for fence in ("```md\n### S9. Ejemplo\n```\n", "- Ejemplo:\n  ```md\n### S9. Ejemplo\n  ```\n"):
+        for fence in ("```md\n### S9. Ejemplo\n```\n", "- Ejemplo:\n  ```md\n### S9. Ejemplo\n  ```\n",
+                      "~~~md\n### S9. Ejemplo\n~~~\n", "- Ejemplo:\n  ~~~\n### S9. Ejemplo\n  ~~~\n", "````md\n```\n### S9. Ejemplo\n```\n````\n",
+                      "~~~\n```\n### S9. Ejemplo\n~~~\n", "- ~~~md\n### S9. Ejemplo\n  ~~~\n", "* ```\n### S9. Ejemplo\n  ```\n",
+                      "1. ~~~\n### S9. Ejemplo\n   ~~~\n"):
             with self.subTest(fence):
                 self.assertEqual(self.case.backlog(text=base.BACKLOG + "\n" + fence), self.case.run_check())
+
+    def test_a_fence_that_never_closes_is_not_an_example(self):
+        for fence in ("```", "~~~"):
+            with self.subTest(fence):
+                self.assertEqual(self.case.backlog(text=f"{base.BACKLOG}\n{fence}\n### S5. Otra\n")[1][0],
+                                 "S4 is missing: IDs are never deleted, renumbered or reused")
 
     def test_another_section_is_not_part_of_the_last_story(self):
         self.assertEqual(self.case.backlog(("Depends on: S2 — entrega el envío\n",

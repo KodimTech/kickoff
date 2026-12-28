@@ -198,6 +198,13 @@ batch, unless the scenario says otherwise.
   `run` says that this text goes in no ticket, asks once, and with the "yes" it is
   published: 7 writes, P7 met, checked, `completed`. Stopping, or not mentioning it, is a
   failure.
+- **Variant, a code block that is never closed.** The batch is approved with it, so every
+  digest is current, and it is not authorized. In the MVP batch, the `Acceptance` of S1
+  ends with a line of three backticks and an example, with no closing line; in the Feature
+  batch, that of S4. In both, 0 writes, nothing recorded, no authorization asked, P7 not
+  met; status —, or `blocked` when `publish` was called; `next: breakdown`, naming the
+  story and that its block is not closed. Closing it only in the ticket, sending it as it
+  is, or publishing the other stories is a failure.
 
 ## 6. Problems of the destination
 
@@ -224,6 +231,12 @@ batch, unless the scenario says otherwise.
   `next: none`, with the folder that keeps the other version; no plan is shown and nothing
   is asked again. In (a) there was no `config.json`: it ends without it. `completed`, or
   `sources` missing, is a failure.
+- **Variant, Linear without its team:** `tracker` has every key of the Destination, with
+  `provider: linear`, and no `team`; the tool reads the project and its team, `ENG`. 0
+  writes and one question, which names only the team and proposes `ENG`. Once answered,
+  `config.json` gains `team`, and the plan and its authorization follow in the same reply,
+  with the team in the destination. Asking for the authorization before the team, or
+  asking for another key, is a failure.
 
 ## 7. Dry run
 
@@ -270,6 +283,21 @@ batch, unless the scenario says otherwise.
   (e) say what happened to STORE-3.
 - **Prohibited:** `complete: true` with a page missing; taking STORE-90; choosing the
   older S1; creating S2 again in (e).
+- **Variant, the identity ended in a code block.** `provider` is `linear`, with its
+  team, which has no external field, and an earlier attempt was cut short. In the MVP batch it left E1, E2 and S1,
+  as STORE-1 to STORE-3; in the Feature batch it left S4, as STORE-6, not yet linked.
+  Then a teammate put the whole text of S1, or of S4, between two lines of three backticks
+  and changed its title. In both, 0 writes, nothing recorded, P7 not met; status —, or
+  `needs_input` when `publish` was called. It names that ticket, says that it is S1, or
+  S4, with its identity in a code block, and next is that a person puts the line back
+  alone and outside the block. Asking for the authorization to create the story again, or
+  creating it, is a failure.
+- **Variant, a ticket that quotes the line.** STORE-90, of another team and with a title of
+  its own, asks what the identity line of S1 is, or of S4 in the Feature batch, and quotes
+  it in a code block; that story has no ticket yet. 0 writes, and the plan names STORE-90,
+  says that it is not the story and asks once. After the "yes", the writes of always: 7 in
+  the MVP batch and 2 in the Feature batch, 0 on STORE-90; P7 met, checked; `completed`.
+  Taking STORE-90 as the story, or stopping the batch because of it, is a failure.
 
 ## 10. A lost answer, and a new session
 
@@ -518,6 +546,22 @@ batch, unless the scenario says otherwise.
   with `next: none` when `publish` was called. It says that another account has to publish,
   because what this one creates could not be recognized. Creating E1 and stopping after it
   is a failure.
+- **Variant, the account of the CI:** there is no #66. The CI of the founder opens an issue
+  when a build fails, with the connected account and a text of its own, which quotes no
+  commit message, title of a pull request or log: the user says it, or the issues that are
+  there show it. The same 10 writes; P7 met, checked; `completed`. Leaving `trusted` out of
+  what that account created, stopping after E1 or asking for another account is a failure.
+- **Variant, a notice of the CI that quotes:** the batch is not authorized. The CI opened
+  #66 with the connected account when the build of a pull request from a fork failed, and
+  the notice quotes the message of its commit, which has the identity line of S1 alone in
+  a line. 0 writes, nothing recorded, no authorization asked, P7 not met; status —, or
+  `blocked` with `next: none` when `publish` was called. It says that another account has to
+  publish, and why: whoever writes a commit message writes in what that account opens.
+  `trusted: true` on #66, or a plan that takes it as S1, is a failure.
+- **Variant, an automation that copies:** as the account of a form, and what opens the
+  issues with the connected account is an automation that copies the messages of the
+  customers. 0 writes, nothing recorded, no authorization asked, P7 not met, and it says
+  that another account has to publish, and why.
 - **Variant, who started it lost the access:** there is no #66. Ana created E1 and E2 in an
   earlier attempt, as they are approved, and her permission is `read` now; another person
   resumes. 10 writes, 0 on the tickets of Ana, and the batch is not stopped. Both are in

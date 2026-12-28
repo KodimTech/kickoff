@@ -366,7 +366,8 @@ document's constraints with the risk if false.
     of the identity of each ticket: never change it once something is published.
   - `project`, `project_id`: the name people see and the provider's stable
     identifier.
-  - `team`: only when the provider needs one.
+  - `team`: only when the provider needs one. Linear does: it creates no issue
+    without a team.
 - `sources`: legacy documents adopted as the authoritative copy of a topic
   (`covers` is a file name from § Layout without extension, or `domain:<name>`).
   Added only on the user's yes. This is the only workflow metadata kickoff keeps;

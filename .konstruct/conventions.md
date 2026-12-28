@@ -22,11 +22,12 @@ Exemplar: `references/decision-boundaries.md:1`.
 
 - One topic per kebab-case file, sentence-case title on line 1: `references/decision-boundaries.md:1`, `references/delegation-contract.md:1`.
 - Direct rules under `##`, not narrative: `references/decision-boundaries.md:14`, `references/delegation-contract.md:27`.
-- A rule lives in one file; the others cite it as `file.md § Section`: `skills/run/SKILL.md:40`, `skills/mvp/SKILL.md:26`.
+- A rule lives in one file; the others cite it as `file.md § Section` and add only what is theirs, never its cases in other words: `skills/run/SKILL.md:40`, `skills/mvp/SKILL.md:26`.
 
 ## Scripts
 
 - Standard library only; read-only, except `publish.py finish`, which writes the backlog (`skills/publish/scripts/publish.py`); the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
+- What is inside a code block is a sample, never a heading, field, link or marker: a script that looks for one of those in Markdown skips the blocks with `FENCE` (`skills/breakdown/scripts/check.py:34`), never with a pattern of its own: `skills/publish/scripts/publish.py:79`.
 
 ## Things that change together
 

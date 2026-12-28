@@ -49,8 +49,9 @@ When needed:
 3. **Check the tool** (§ Tool) with a read of the exact project.
 4. **Plan** per `references/plan.md`. A story that no longer says what its source says,
    a line of `unchecked` that limits the batch, or, with something to create, publishing
-   with an account that also opens the tickets of a form (`references/plan.md § Tracker`,
-   `trusted`), stops it as `blocked` does: the script sees none of them. Otherwise its `status` decides:
+   with an account that also opens tickets with what people from outside write, by a form
+   or by an automation that copies it (`references/plan.md § Tracker`, `trusted`), stops
+   it as `blocked` does: the script sees none of them. Otherwise its `status` decides:
    - `blocked` → say each cause with its owner and stop. Nothing of the batch is
      written, not even the part that has no problem.
    - `unauthorized` → show the plan and stop: `run` asks for the authorization
@@ -224,7 +225,8 @@ lines about tickets.
        crashed.
     2. `needs_input`: the destination the user has not given, which backlog is
        the one of record, which file is the good one (an original set aside), `identity`, `reference`, `edited` or `relation`, a new
-       ticket that comes in `foreign`, or a story that did not say what its source
+       ticket that comes in `foreign`, a ticket of `same_title` that is the item, with its
+       identity in a quote (`references/plan.md § Show it`), or a story that did not say what its source
        says when this session read them: a person has to say which ticket or text
        counts.
     3. `needs_approval`: the plan is `unauthorized` and neither a line of `unchecked`

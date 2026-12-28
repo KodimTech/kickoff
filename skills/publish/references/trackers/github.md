@@ -13,7 +13,7 @@ and `-F` reads as a file a value that starts with `@`.
 | Read it whole | `GET /repos/{owner}/{repo}/issues?state=all&per_page=100`, every page. Leave out the ones with `pull_request`: they are pull requests |
 | Reference | `owner/repo#12` |
 | External key | None. The last line of the text is the identity: ask that nobody deletes it until the batch is published |
-| `trusted` | With an identity line, the permission of the author in the repository. Without one, `author_association`. See below |
+| `trusted` | With an identity line, also in a code block or a quote, the permission of the author in the repository. Without one, `author_association`. See below |
 | Epic | An issue with its stories as sub-issues |
 | Parent | `POST …/issues/{epic number}/sub_issues` with `sub_issue_id`. Never `replace_parent`. Read it with `GET …/issues/{number}/parent` |
 | Dependency | `POST …/issues/{number of the story that waits}/dependencies/blocked_by` with `issue_id`, the one it waits for. Read it with `GET` on the same path |
@@ -23,15 +23,19 @@ and `-F` reads as a file a value that starts with `@`.
 
 - **`trusted`.** Anybody can open an issue in a public repository, and whoever can read
   a private one in that one, with that line copied. The author is `user`:
-  - The account that opens issues for a form, an email address or an automation → leave
-    the field out, whatever its permission, also when it is the account you publish with.
-  - The account you publish with (`GET /user`), when it does none of that → `true`.
-  - Anybody else, when the issue has an identity line: always read
+  - The account that opens issues for a form, a portal or an email address, or for an
+    automation that copies what people from outside write, as a notice of the CI that quotes
+    a commit message, the title of a pull request or a log → leave the field out, whatever
+    its permission, also when it is the account you publish with.
+  - The account you publish with (`GET /user`), when it does none of that → `true`, also
+    when the CI opens issues with it and its notice quotes nothing of that.
+  - Anybody else, when the issue has an identity line, also in a code block or a quote:
+    always read
     `GET /repos/{owner}/{repo}/collaborators/{username}/permission`. `admin` or `write` →
     `true`; `read` or `none` → `false`. If it cannot be read, leave the field out: the
     plan stops and names the issue. `author_association` does not serve here: a `MEMBER`
     or a `COLLABORATOR` may only be able to read.
-  - Anybody else, without an identity line: `author_association`, which comes in the same
+  - Anybody else, without an identity line anywhere in the text: `author_association`, which comes in the same
     list. `OWNER`, `MEMBER` or `COLLABORATOR` → `true`; another value → `false`.
 - `sub_issue_id` and `issue_id` are the `id` of the issue, not its number.
 - The parent is not part of the creation: a story is created, and then added to

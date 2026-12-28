@@ -65,8 +65,10 @@ Nothing here is a question for the user: propose it, and the plan shows it.
   only then. A page that failed, or a search by title, is not complete.
 - `project_id` is the one the tool answered with, not the one in the config.
 - `ref` is what `Tracker:` holds. `parent` and `blocked_by` use the same
-  references; `blocked_by` lists what blocks this ticket. `null` and `[]` say that
-  you read it and there is none, and `""` that the text is empty.
+  references; `blocked_by` lists what blocks this ticket. Read it also in each ticket
+  that blocks one of the batch, whether or not it is of the backlog, and in the ones
+  that block that one. `null` and `[]` say that you read it and there is none, and `""`
+  that the text is empty.
 - `key` is the provider's external field, `null` when it is empty or does not
   exist.
 - `body` is the Markdown that was sent. A provider that keeps another format is
@@ -84,12 +86,17 @@ Nothing here is a question for the user: propose it, and the plan shows it.
   - Every ticket carries `true` only when you know that whoever can create a ticket there
     can also write. That the project is private, or accepts no tickets from outside, does
     not say it: in a private repository of GitHub, who can only read opens issues.
-  - When the author is the account of a form, a portal or an email address, it does not
-    say who wrote the ticket: leave it out, whatever that account can do, also when it is
-    the one you publish with. In that case, which the tickets that are there or the user
-    tell you, nothing it creates could be recognized later: with something to create, stop
-    before the first write and before asking for the authorization, and say that another
-    account has to publish, and why. A batch already published is checked as always.
+  - When the author is the account of a form, a portal or an email address, or of an
+    automation that copies what people from outside write, it does not say who wrote the
+    ticket: leave it out, whatever that account can do, also when it is the one you
+    publish with. In that case, which the tickets that are there or the user tell you,
+    nothing it creates could be recognized later: with something to create, stop before
+    the first write and before asking for the authorization, and say that another account
+    has to publish, and why. A batch already published is checked as always. A notice of
+    the CI is a text of its own only when it quotes nothing that people from outside
+    write: the message of a commit, the title of a pull request or a log. Then its
+    account is treated as any other, also when it is the one you publish with. When it
+    quotes any of them, it is an automation that copies, with the same stop.
   - If you cannot read the permission, leave it out. Nobody is trusted by omission: the
     script stops, with any provider, at a ticket that has the identity of an item and
     neither `true` nor `false`. Where nobody can read permissions, what another person
@@ -134,9 +141,10 @@ say so.
 
 - `items`: every epic and story of the batch, and the published ones it uses.
   `create` with a `ref` is already created and up to date. `same_title` are
-  tickets of somebody else with that title: they are shown, never used.
-- `foreign`: tickets with `trusted: false` that carry the identity or the title of an
-  item. They are never used, updated or proposed for closing, and they hold nothing.
+  tickets with that title, or with the identity line of the item where it does not count,
+  in a code block or a quote. They are shown, never used.
+- `foreign`: tickets with `trusted: false` that carry the identity of an item, also in a
+  quote, or its title. They are never used, updated or proposed for closing, and they hold nothing.
 - `unchecked`: what nobody checked: coverage of an adopted document, and each text
   of the backlog that goes in no ticket of the batch: a section of its own, what
   comes before the first epic, a note beside published or dropped work, and, inside an
@@ -151,15 +159,15 @@ say so.
 
 | `code` | What to do |
 | --- | --- |
-| `backlog_approval`, `scope_approval`, `coverage`, `findings` | Goes to its `owner`, through `run` |
-| `private` | The same. A path of the machine is taken out. A route of the product that looks like one (`/home/promos/verano`) is written as its whole URL, which is published: `breakdown` changes it in the backlog, and the batch is approved again |
+| `backlog_approval`, `scope_approval`, `coverage`, `findings` | Goes to its `owner`, through `run`. `coverage` with an ID may be a code block that is never closed: `breakdown` closes it, and the batch is approved again. When the block is closed already (`- - ~~~`, or a sample in a list item that contains another item opened with the same mark), what helps is to put its opening on a line of its own |
+| `private` | The same. A path of the machine is taken out. A route of the product that looks like one (`/home/promos/verano`) is written as its whole URL, which is published. A text like `Opción B:\nSí` stops too, although it is no folder, because `B:\nSí` could be one: with a space after the colon it is published. `breakdown` changes it in the backlog, and the batch is approved again |
 | `unconfigured` | `../SKILL.md § Destination`, with the keys in `missing` |
 | `tracker` | The project, or the ticket it names, was not read whole. Read the field it names and plan again. If it cannot be read, say which of the cases of `../SKILL.md § Tool` it is |
 | `representation` | Say how to represent what `detail` names (§ Target) |
 | `reference` | A `Tracker:` leads to no ticket or to another item's. Ask which one is right; never create it again |
-| `identity` | Several tickets are the same item. Ask which one counts; the user removes the identity line, and the external key, from the others |
+| `identity` | Several tickets are the same item; one may be its saved `Tracker:`. Ask which one counts; the user removes the identity line, and the external key, from the others |
 | `edited` | A person changed the ticket before the batch was published. Show both texts. Either the ticket goes back to what is approved, or the backlog is changed and approved with what it says |
-| `relation` | The dependency exists the other way round. Ask; a person removes it |
+| `relation` | The dependency exists the other way round, or closes a cycle: `detail` has the whole chain. Ask; a person removes the link that is not approved |
 | `adopted` | § Adopted backlog |
 
 What the script does not see, and still stops a publication: a later decision that
@@ -185,6 +193,11 @@ In the chat, once, compact, in the user's language, and never in the tracker:
 - The state and labels the tickets start with, and whether they start something.
 - What has no native relation and goes in the text instead.
 - Tickets with the same title, and what changed since the last authorization.
+- A ticket that has the identity line of an item in a code block or a quote: name it, and
+  read it before asking, because it may be that item, edited by a person. If it is, do
+  not ask for the authorization: a person puts the line back in its place, alone and
+  outside the block, and the next plan finds the ticket. If it is another ticket, say so:
+  the yes creates the item. If you cannot tell, ask which one it is first.
 - The `foreign` tickets: which one, whose identity or title it has, that who created it
   cannot write in the project, and that it is not used: that item is created. It may be
   of a stranger, or of somebody who published before and lost the access.
@@ -224,9 +237,15 @@ reading:
 2. The same tickets, with that backlog's own IDs and labels. Each one ends with the
    identity line, `kickoff:<product>:<project_id>:<ID>`, followed by a space,
    `sha256:` and the digest of what was sent before it. To find a ticket, it counts
-   only when its author can write in the project (§ Tracker, `trusted`). A ticket that
-   is already the saved reference of that item does not need that permission; one that
-   says it is another item is a wrong reference, whoever created it.
+   only outside a code block, where it is a quote, and when its author can write in
+   the project (§ Tracker, `trusted`). With four spaces or a tab before it, the line is
+   a quote too. A ticket that only quotes the line of an item without a ticket is named and
+  read before asking, as § Show it says: it may be that item, and creating it again would
+  leave two. A ticket that is already the saved reference of that item does not need
+   that permission; one that says it is another item is a wrong reference, whoever
+   created it. An item with a code block that is never closed is not sent: the identity
+   line would be inside it once somebody adds a sample to the ticket. It stops the batch
+   until the block is closed in the backlog and approved again.
 3. The authorization says in words the destination, the target, and each ID with
    its action. It goes in the same decision.
 4. A ticket that already exists and does not say what is approved: update it only

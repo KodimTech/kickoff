@@ -39,6 +39,49 @@ class NamedTicketTest(base.PublishCase):
         for text in ("/C:/Users/ana/x", r"docs/C:\Users\ana\x", r"C:\/Users\/ana\/x", r"ruta:\\wsl$\Ubuntu\home\ana", "(c:/users/ana/x)", '"/mnt/d/ana/x"'):
             self.assertIsNotNone(self.publish.PRIVATE.search(text), text)
 
+    def test_a_sign_after_another_disk_is_not_a_folder(self):
+        for text in (r'"Opción B:\"Sí\""', r"Opción B:\*Sí\*", "https://acme.test/D:/fotos", "B:/ y C:/"):
+            self.assertIsNone(self.publish.PRIVATE.search(text), text)
+        for text in (r"D:\n-viejo\ana", r"Opción B:\n- uno", r"B:\r\nSí", r"D:\t.txt", "D:/nAna/x", r"D:\/clientes\/ana", r"(E:\ana)", "`d:/ana`"):
+            self.assertIsNotNone(self.publish.PRIVATE.search(text), text)
+
+    def test_only_the_folders_of_the_system_are_let_through(self):
+        for text in (r"C:\Program Files (x86)\Acme\a.exe", r'"C:\\Windows\\System32"', r"C:\ProgramData\Acme", r"Está en C:\Windows."):
+            self.assertIsNone(self.publish.PRIVATE.search(text), text)
+        for text in (r"C:\Windows.old\Users\ana", r"C:\Windows-ana\x", r"C:\Users\ana", r"\\?\C:\clientes\ana"):
+            self.assertIsNotNone(self.publish.PRIVATE.search(text), text)
+
+    def test_the_end_of_the_italics_is_not_a_file(self):
+        for route in ("_/home/promos/_", "__/home/promos/__.", "(_/home/promos/_)", "_~/_"):
+            with self.subTest(route):
+                self.assertIsNone(self.publish.private(f"Abre {route} y mira"))
+        for path in ("_/home/ana/_notas_", "/home/ana/__init__.py", "/home/ana/_/x", "/mnt/d/_-clientes/x", "_/c:/clientes_"):
+            with self.subTest(path):
+                self.assertIsNotNone(self.publish.private(f"Abre {path} y mira"))
+
+    def test_code_inside_a_line_opens_no_sample(self):
+        s1, s3 = "aparece como agotado.\n", "no se envía e informa el motivo.\n"
+        for line in ("  - ```npm test``` corre los tests.\n", "  ```npm test``` corre los tests.\n"):
+            with self.subTest(line):
+                self.product(swap(base.MVP_BATCH, (s1, s1 + line), (s3, f"{s3}  ```\n  ejemplo\n  ```\n")))
+                plan = self.plan(base.FakeTracker())
+                self.assertEqual((plan["status"], plan["problems"]), ("unauthorized", []))
+
+    def test_the_whole_chain_of_a_cycle_is_said_in_order(self):
+        self.product(base.FEATURE_BATCH, **base.FEATURE_DOCS)
+        tracker = base.history()
+        self.authorize(tracker)
+        self.interrupt(tracker, 1, False)
+        ours = tracker.titled("S4")["ref"]
+        # Two ways lead to the same ticket, one of them through a circle of others.
+        tracker.items.append(base.ticket("STORE-90", "De otro equipo", blocked_by=["STORE-3", "STORE-2"], trusted=True))
+        tracker.item("STORE-3")["blocked_by"] = ["STORE-404", "STORE-90", "STORE-2"]
+        self.assertEqual(self.plan(tracker)["status"], "ready")
+        tracker.item("STORE-2")["blocked_by"] = [ours]
+        plan = self.plan(tracker)
+        self.assertBlocked(plan, ("relation", "S4", None))
+        self.assertTrue(plan["problems"][0]["detail"].endswith(f": {ours} → STORE-3 → STORE-2 → {ours}"), plan["problems"][0]["detail"])
+
     def test_the_original_stays_beside_a_file_cut_short_that_cannot_be_taken_out(self):
         tracker = base.FakeTracker()
         self.product()
@@ -65,6 +108,22 @@ class NamedTicketTest(base.PublishCase):
         self.assertEqual((result["saved"], aside.read_bytes()), (False, approved))
         for said in ("backlog.md is not what was approved", f"{aside.name} is left in the repository"):
             self.assertIn(said, detail)
+
+    def test_an_original_of_somebody_else_that_cannot_go_back_is_kept_and_named(self):
+        tracker = base.FakeTracker()
+        self.product()
+        self.authorize(tracker)
+        self.execute(tracker)
+        approved, replace = self.backlog.read_bytes(), os.replace
+
+        def raced(old, new):
+            replace(old, new)  # another session moves the backlog over the name that this save took
+            raise OSError("disk error")
+        with mock.patch("os.replace", raced), mock.patch("os.link", side_effect=OSError("this disk has no links")):
+            result = self.finish(tracker)
+        left = list(self.backlog.parent.iterdir())
+        self.assertEqual((result["saved"], [p.read_bytes() for p in left]), (False, [approved]))
+        self.assertIn(f"{left[0].name} is left in the repository", result["problems"][0]["detail"])
 
 
 if __name__ == "__main__":

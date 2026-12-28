@@ -67,5 +67,6 @@ text, in code and out of it, and every `href`: `&` as `&amp;`, `<` as `&lt;`, `>
 Not verified: whether Plane refuses a second work item with the same
 `external_source` and `external_id`. The documentation does not say, so do not
 count on it. Nor what `created_by` says for an item that comes from a public form or an
-email: when it is empty, or is the account of the form or the email, leave `trusted` out,
-whatever its role. A work item in the trash is in no list: the plan sees it as missing.
+email: when it is empty, or is the account of the form or the email, or of an automation
+that copies what people from outside write, leave `trusted` out, whatever its role. A
+work item in the trash is in no list: the plan sees it as missing.
