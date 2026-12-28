@@ -61,7 +61,8 @@ last (`../../../references/knowledge-base.md § Backlog`).
 ## Epics
 
 `## E<n>. <title>`, then `Outcome:` and `Stories:` (every `S` ID it holds,
-separated by commas, no ranges).
+separated by commas, no ranges). `Tracker:`, its reference, is written by
+`publish`, as in a story.
 
 ## Stories
 

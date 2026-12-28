@@ -116,9 +116,10 @@ continuation or a request to publish follows rules 2–4 in order.
    first approval.
 5. **Explicit intent.** A continuation of approved or generated work goes
    through rules 8–9. Otherwise route to its skill unless a prerequisite fails:
-   `publish` needs P6 for this unpublished batch; `breakdown` needs P3 (or an
-   approved feature for a feature backlog); `review` needs a backlog. Then say
-   which prerequisite is missing and offer its skill; do not run it unasked.
+   `publish` needs P6 for this unpublished batch, and then follows
+   § Publication; `breakdown` needs P3 (or an approved feature for a feature
+   backlog); `review` needs a backlog. Then say which prerequisite is missing
+   and offer its skill; do not run it unasked.
    A completed workflow is never restarted unless the user says so.
 6. **Drift** — tracker items changed outside kickoff, or documents contradict
    observed behavior → `sync`.
@@ -135,8 +136,7 @@ continuation or a request to publish follows rules 2–4 in order.
      delta for the gaps. Generated → `review`. A complete feature-only
      batch needs no initial PRD.
    - `status: reviewed` → § Batch approval.
-   - `status: approved` with P6 → `publish` only with authorization for
-     this batch.
+   - `status: approved` with P6 → § Publication.
    - Otherwise a currently approved feature without coverage for its approval
      decision → `breakdown` delta. Ignore drafts and already published work.
 10. **State default** — for `existing_implementation`, route to `define` in
@@ -176,6 +176,34 @@ with its approval lost (rule 4), and whether it holds an MVP, a feature or both.
    decision names the acceptances of the batch, as `knowledge-base.md § Backlog`
    says. An acceptance alone never approves the batch or authorizes publication.
 
+## Publication
+
+How a batch with P6 reaches `publish`, whether the user asked for it or it is the
+next step. `run` plans, asks and records; `publish` writes in the tracker.
+
+1. **Destination.** Keys of `tracker` missing in the config
+   (`context-detection.md § Tracker`) → delegate to `publish` without an
+   authorization: it asks for them once, saves them, writes no ticket and closes
+   `completed`. Then go on here.
+2. **Plan** per `../../publish/references/plan.md`, read-only, without delegating.
+   It is the only part of `publish` that `run` does itself. Its `status` decides:
+   - `blocked` → the owner of each problem, by the rules above. One with no owner
+     is of the destination, the tool or a ticket: say what a person has to settle,
+     and stop.
+   - `unauthorized` → show the plan once and ask one question for the whole batch.
+     When something was authorized before, start with what changed.
+   - `ready` or `complete` → delegate. Nothing is asked again, also in another
+     session.
+   - `published` or `unverified` → there is nothing to publish: say so and go on
+     from the state.
+3. **Record the yes** as § Record it of that file says. Plan again first: if it is
+   not the plan the user saw, show the new one instead. Then delegate, naming the
+   recorded authorization in the brief.
+
+A no, or no answer, records nothing and the batch waits. When `publish` closes
+`needs_approval`, something changed after the yes: back to step 2, once. A dry run
+does step 2 without asking.
+
 ## Automatic progression
 
 After delegation, keep the selected topic. Do not replay a fulfilled request
@@ -201,13 +229,16 @@ Pause, and say exactly why and what comes next, when:
 
 Typical chain after MVP approval: `breakdown` → `review` → present the backlog
 summary (epics, story counts, findings) → fix or explicitly accept findings
-→ one batch approval → `publish`.
+→ one batch approval → the publication plan and its authorization → `publish`.
 
 ## Loop guard
 
 - At most 6 delegations per invocation.
 - After each delegation, compare the derived state, conditions and saved
   artifact contents with those before the call. All unchanged → stop: no progress.
+  Tickets that `publish` created, updated or linked count as progress even when it
+  could not finish and no file changed; a `failed` one still pauses here, and the
+  next run resumes it.
   A `review` that closes `skipped` is not a lack of progress: go on with what
   § Batch approval asks. If the owner of a defect then changes nothing, stop
   as its step 4 says. An acceptance the user gave inside a skill is recorded

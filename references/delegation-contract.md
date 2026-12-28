@@ -89,3 +89,8 @@ and the user never has to say "continue".
   Missing skill`.
 - `created` and `updated` list every file the skill wrote, so the user sees all
   side effects. A dry run lists what *would* be written and writes nothing.
+- **Tracker items** go in the same fields, with their local ID and reference:
+  the ones created in `created` (`S1 → STORE-2`), the ones updated or linked in
+  `updated` (`S3 → STORE-5: blocked by S2`). What is uncertain or pending goes in
+  `warnings` or `blockers`. They are listed also when the skill closes `failed` or
+  `blocked`: they are in the tracker all the same.

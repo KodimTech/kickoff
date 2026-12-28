@@ -1,0 +1,653 @@
+#!/usr/bin/env python3
+"""Plan the publication of <repo>/.kickoff/planning/backlog.md, and record it once done.
+
+Usage: python3 publish.py plan   <repo> [--target target.json] [--tracker tracker.json]
+       python3 publish.py finish <repo> [--target target.json] [--tracker tracker.json]
+
+`--target`: how the batch is represented, {"state", "parent", "dependencies"} and,
+optional, {"labels", "links", "headings"}; without it, the one recorded with the
+authorization. `--tracker`: what the agent read from the project, {"project_id",
+"complete", "items": [{"ref", "key", "title", "body", "parent", "blocked_by",
+"trusted"}]}. `trusted` false: who created the ticket cannot write in the project, so
+it is never an item; a ticket with the identity of an item and neither `true` nor
+`false` stops the plan. Both files, with every field: ../references/plan.md.
+
+Prints one JSON object: status, items, pending operations, problems, the tickets of
+strangers that look like an item (`foreign`), what nobody checked and the text that no
+ticket of the batch carries (`unchecked`) and, when the plan is not authorized, the
+text to record. `plan` writes nothing and exits 1 when it is `blocked`. `finish` exits
+0 only when the batch is `published`; when every operation is in the tracker it writes
+the references and `status: published` in the backlog, and nothing else. It never talks
+to a tracker. Standard library only.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import posixpath
+import re
+import stat
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+spec = importlib.util.spec_from_file_location("breakdown_check", Path(__file__).resolve().parents[2] / "breakdown/scripts/check.py")
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
+
+DESTINATION = ("provider", "workspace", "product", "project", "project_id")
+RELATIONS = ("native", "body")
+HEADING = "## Publication authorization"
+RECORDED = re.compile(r"^```json kickoff-publication\n(.*)\n```$", re.M)
+MARK = re.compile(r"^[ \t]*(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
+# A code block or span, whose text is not a link, or the target of a link.
+LINK = re.compile(r"(^ *```.*?^ *```|`[^`\n]+`)|\]\((?:<([^<>\n]*)>|([^)\s]+))", re.M | re.S)
+# Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product.
+# ~/.name is where a program keeps its files, whoever uses it; /mnt/c and /c are the disk of Windows seen from WSL and Git Bash.
+PRIVATE = re.compile(r"(?i:\bfile://\S*|\b(?!https?:)[a-z][\w+.-]{0,30}://file/\S*|\b[a-z]:\\Users\\\S+)"
+                     r"|(?<![\w./-])(?:/(?:(?:(?:mnt/)?[a-zA-Z]/)?Users|Volumes|root|private/var|var/folders)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))\S+")
+# The base of a link, without a user or a query: either one can carry a credential.
+BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
+SECTIONS = ("Changes", "Published batches", "Review findings")
+
+
+# --- the backlog
+
+def blank(text):
+    """`text` with its code blocks in blank and every other character in its place: a sample is never a heading, field or link."""
+    return check.FENCE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+
+
+def parse(text):
+    """{ID: item} in the order of the backlog."""
+    mask = blank(text)
+    found, item, last = {}, None, None
+    heads = list(re.finditer(r"^(#{1,6}) (.+)\n?", mask, re.M))
+    for head, after in zip(heads, [*heads[1:], None]):
+        start, end = head.end(), after.start() if after else len(text)
+        named = re.match(r"([ES]\d+)\. (.*)", head[2])
+        if not named:
+            # A heading inside an item ends what check.py reads of it, but its text belongs to the ticket.
+            if len(head[1]) < 3:
+                item = last = None
+            elif item and len(head[1]) > item["level"]:
+                item["rest"] += "\n\n" + text[head.start():end].strip()
+                if text[start:end].strip():
+                    item["within"].append(head[2].strip())
+            else:
+                item = None
+                if last and text[start:end].strip():
+                    last["beside"].append(head[2].strip())
+            continue
+        labels = list(check.LABEL.finditer(mask, start, end))
+        item = last = {"level": len(head[1]), "title": named[2].strip(), "dropped": bool(check.DROPPED.search(named[2])),
+                "intro": text[start:labels[0].start() if labels else end].strip(), "fields": [], "tracker": "", "rest": "", "beside": [], "within": [],
+                "span": (start, end), "last_line": text.count("\n", 0, len(text[:end].rstrip()))}
+        found[named[1]] = item
+        for label, following in zip(labels, [*labels[1:], None]):
+            value = text[label.end():following.start() if following else end]
+            value = re.sub(r"\A(?:[ \t]*\n)+|\A[ \t]+", "", value).rstrip()
+            if label[1] == "Tracker":
+                item["tracker"], _, value = value.partition("\n")
+                item["tracker"] = item["tracker"].strip()
+                item["rest"] += "\n\n" + value.strip()
+            else:
+                item["fields"].append((label[1], value))
+    for item in found.values():
+        values = dict(item["fields"])
+        item["epic"] = next((f"E{n}" for n in check.ids("E", values.get("Epic", ""))), None)
+        item["stories"] = [f"S{n}" for n in dict.fromkeys(check.ids("S", values.get("Stories", "")))]
+        item["needs"] = [f"S{n}" for n in dict.fromkeys(check.ids("S", values.get("Depends on", "").split("—")[0]))]
+    return found
+
+
+def section(text, title):
+    found = re.search(rf"^## {title}\s*\n(.*?)(?=^#{{1,2}} |\Z)", check.FENCE.sub("", text), re.M | re.S)
+    return found[1] if found else ""
+
+
+def loose_text(text, items):
+    """The names of the parts of the backlog, outside its items and the format's sections, whose text goes in no ticket."""
+    text = re.sub(r"\A---\n.*?\n---(?=\n|\Z)", "", text, count=1, flags=re.S)
+    mask = blank(text)
+    heads = list(re.finditer(r"^(?:#{1,6} [ES]\d+\. .*|#{1,2} (.+))\n?", mask, re.M))
+    first = next((head.start() for head in heads if not head[1]), len(text))
+    titles = {title for item in items.values() for title in (item["title"], check.DROPPED.sub("", item["title"]).strip()) if title}
+    entry = re.compile("|".join([*map(re.escape, sorted(titles, key=len, reverse=True)), r"\b[ES]\d+\b"]), re.I)
+
+    def says(start, end):
+        for line, shown in zip(text[start:end].split("\n"), mask[start:end].split("\n")):
+            if re.match(r"#{1,6} ", shown):
+                continue
+            # The index the format allows before the first epic: only IDs, titles, links and signs.
+            if start < first and re.match(r"\s*(?:[-*+]|\d+[.)])\s", shown):
+                line = entry.sub("", LINK.sub(lambda m: m[1] or "", re.sub(r"^\s*\d+", "", line)))
+            if re.search(r"\w", line):
+                return True
+        return False
+
+    parts = [("the text before the first heading", 0, heads[0].start() if heads else len(text))]
+    parts += [(f"the section `{head[1].strip()}`", head.end(), after.start() if after else len(text))
+              for head, after in zip(heads, [*heads[1:], None]) if head[1] and head[1].strip() not in SECTIONS]
+    return [name for name, start, end in parts if says(start, end)]
+
+
+def retained(text):
+    """[(decision, {item IDs})] of each line of `Published batches`."""
+    return [((re.search(r"Decision:\s*(D\d+)", line) or ["", ""])[1],
+             set(re.findall(r"(?:^|,)\s*([ES]\d+)\b", line.partition("Items:")[2].split("·")[0])))
+            for line in re.split(r"^- ", section(text, "Published batches"), flags=re.M)[1:]]
+
+
+# --- the ticket
+
+def absolute(links):
+    """A replacement for LINK: a path relative to the backlog becomes one from the root of the repository."""
+    def swap(m):
+        link = m[2] or m[3]
+        if m[1] or re.match(r"[a-zA-Z][\w+.-]*:|/", link):
+            return m[0]
+        path, sep, anchor = link.partition("#")
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(check.BACKLOG), path)) if path else check.BACKLOG
+        link = (links.rstrip("/") + "/" if links else "") + path + sep + anchor
+        return f"](<{link}>" if m[2] else f"]({link}"
+    return swap
+
+
+def content(name, items, target):
+    """The title and the text of a ticket, without its last line."""
+    def names(ids):
+        return "\n".join(f"- {i}. {items[i]['title']}" for i in ids if i in items)
+    item, headings, parts = items[name], target.get("headings") or {}, []
+    for label, value in item["fields"]:
+        if label == "Epic":
+            value = names([item["epic"]]) or value
+        elif label == "Stories":
+            value = names(s for s in item["stories"] if s in items and not items[s]["dropped"])
+        elif label == "Depends on":
+            value = names(item["needs"]) + "\n\n" + value
+        parts.append((label, value))
+    if name[0] == "E":
+        # The sources and the boundary of an epic are those of its stories.
+        own = [(s, dict(items[s]["fields"])) for s in item["stories"] if s in items and not items[s]["dropped"]]
+        covers = dict.fromkeys(c.strip() for _, f in own for c in f.get("Covers", "").split(",") if c.strip())
+        parts.append(("Covers", ", ".join(covers)))
+        parts.append(("Out of scope", "\n\n".join(f"{s}:\n{f['Out of scope']}" for s, f in own if f.get("Out of scope"))))
+    text = [item["intro"], *(f"## {headings.get(label, label)}\n\n{value}" for label, value in parts if value), item["rest"].strip()]
+    return f"{name}. {item['title']}", LINK.sub(absolute(target.get("links") or ""), "\n\n".join(filter(None, text)))
+
+
+def plain(text):
+    """`text` without the differences of blank space a tracker may introduce."""
+    return " ".join(text.split())
+
+
+def digest(title, body):
+    return hashlib.sha256(json.dumps([plain(title), plain(body)]).encode()).hexdigest()
+
+
+def unmark(body):
+    """(text, key, digest): the identity line `publish` puts at the end is taken apart from the text."""
+    marks = list(MARK.finditer(body))
+    return (body[:marks[-1].start()] + body[marks[-1].end():], marks[-1][1], marks[-1][2]) if marks else (body, None, None)
+
+
+def private(text):
+    """The first path of this machine, or link that leaves the repository, or None."""
+    outside = (m[2] or m[3] for m in LINK.finditer(text) if not m[1])
+    found = PRIVATE.search(text)
+    return found[0] if found else next((link for link in outside if re.search(r"(?:^|/)\.\.(?:[/#]|$)", link)), None)
+
+
+def claimed(ticket):
+    return ticket.get("key") or unmark(ticket.get("body") or "")[1]
+
+
+def identity(ticket):
+    """What a ticket says it is, unless who created it cannot write in the project: anybody can compute that line."""
+    return None if ticket.get("trusted") is False else claimed(ticket)
+
+
+# --- what lets a batch be published
+
+def read_decisions(repo):
+    """{D<n>: (front matter, whole text)}"""
+    files = {f"D{m[1]}": check.read(p) for p in sorted((repo / ".kickoff/decisions").glob("D*.md"))
+             for m in [re.match(r"D(\d+)-", p.name)] if m}
+    return {name: (check.front_matter(text), text) for name, text in files.items()}
+
+
+def eligibility(repo, text, items, decisions, problem):
+    """Report what keeps an unpublished batch from being published: approvals, coverage, findings. Returns what was not checked."""
+    header, metas = check.front_matter(text), {name: meta for name, (meta, _) in decisions.items()}
+    status, name, source = header.get("status", ""), header.get("decision", ""), header.get("source", "")
+    if status != "approved":
+        problem("backlog_approval", f"the batch is {status or 'without status'}, not approved", owner="review")
+    else:
+        for error in check.approval_errors(repo, metas, name, name or "the batch", name):
+            problem("backlog_approval", error, owner="review")
+        path = metas.get(name, {}).get("path")
+        if path and path != check.BACKLOG:
+            problem("backlog_approval", f"{name} approves {path}, not the backlog", owner="review")
+
+    # check.py names the approval at fault at the start of its message.
+    lines, errors = check.check(repo)
+    unchecked = [line for line in lines if "not checked" in line]
+    unchecked += [f"{part} of the backlog goes in no ticket" for part in loose_text(text, items)]
+
+    def behind(decision, owner):
+        """`breakdown` when the scope has a later approval that is current: only the backlog is left behind."""
+        latest = check.latest_approval(metas, decision) if decision in metas else decision
+        return "breakdown" if latest != decision and not check.approval_errors(repo, metas, latest, latest, latest) else owner
+
+    config = json.loads(check.read(repo / ".kickoff/config.json") or "{}")
+    mvp = next((s["path"] for s in config.get("sources", []) if s.get("covers") == "mvp"), check.MVP)
+    path = metas.get(source, {}).get("path")
+    cited = any(re.search(rf"/ {re.escape(source)}\b", dict(i["fields"]).get("Covers", "")) for i in items.values())
+    owner = "mvp" if path == mvp or (not path and not cited) else "feature"
+    if lines[0].startswith("P4: missing"):
+        problem("coverage", lines[0], owner="breakdown")
+    for error in errors:
+        story = re.match(r"(S\d+) F\d+ / (D\d+) (?:is|has) ", error)
+        if error.startswith(f"source {source} "):
+            problem("scope_approval", error, owner=behind(source, owner))
+        elif story:
+            problem("scope_approval", error, story[1], behind(story[2], "feature"))
+        elif not error.startswith("broken link "):
+            problem("coverage", error, owner="breakdown")
+    # check.py does not say which story has a broken link, and one in published or dropped work holds nothing.
+    kept = blank(text)
+    for item in reversed(items.values()):
+        if item["tracker"] or item["dropped"]:
+            kept = kept[:item["span"][0]] + kept[item["span"][1]:]
+    for error in dict.fromkeys(check.link_errors(repo / check.BACKLOG, kept)):
+        problem("coverage", error, owner="breakdown")
+    for i, item in items.items():
+        if item["tracker"] or item["dropped"]:
+            # It can be history, or a condition of the story that follows.
+            unchecked += [f"the text under `{title}`, after {i}, goes in no ticket of the batch"
+                          for title in (item["within"] if i[0] == "E" else []) + item["beside"]]
+        elif item["beside"]:
+            problem("coverage", f"no ticket would carry the text under `{'`, `'.join(item['beside'])}`, after {i}", owner="breakdown")
+        epic = items.get(item["epic"])
+        if not item["tracker"] and not item["dropped"] and epic and epic["dropped"] and not epic["tracker"]:
+            problem("coverage", f"{i} is in {item['epic']}, which is dropped", owner="breakdown")
+
+    if status != "approved":
+        return unchecked
+    findings = re.split(r"^### (RV\d+)\. (.*)\n?", section(text, "Review findings"), flags=re.M)
+    findings = {n: body for n, title, body in zip(findings[1::3], findings[2::3], findings[3::3]) if not title.rstrip().endswith("— resolved")}
+    if header.get("open_findings") != str(len(findings)):
+        problem("findings", f"open_findings is {header.get('open_findings', 'missing')} and {len(findings)} findings are open", owner="review")
+    # What was authorized quotes titles of the backlog: it accepts nothing.
+    approval = decisions.get(name, ({}, ""))[1].split(HEADING)[0]
+    earlier = [(d, decisions.get(d, ({}, ""))[1]) for d, _ in retained(text)]
+    for finding, body in findings.items():
+        for accepted in re.findall(rf"\b{finding},\s*(D\d+)\b", approval):
+            meta, reason = decisions.get(accepted, ({}, ""))
+            if (meta.get("status") == "accepted" and re.search(rf"^Scope:.*\b{finding}\b", reason, re.M)
+                    and not any(d == accepted or re.search(rf"\b{accepted}\b", old) for d, old in earlier)):
+                break
+        else:
+            found = re.search(r"^Owner: *(\w+)", body, re.M)
+            problem("findings", f"{finding} is open and {name} names no accepted decision that accepts it for this batch",
+                    finding, found[1] if found else "review")
+    return unchecked
+
+
+# --- the authorization
+
+def recorded(decision):
+    """The last authorization in a decision, or None. One that cannot be read authorizes nothing."""
+    blocks = RECORDED.findall(decision[1]) if decision else []
+    try:
+        found = json.loads(blocks[-1]) if blocks else None
+    except ValueError:
+        return None
+    return found if isinstance(found, dict) and all(isinstance(found.get(k), dict) for k in ("destination", "target", "items")) else None
+
+
+def differences(old, destination, target, batch):
+    """One line for each thing of the plan that the authorization `old` does not cover."""
+    lines = []
+    for part, new in (("destination", destination), ("target", target)):
+        was = old[part]
+        moved = [f"{k} {json.dumps(was.get(k), ensure_ascii=False)} → {json.dumps(new.get(k), ensure_ascii=False)}"
+                 for k in dict.fromkeys([*was, *new]) if (was.get(k) or None) != (new.get(k) or None)]
+        if moved:
+            lines.append(f"{part}: {', '.join(moved)}")
+    elsewhere = bool(lines)  # already said: what each ticket needs because of it is not repeated
+    for i in batch:
+        was, why = old["items"].get(i["id"]), []
+        if was is None:
+            why.append("it was not in what was authorized")
+        else:
+            changed = was.get("text") != i["text"]
+            if changed:
+                why.append("its approved text changed")
+            if i["action"] == "update" and was.get("action") != "update" and (changed or not elsewhere):
+                why.append(f"{i['ref']} already exists with an earlier text, and its update was not shown")
+            elif not i["ref"]:
+                if was.get("action") != "create" and not elsewhere:
+                    why.append("the ticket to update is not in the tracker")
+                new = [ref for ref in i["same_title"] if ref not in was.get("same_title", [])]
+                if new:
+                    why.append(f"{', '.join(new)} has the same title")
+        if why:
+            lines.append(f"{i['id']}: {'; '.join(why)}")
+    current = {i["id"] for i in batch}
+    return lines + [f"{name}: it is no longer in the batch" for name in old["items"] if name not in current]
+
+
+def authorization(decision, destination, target, shown, batch):
+    """What `run` adds to the decision once the user says yes: a part to read and the same plan as data."""
+    where = " · ".join(f"{k} {v}" for k, v in destination.items())
+    how = " · ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in target.items())
+    lines = []
+    for i in shown:
+        line = f"- {i['action']} {i['id']}. {i['title']}"
+        if i["action"] == "update":
+            line += f" ({', '.join(i['fields'])})"
+        if i["ref"]:
+            line += f" — {i['ref']}"
+        if i["epic"]:
+            line += f" — in {i['epic']}"
+        if i["depends_on"]:
+            line += f" — blocked by {', '.join(i['depends_on'])}"
+        if i["same_title"] and not i["ref"]:
+            line += f" — another ticket has the same title: {', '.join(i['same_title'])}"
+        lines.append(line)
+    data = {"destination": destination, "target": target,
+            "items": {i["id"]: {k: i[k] for k in ("action", "text", "same_title")} for i in batch}}
+    return (f"{HEADING}\n\nBatch: {decision}\nDestination: {where}\nTarget: {how}\n\n" + "\n".join(lines)
+            + f"\n\n```json kickoff-publication\n{json.dumps(data, ensure_ascii=False)}\n```")
+
+
+# --- the plan
+
+def make_plan(repo, given, snapshot):
+    """(the plan, the exact bytes of the backlog it comes from, {ID: reference} of the batch)."""
+    plan = {"status": "blocked", "decision": None, "source": None, "destination": {}, "target": None,
+            "counts": {"create": 0, "update": 0, "reuse": 0, "link": 0}, "items": [], "separate": [], "drift": [], "foreign": [],
+            "unchecked": [], "pending": [], "authorization": None, "differences": [], "problems": []}
+    problems = plan["problems"]
+
+    def problem(code, detail, id=None, owner=None, **more):
+        same = next((p for p in problems if (p["code"], p["id"], p["owner"]) == (code, id, owner)), None)
+        if same:
+            same["detail"] += "; " + detail
+        else:
+            problems.append({"code": code, "id": id, "owner": owner, "detail": detail, **more})
+
+    config = json.loads(check.read(repo / ".kickoff/config.json") or "{}")
+    adopted = next((s["path"] for s in config.get("sources", []) if s.get("covers") == "backlog"), None)
+    if adopted:
+        problem("adopted", f"{adopted} is adopted: plan and record its publication by reading it")
+        return plan, b"", {}
+    path = repo / check.BACKLOG
+    if not path.is_file():
+        problem("coverage", "there is no backlog", owner="breakdown")
+        return plan, b"", {}
+    raw = path.read_bytes()
+    text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    header, items, decisions = check.front_matter(text), parse(text), read_decisions(repo)
+    published, name = header.get("status") == "published", header.get("decision", "")
+    plan["decision"], plan["source"] = header.get("decision"), header.get("source")
+
+    # The batch, and the published epics and stories it uses.
+    live = {i: item for i, item in items.items() if not item["dropped"]}
+    if published:
+        # The current batch may be retained already, when only its approval changed.
+        before = {i for decision, ids in retained(text) if decision != name for i in ids}
+        batch, used = [i for i in live if i not in before], set()
+        for i in batch:
+            if not live[i]["tracker"]:
+                problem("reference", "the batch says it is published and this item has no reference", i)
+    else:
+        plan["unchecked"] = eligibility(repo, text, items, decisions, problem)
+        batch = [i for i in live if not live[i]["tracker"]]
+        used = {n for i in batch for n in (live[i]["epic"], *live[i]["needs"]) if n in items and items[n]["tracker"]}
+    unfinished = bool(published and problems)
+
+    # Where it goes and how it is represented.
+    tracker = config.get("tracker") or {}
+    destination = plan["destination"] = {k: tracker[k] for k in (*DESTINATION, "team") if str(tracker.get(k) or "").strip()}
+    missing = [k for k in DESTINATION if k not in destination]
+    if missing:
+        problem("unconfigured", f"`tracker` in .kickoff/config.json has no {', '.join(missing)}", missing=missing)
+    allowed = recorded(decisions.get(name))
+    # What was sent is compared with the target it was sent with.
+    target = allowed["target"] if allowed and (published or given is None) else given or {}
+    target = plan["target"] = {k: target[k] for k in ("state", "labels", "parent", "dependencies", "links", "headings") if k in target}
+    valid = {"state": isinstance(target.get("state"), str) and target["state"].strip(),
+             "parent": target.get("parent") in RELATIONS, "dependencies": target.get("dependencies") in RELATIONS,
+             "labels": isinstance(target.get("labels") or [], list),
+             "links": not target.get("links") or isinstance(target["links"], str) and BASE.fullmatch(target["links"]),
+             "headings": isinstance(target.get("headings") or {}, dict)}
+    wrong = [k for k, ok in valid.items() if not ok]
+    if wrong and batch and not published:
+        problem("representation", f"the target does not say how to represent: {', '.join(wrong)}")
+    texts = {i: content(i, items, {} if wrong else target) for i in batch}
+    for i in batch:
+        local = private("\n".join(texts[i]))
+        if local and not published:
+            problem("private", f"the ticket would carry a path that only exists on this machine: {local}", i, "breakdown")
+    nests, links = target.get("parent") == "native", target.get("dependencies") == "native"
+
+    # What the tracker has.
+    entries = (snapshot or {}).get("items")
+    readable = snapshot is not None and snapshot.get("complete") is True and isinstance(entries, list) and all(
+        isinstance(t, dict) and t.get("ref") and isinstance(t["ref"], str) for t in entries)
+    if not readable:
+        problem("tracker", "the project was not read, or not whole: nothing proves that a ticket does not exist")
+    elif not missing and str(snapshot.get("project_id")) != str(destination["project_id"]):
+        problem("tracker", f"what was read is the project {snapshot.get('project_id')}, not {destination['project_id']}")
+        readable = False
+    tickets = {t["ref"]: t for t in entries} if readable and not missing else None
+    known = {item["tracker"]: i for i, item in items.items() if item["tracker"]}  # reference → ID
+    refs, unclear = {i: item["tracker"] or None for i, item in items.items()}, set()
+    keys = {}
+    if tickets is not None:
+        base = ":".join(["kickoff", *(quote(str(destination[k]), safe="") for k in ("product", "project_id"))])
+        keys = {i: f"{base}:{i}" for i in items}
+        matches = {}
+        for ref in sorted(tickets):
+            matches.setdefault(identity(tickets[ref]), []).append(ref)
+        for i in (n for n in items if n in batch or n in used):
+            ref, found = refs[i], matches.get(keys[i], [])
+            if ref:
+                other = identity(tickets[ref]) if ref in tickets else None
+                if ref not in tickets:
+                    problem("reference", f"{ref} is not in the tracker", i)
+                elif known[ref] != i or (other or "").startswith("kickoff:") and other != keys[i]:
+                    problem("reference", f"{ref} is the ticket of {known[ref] if known[ref] != i else other}", i)
+                else:
+                    continue
+                unclear.add(i)
+            elif len(found) > 1:
+                problem("identity", f"{', '.join(found)} have the identity of this item", i)
+                unclear.add(i)
+            elif found and found[0] in known:
+                problem("reference", f"{found[0]} has the identity of this item and is the reference of {known[found[0]]}", i)
+                unclear.add(i)
+            elif found:
+                refs[i] = found[0]
+        for i in items:
+            for ref in matches.get(keys[i], []):
+                if not isinstance(tickets[ref].get("trusted"), bool):
+                    problem("tracker", f"{ref} has the identity of this item and was read without its trusted, true or false", i)
+                    unclear.add(i)
+        unread = [ref for ref, t in tickets.items() if t.get("trusted") is not False and not t.get("key")
+                  and not isinstance(t.get("body"), str) and ref not in known]
+        if unread and not published and any(not refs[i] and i not in unclear for i in batch):
+            problem("tracker", f"nobody read whose tickets these are, without a key or a text: {', '.join(sorted(unread))}")
+        known.update({ref: i for i in items for ref in matches.get(keys[i], []) if ref not in known})
+
+    # Each ticket against what is approved now.
+    fields, parents, missing_links = {}, [], []
+    for i in batch:
+        ticket = (tickets or {}).get(refs[i]) if i not in unclear else None
+        needs = [n for n in live[i]["needs"] if n in live and n != i]
+        if ticket is None:
+            missing_links += [(i, n) for n in needs]
+            continue
+        needed = ["title", "body", *(["parent"] if nests else []), *(["blocked_by"] if links else [])]
+        unread = [k for k in needed if k not in ticket or k != "parent" and not isinstance(ticket[k], list if k == "blocked_by" else str)]
+        if unread:
+            problem("tracker", f"{refs[i]} was read without its {', '.join(unread)}", i)
+            continue
+        body, _, sent = unmark(ticket["body"])
+        said = [k for k, now, then in zip(("title", "body"), (ticket["title"], body), texts[i])
+                if plain(now) != plain(then) and not wrong]
+        intact = sent == digest(ticket["title"], body)
+        above = refs[live[i]["epic"]] if live[i]["epic"] in refs else None
+        moved = nests and ticket["parent"] != above and live[i]["epic"] not in unclear and (published or ticket["parent"] is not None)
+        kept = ([] if intact and not published else said) + (["parent"] if moved else [])
+        if kept and not published:
+            problem("edited", f"{refs[i]} has another {', '.join(kept)} and it is not what `publish` sent", i)
+        if said and intact and not published:
+            fields[i] = said
+        if nests and ticket["parent"] is None and live[i]["epic"]:
+            parents.append(i)
+        if links:
+            blockers = {known.get(ref) for ref in ticket["blocked_by"]} - {None}
+            if blockers - set(needs) or published and set(needs) - blockers:
+                kept.append("blocked_by")
+            missing_links += [(i, n) for n in needs if n not in blockers]
+        if kept:
+            plan["drift"].append({"id": i, "fields": kept})
+    if links and tickets and not published:
+        for i in batch:
+            for n in (n for n in live[i]["needs"] if n in live):
+                if refs[i] and refs[i] in ((tickets.get(refs.get(n)) or {}).get("blocked_by") or []):
+                    problem("relation", f"{refs[n]} is blocked by {refs[i]}, and {i} is what depends on {n}", i)
+        for n in (n for n in live if n in used and refs[n] in tickets):
+            if not isinstance(tickets[refs[n]].get("blocked_by"), list) and any(refs[i] in tickets and n in live[i]["needs"] for i in batch):
+                problem("tracker", f"{refs[n]} was read without its blocked_by, and what depends on it already exists", n)
+
+    # What is shown.
+    titles = {i: {plain(t).casefold() for t in (item["title"], f"{i}. {item['title']}")} for i, item in items.items()}
+    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and plain(t.get("title") or "").casefold() in titles[i])
+             for i in items}
+    strangers = {ref: claimed(t) for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
+    plan["foreign"] = [{"id": i, "ref": ref} for i in items for ref in sorted(strangers) if strangers[ref] == keys[i] or ref in alike[i]]
+    for i in (n for n in items if n in batch or n in used):
+        item, action = items[i], "update" if i in fields else "reuse" if i in used or published else "create"
+        plan["items"].append({
+            "id": i, "title": item["title"], "epic": item["epic"], "depends_on": [n for n in item["needs"] if n in live and n != i],
+            "action": action, "ref": refs[i], "fields": fields.get(i, []),
+            "same_title": [ref for ref in alike[i] if ref not in strangers]})
+        plan["counts"][action] += 1
+    if links:
+        plan["counts"]["link"] = sum(len(i["depends_on"]) for i in plan["items"] if i["id"] in batch)
+    named = set(re.findall(r"^[-*] +([ES]\d+)\b", section(text, "Changes"), re.M))
+    for i, item in items.items():
+        if item["dropped"]:
+            found = [item["tracker"]] if item["tracker"] and i in named else [] if item["tracker"] else sorted(
+                ref for ref, owner in known.items() if owner == i and i not in unclear)
+            plan["separate"] += [{"id": i, "ref": ref} for ref in found]
+
+    sent = {i: refs[i] for i in batch}
+    if published:
+        plan["status"] = "blocked" if unfinished else "unverified" if problems else "published"
+    if published or problems:
+        return plan, raw, sent
+
+    # What is left to do, epics first and relations last.
+    shown = {i["id"]: i for i in plan["items"]}
+    pending = []
+    for i in sorted(batch, key=lambda i: i[0] != "E"):
+        title, body = texts[i]
+        body += f"\n\n{keys[i]} sha256:{digest(title, body)}"
+        if not refs[i]:
+            pending.append({"op": "create", "id": i, "key": keys[i], "title": title, "body": body,
+                            "parent": live[i]["epic"] if nests else None, "state": target["state"], "labels": target.get("labels") or []})
+        elif i in fields:
+            pending.append({"op": "update", "id": i, "title": title, "body": body})
+    pending += [{"op": "parent", "id": i, "parent": live[i]["epic"]} for i in parents]
+    pending += [{"op": "link", "id": i, "blocked_by": n} for i, n in missing_links if links]
+    if not pending:
+        plan["status"] = "complete"
+        return plan, raw, sent
+
+    # An authorization covers the text of the backlog; how it is written in the ticket is the target's.
+    contents = [{**shown[i], "text": digest(*content(i, items, {}))} for i in batch]
+    if allowed and not differences(allowed, destination, target, contents):
+        plan["status"], plan["pending"] = "ready", pending
+        return plan, raw, sent
+    last, seen = name, set()
+    while not allowed and last in decisions and last not in seen:  # what the replaced approval authorized is only compared
+        seen.add(last)
+        last = next((f"D{n}" for n in check.ids("D", decisions[last][0].get("supersedes", ""))), None)
+        allowed = recorded(decisions.get(last))
+    plan["status"] = "unauthorized"
+    plan["differences"] = differences(allowed, destination, target, contents) if allowed else []
+    plan["authorization"] = authorization(name, destination, target, plan["items"], contents)
+    return plan, raw, sent
+
+
+# --- the only write
+
+def save(path, raw, refs):
+    """Add the references and `status: published` to the backlog, or raise OSError and leave it as it was."""
+    path = path.resolve()
+    lines = re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z", raw.decode("utf-8"))
+    items = parse("".join(re.sub(r"[\r\n]+\Z", "\n", line) for line in lines))
+    end = re.search(r"[\r\n]+\Z", lines[0])[0]
+    for number in range(1, len(lines)):
+        if lines[number].rstrip() == "---":
+            break
+        lines[number] = re.sub(r"^(\s*status\s*:\s*)approved\b", r"\1published", lines[number])
+    for i, ref in refs.items():
+        last = items[i]["last_line"]
+        lines[last] = lines[last] + f"Tracker: {ref}{end}" if lines[last].endswith(("\r", "\n")) else f"{lines[last]}{end}Tracker: {ref}"
+    text = "".join(lines)
+    result = text.replace("\r\n", "\n").replace("\r", "\n")
+    if check.front_matter(result).get("status") != "published" or any(parse(result)[i]["tracker"] != ref for i, ref in refs.items()):
+        raise OSError("the prepared copy does not read back as published")
+    copy = None
+    try:
+        handle, copy = tempfile.mkstemp(prefix=".backlog.", dir=path.parent)
+        with os.fdopen(handle, "wb") as file:
+            file.write(text.encode("utf-8"))
+            file.flush()
+            os.fsync(file.fileno())
+        os.chmod(copy, stat.S_IMODE(path.stat().st_mode))
+        if path.read_bytes() != raw:
+            raise OSError("the backlog changed while it was being saved")
+        os.replace(copy, path)
+        copy = None
+    finally:
+        if copy:
+            os.unlink(copy)
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description="Plan the publication of an approved backlog, and record it once done.")
+    parser.add_argument("command", choices=("plan", "finish"))
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("--target", type=Path)
+    parser.add_argument("--tracker", type=Path)
+    args = parser.parse_args(argv)
+    repo = args.repo.resolve()
+    target, tracker = (json.loads(p.read_text(encoding="utf-8")) if p else None for p in (args.target, args.tracker))
+    plan, raw, refs = make_plan(repo, target, tracker)
+    if args.command == "finish":
+        saved = False
+        if plan["status"] == "complete":
+            try:
+                save(repo / check.BACKLOG, raw, refs)
+                saved = True
+                plan = make_plan(repo, target, tracker)[0]  # what is reported is read back from the saved file
+            except OSError as error:
+                plan["status"] = "blocked"
+                plan["problems"].append({"code": "save", "id": None, "owner": None, "detail": str(error)})
+        plan["saved"] = saved
+    print(json.dumps(plan, ensure_ascii=False, indent=2))
+    return int(plan["status"] != "published" if args.command == "finish" else plan["status"] == "blocked")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

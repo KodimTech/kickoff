@@ -75,11 +75,17 @@ Needed for `BACKLOG_PUBLISHED`, `ACTIVE_DEVELOPMENT`, publishing and sync.
 
 1. Provider from `.kickoff/config.json` `tracker`; else from `AGENTS.md`,
    `CLAUDE.md` or `.shipit/config.json` (inferred, confirm before relying on
-   it); else **unconfigured**.
+   it); else **unconfigured**. A `tracker` without all the keys of
+   `knowledge-base.md § Config` can be read when it names the project, but it is
+   unconfigured for publishing: name the keys that are missing.
 2. Configured → one read-only probe through the provider's connected tool
    (MCP server or CLI such as `gh`): read the configured project.
-   - Tool absent or not authenticated → **inaccessible**: name the provider and
-     the missing tool or authorization.
+   - Tool absent → **inaccessible**: name the provider and say that no tool for it
+     is connected.
+   - Tool there, not authenticated or without permission → **inaccessible**: name
+     what has to be authorized.
+   - Tool without an operation the next step needs → say which one. For
+     publishing, `skills/publish/SKILL.md § Tool`.
    - Probe fails → **inaccessible**, with the error in one line.
    - Probe succeeds → read only what the state needs: whether published item
      references exist, and how many are started or done.

@@ -35,8 +35,11 @@ outside the repository.
 - **Scope of an authorization.** It covers exactly the action and item set
   shown. A different action, a new item or a changed item needs a new approval.
   It never carries over to a later batch.
-- **Record it.** A publication approval goes into the backlog's approval
-  decision, with the item IDs it covers.
+  What was already done of the same plan does not change what it covers.
+- **Record it.** A publication approval goes at the end of the backlog's approval
+  decision, with the destination, the actions and the item IDs it covers. `run`
+  writes it, as `skills/publish/references/plan.md § Record it` says; the backlog
+  and its digest do not change. The same text anywhere else authorizes nothing.
 - Destructive tracker actions (close, delete, move out of a cycle) are proposed
   separately from creation, and never bundled silently.
 

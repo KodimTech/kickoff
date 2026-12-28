@@ -27,7 +27,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 
 ## Scripts
 
-- Standard library only; read-only; the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
+- Standard library only; read-only, except `publish.py finish`, which writes the backlog (`skills/publish/scripts/publish.py`); the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
 
 ## Things that change together
 
