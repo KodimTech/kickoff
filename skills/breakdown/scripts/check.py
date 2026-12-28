@@ -24,14 +24,16 @@ STATUSES = ("generated", "reviewed", "approved", "published")
 BACKLOG, MVP = ".kickoff/planning/backlog.md", ".kickoff/product/mvp.md"
 PRDS = (".kickoff/product/prd.md", ".shipit/product/prd.md")
 REQUIRED = ("Epic", "Outcome", "Acceptance", "Covers", "Links")
+ITEM = r" *(?:[-*+]|\d+[.)]) +"
+# A code block: three or more ` or ~, also in the line of a list item, up to a line with only the same mark, at least as long. With another ` in
+# its line, it is code inside the text. One in the line of an item stops at the next item that opens with that mark, or many would take seconds.
+# shortcut: with more than 20 lines inside that start with its mark, it counts as never closed, or it would take seconds; raise it for a real sample.
+OPEN = rf"^(?:(?P<item>{ITEM})| *)(?P<fence>(?P<mark>[`~])(?P=mark){{2,}})(?!(?P=mark)|(?<=`)[^\n]*`)[^\n]*\n"
+INSIDE = rf"(?:(?! *(?P=fence))(?(item)(?!{ITEM}(?P=fence)))[^\n]*\n)*?"
+CLOSE = r" *(?P=fence)(?P=mark)*[ \t\r]*$"
+FENCE = re.compile(rf"{OPEN}{INSIDE}(?:(?!{CLOSE}) *(?P=fence)[^\n]*\n{INSIDE}){{0,20}}{CLOSE}", re.M)
 LABEL = re.compile(r"^(Epic|Outcome|Stories|Acceptance|Covers|Links|Out of scope|Depends on|Prerequisites"
                    r"|Planning|Open question|Tracker):", re.M)
-ITEM = r" *(?:[-*+]|\d+[.)]) +"
-# A code block: three or more ` or ~, also in the line of a list item, up to a line that starts with the same mark, at least as long.
-# With another ` in its line, it is code inside the text. One in the line of an item stops at the next item that opens with that mark:
-# without it, many that never close would take seconds.
-OPEN = rf"^(?:(?P<item>{ITEM})| *)(?P<fence>(?P<mark>[`~])(?P=mark){{2,}})(?!(?P=mark)|(?<=`)[^\n]*`)[^\n]*\n"
-FENCE = re.compile(rf"{OPEN}(?:(?(item)(?!{ITEM}(?P=fence)))[^\n]*\n)*? *(?P=fence)", re.M)
 DROPPED = re.compile(r"— dropped\b(.*)")
 DROPPED_BODY = re.compile(r"(^#{1,6} [ES]\d+\. .*— dropped\b.*\n)(?:(?!#{1,6} .).*\n?)*", re.M)
 

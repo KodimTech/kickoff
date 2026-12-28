@@ -134,9 +134,10 @@ your file tool, not with `echo` or a heredoc, and give the command that file.
 two people publishing at once may both create a ticket before either sees the
 other's. The next plan finds both and stops with `identity`. A person may also
 edit a ticket between that last read and the update. Where the last line of the text
-is the only identity (Linear, Jira, GitHub), somebody who deletes it and changes the
+is the only identity (Linear, Jira, GitHub), a line that is quoted, cut or changed makes
+the next plan ask. Only somebody who deletes its key too, `kickoff:…`, and changes the
 title before the batch is published makes the next run create that ticket again: ask
-that nobody deletes that line until then. The tickets of somebody who started the
+that nobody touches that line until then. The tickets of somebody who started the
 publication and lost the access since come in `foreign` and are created again: look at
 `foreign` before going on, and giving that person the access back before resuming
 avoids it. Do not start if another session is publishing this batch.
@@ -156,7 +157,10 @@ avoids it. Do not start if another session is publishing this batch.
    `Tracker:` and `status: published`. Never edit those by hand.
 3. `saved: true` and `published` → done. The digest in the approval is history
    from now on: never refresh it.
-4. `save` in `problems` → the backlog is as it was, unless `detail` says otherwise: that
+4. `unauthorized` → nothing was saved, and it is no failed save: what would be saved is
+   not what was authorized, as another ticket in the place of one that was shown. Show the
+   difference and go back to `run`, with `needs_approval`.
+5. `save` in `problems` → the backlog is as it was, unless `detail` says otherwise: that
    there is none, that it is not what was approved, or that a file is left beside it.
    Then tell the user where each text is. Say why it failed; the tickets are found
    again by their identity, so repeating it creates nothing. If the file was
@@ -164,7 +168,7 @@ avoids it. Do not start if another session is publishing this batch.
    `../../references/knowledge-base.md § Saving` says: when it names a temporary
    folder, read there what was different, which may be an edit of the user, and say
    what it is and where.
-5. An adopted backlog: step 1, and then `references/plan.md § Adopted backlog`.
+6. An adopted backlog: step 1, and then `references/plan.md § Adopted backlog`.
 
 `Published batches` is written by `breakdown` when the next batch starts, not
 here.
@@ -226,10 +230,10 @@ lines about tickets.
     2. `needs_input`: the destination the user has not given, which backlog is
        the one of record, which file is the good one (an original set aside), `identity`, `reference`, `edited` or `relation`, a new
        ticket that comes in `foreign`, a ticket of `same_title` that is the item, with its
-       identity in a quote (`references/plan.md § Show it`), or a story that did not say what its source
+       identity in a quote, cut or changed (`references/plan.md § Show it`), or a story that did not say what its source
        says when this session read them: a person has to say which ticket or text
        counts.
-    3. `needs_approval`: the plan is `unauthorized` and neither a line of `unchecked`
+    3. `needs_approval`: the plan, or `finish`, is `unauthorized` and neither a line of `unchecked`
        nor the account you publish with stops it, unless this call saved the destination.
     4. `blocked`: any other problem, the tool's included, and a line of `unchecked` that
        stops the batch: its owner is `breakdown`. When the account you publish with is

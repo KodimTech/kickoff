@@ -49,24 +49,24 @@ RECORDED = re.compile(r"^```json kickoff-publication\n(.*)\n```$", re.M)
 MARK = re.compile(r"^ {0,3}(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
 # A code block or span, whose text is not a link, or the target of a link.
 LINK = re.compile(rf"(?P<code>{check.FENCE.pattern}|`[^`\n]+`)|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
-# Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product.
-# ~/.name is where a program keeps its files, whoever uses it. /mnt/c, /cygdrive/c and /c are a disk of Windows seen from WSL,
-# Cygwin and Git Bash: all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from Windows,
-# and git writes it //wsl$. All of a disk of Windows is of the machine, except the folders of the system, and so is a network folder,
-# also as \\?\UNC\server. JSON writes each \ twice, and Markdown needs the first two twice.
-# B:\n stops even when it is a line break of JSON after a B: nothing tells it from a folder, and a path must not be published.
-# A network folder is also smb://, cifs://, afp:// or nfs://. /run/media and /var/home are the disks and the homes of other Linux.
-# A folder of the system that is left with .. leads to any other.
-# (?<![^\W_]) is \b without the _, which is no part of a word here: _C:\x_ is a path in italics. Its last _ is no name of a file.
-# A run of bars is only tried from its first one, or a long one would take seconds.
+# Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product. ~/.name is where a program
+# keeps its files, whoever uses it. ~\, or the variable of the home or of OneDrive as a terminal, a Makefile or CMake writes it, is ~; the ~ of ~~~\n
+# or \~\~ is a mark. /run/media and /var/home are of other Linux. /mnt/c, /cygdrive/c and /c are a disk of Windows seen from WSL, Cygwin and Git Bash:
+# all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from Windows, and git writes it //wsl$. All of a
+# disk of Windows, also %HOMEDRIVE%, is of the machine, except the folders of the system, whose name may have spaces: left with .. in the same path,
+# they lead to any other. So is \Users\, but not in App\Users\, and a network folder, also as \\?\UNC\server, smb://, cifs://, afp:// or nfs://. JSON
+# writes each \ twice, and Markdown the first two. B:\n stops even as a line break of JSON: nothing tells it from a folder. (?<![^\W_]) is \b without
+# the _, which is no part of a word here: _C:\x_ is a path in italics. A run of bars is only tried from its first one, or it would take seconds.
 PRIVATE = re.compile(r"(?i:(?<![^\W_])(?:file://\S*|(?:smb|cifs|afp|nfs)://\S+|(?!https?:)[a-z][\w+.-]{0,30}://file/\S*)"
                      r"|(?:(?<!\\)\\+|(?<![:/])(?<![^\W_])/+)wsl(?:\$|\.localhost)[\\/]+\S+)"
-                     r"|(?<![^\W_])[a-zA-Z]:(?:\\|(?<![^\W_]/[a-zA-Z]:)/)[\\/]*"
-                     r"(?!(?i:Program Files|ProgramData|Windows)(?![\w-]|\.\w|\S{0,200}[\\/]\.\.[\\/]))[^\s\\/:*?\"<>|]\S*"
+                     r"|(?:(?<![^\W_])[a-zA-Z]:(?:\\|(?<![^\W_]/[a-zA-Z]:)/)|(?i:%(?:SystemDrive|HOMEDRIVE)%|\$\{?env:(?:SystemDrive|HOMEDRIVE)[)}]{0,2})[\"']?[\\/])[\\/]*"
+                     r"(?!(?i:Program Files|ProgramData|Windows)(?![\w-]|\.\w|[^\n`:*?\"<>|]{0,200}(?<!\.\.)[\\/]\.\.[\\/]))[^\s\\/:*?\"<>|]\S*"
                      r"|(?<!\\)(?<![^\W_])(?P<bar>\\{1,2})(?P=bar)(?:[?.]\\{1,2}(?i:UNC)\\{1,2})?\w[\w.@-]*(?:(?P=bar)|[\\/])[^\s\\/:*?\"<>|]\S*"
-                     r"|(?<![./-])(?<![^\W_])(?:(?:(?<!:)/)?/(?i:[a-z]/Users)/"
-                     r"|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root|private/var|var/folders|run/media|var/home)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))"
-                     r"(?!__?[^\w\s/]*(?:\s|$))\S+")
+                     r"|(?<![./-])(?<![^\W_])(?:(?<!\\)\\{1,2}Users[\\/]|(?:(?<!:)/)?/(?i:[a-z]/Users)/|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root"
+                     r"|private/var|var/folders|run/media|var/home)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))(?!__?[^\w\s/]*(?:\s|$))\S+"
+                     r"|(?:(?<![^\W_])(?<!~)~(?=\\+(?:\w|\.\.))|(?<![./-])(?<![^\W_])/home/\$[({]?(?:USER(?:NAME)?|LOGNAME|whoami)(?!\w)[)}]?"
+                     r"|(?i:%(?:HOME|USERPROFILE|HOMEPATH|OneDrive(?:Consumer|Commercial)?)%|\$(?P<open>[({]\$?\{?|env\{)?(?:env:)?(?:HOME|USERPROFILE|HOMEPATH"
+                     r"|OneDrive(?:Consumer|Commercial)?)(?!\w)(?(open)[^)}\s]{0,40}[)}]{1,2})))[\"']?[\\/]+(?![\\/]|\.\w|__?[^\w\s/]*(?:\s|$))\S+")
 # The base of a link, without a user or a query: either one can carry a credential.
 BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
 SECTIONS = ("Changes", "Published batches", "Review findings")
@@ -203,11 +203,13 @@ def plain(text):
     """`text` without the differences of blank space a tracker may introduce. Inside a code block, line breaks and spaces are the sample."""
     text, parts, end = text.replace("\r\n", "\n").replace("\r", "\n"), [], 0
     for block in check.FENCE.finditer(text):
-        first, *code, last = block[0].split("\n")
+        # Nor does a tracker have to give back the marks around a sample: its language and what is before it are of the text.
+        first, *code, _ = block[0].split("\n")
+        before, _, language = first.partition(block["fence"])
         # The list a sample is in may indent its fences and its code by a different amount.
         # Blank lines are of the sample too, except at its edges.
         code = textwrap.dedent("\n".join(line.rstrip() for line in code).strip("\n"))
-        parts += [" ".join(text[end:block.start()].split()), " ".join(first.split()), code, last.strip()]
+        parts += [" ".join(text[end:block.start()].split()), " ".join(f"{before} ```{language.strip()}".split()), code, "```"]
         end = block.end()
     return "\n".join(filter(None, [*parts, " ".join(text[end:].split())]))
 
@@ -238,6 +240,11 @@ def claimed(ticket):
 def identity(ticket):
     """What a ticket says it is, unless who created it cannot write in the project: anybody can compute that line."""
     return None if ticket.get("trusted") is False else claimed(ticket)
+
+
+def mentions(ticket, key):
+    """Whether the text of a ticket has the key of an item, and not that of another one that starts the same, wherever it is."""
+    return bool(re.search(rf"{re.escape(key)}(?!\d)", ticket.get("body") or ""))
 
 
 # --- what lets a batch be published
@@ -294,7 +301,11 @@ def eligibility(repo, text, items, decisions, problem):
             kept = kept[:item["span"][0]] + kept[item["span"][1]:]
     for error in dict.fromkeys(check.link_errors(repo / check.BACKLOG, kept)):
         problem("coverage", error, owner="breakdown")
+    history = {i for _, ids in retained(text) for i in ids}
     for i, item in items.items():
+        if item["tracker"] and i not in history:
+            problem("coverage", f"{i} has `Tracker: {item['tracker']}` and no line of `Published batches` names it: it may be of a sample, or that line is missing or incomplete",
+                    i, "breakdown")
         if item["tracker"] or item["dropped"]:
             # It can be history, or a condition of the story that follows.
             unchecked += [f"the text after `Tracker:` in {i} goes in no ticket of the batch"] if item["after"] else []
@@ -364,7 +375,7 @@ def differences(old, destination, target, batch):
             elif not i["ref"]:
                 new = [ref for ref in i["same_title"] if ref not in was.get("same_title", [])]
                 if new:
-                    why.append(f"{', '.join(new)} has the same title, or the identity of this item in a quote")
+                    why.append(f"{', '.join(new)} has the same title, or the identity of this item in a quote or in a line that changed")
         if why:
             lines.append(f"{i['id']}: {'; '.join(why)}")
     current = {i["id"] for i in batch}
@@ -387,7 +398,7 @@ def authorization(decision, destination, target, shown, batch):
         if i["depends_on"]:
             line += f" — blocked by {', '.join(i['depends_on'])}"
         if i["same_title"] and not i["ref"]:
-            line += f" — another ticket has the same title, or its identity in a quote: {', '.join(i['same_title'])}"
+            line += f" — another ticket has the same title, or its identity in a quote or in a line that changed: {', '.join(i['same_title'])}"
         lines.append(line)
     data = {"destination": destination, "target": target,
             "items": {i["id"]: {k: i[k] for k in ("action", "ref", "text", "same_title")} for i in batch}}
@@ -489,7 +500,9 @@ def make_plan(repo, given, snapshot):
         keys = {i: f"{base}:{i}" for i in items}
         matches = {}
         for ref in sorted(tickets):
-            matches.setdefault(identity(tickets[ref]), []).append(ref)
+            # Reading the samples of a long text takes long: only of the ones that name this project.
+            if tickets[ref].get("key") or f"{base}:" in (tickets[ref].get("body") or ""):
+                matches.setdefault(identity(tickets[ref]), []).append(ref)
         for i in (n for n in items if n in batch or n in used):
             ref, found = refs[i], matches.get(keys[i], [])
             if ref:
@@ -524,6 +537,13 @@ def make_plan(repo, given, snapshot):
             problem("tracker", f"nobody read whose tickets these are, without a key or a text: {', '.join(sorted(unread))}")
         known.update({ref: i for i in items for ref in matches.get(keys[i], []) if ref not in known})
 
+    titles = {i: {plain(t).casefold() for t in (item["title"], f"{i}. {item['title']}")} for i, item in items.items()}
+    # A ticket whose identity line became a quote, or was changed, may still be the item: it is asked, not created again in silence.
+    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and (
+                 plain(t.get("title") or "").casefold() in titles[i] or i in keys and mentions(t, keys[i])))
+             for i in items}
+    strangers = {ref: t.get("key") for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
+
     # Each ticket against what is approved now.
     fields, parents, missing_links = {}, [], []
     for i in batch:
@@ -543,6 +563,9 @@ def make_plan(repo, given, snapshot):
         intact = sent == digest(ticket["title"], body)
         above = refs[live[i]["epic"]] if live[i]["epic"] in refs else None
         moved = nests and ticket["parent"] != above and live[i]["epic"] not in unclear and (published or ticket["parent"] is not None)
+        if moved and not published and above is None and ticket["parent"] in alike.get(live[i]["epic"], []) and ticket["parent"] not in strangers:
+            problem("edited", f"{i} is in {ticket['parent']}, which has the title of this item, or its identity in a quote or in a line that changed", live[i]["epic"])
+            moved = False
         kept = ([] if intact and not published else said) + (["parent"] if moved else [])
         if kept and not published:
             problem("edited", f"{refs[i]} has another {', '.join(kept)} and it is not what `publish` sent", i)
@@ -559,7 +582,7 @@ def make_plan(repo, given, snapshot):
             plan["drift"].append({"id": i, "fields": kept})
     if links and tickets and not published:
         unread = set()
-        for i in (i for i in batch if refs[i]):
+        for i in batch:
             for n in (n for n in live[i]["needs"] if n in live and n != i):
                 chains, seen = [[refs[n] or n]], set()  # an item without a ticket goes by its ID
                 for chain in chains:  # it grows while it is read
@@ -570,23 +593,23 @@ def make_plan(repo, given, snapshot):
                     if last in seen:
                         continue
                     seen.add(last)
+                    if last not in tickets and last not in items:
+                        # What is linked already closes no new cycle, and a reference that leads nowhere is said above.
+                        if (i, n) in missing_links and last not in unread and known.get(last) not in unclear:
+                            unread.add(last)
+                            problem("tracker", f"{last} was not read, and it is in the chain that blocks {i}", known.get(last))
+                        continue
                     item, ticket = known.get(last, last), tickets.get(last, {"blocked_by": []})
                     waits = ticket.get("blocked_by")
                     if not isinstance(waits, list):
                         waits = []
-                        if item not in batch and last not in unread:  # one of the batch is said above
+                        if refs[i] and item not in batch and last not in unread:  # one of the batch is said above
                             unread.add(last)
                             problem("tracker", f"{last} was read without its blocked_by, and what depends on it already exists", known.get(last))
                     approved = [refs[m] or m for m in live[item]["needs"] if m in live and m != item] if item in batch else []
                     chains += [[*chain, ref] for ref in (*waits, *approved)]
 
     # What is shown.
-    titles = {i: {plain(t).casefold() for t in (item["title"], f"{i}. {item['title']}")} for i, item in items.items()}
-    # A ticket whose identity line became a quote may still be the item: it is asked, not created again in silence.
-    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and (
-                 plain(t.get("title") or "").casefold() in titles[i] or i in keys and f"{keys[i]} sha256:" in (t.get("body") or "")))
-             for i in items}
-    strangers = {ref: t.get("key") for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
     plan["foreign"] = [{"id": i, "ref": ref} for i in items for ref in sorted(strangers) if strangers[ref] == keys[i] or ref in alike[i]]
     for i in (n for n in items if n in batch or n in used):
         item, action = items[i], "update" if i in fields else "reuse" if i in used or published else "create"
@@ -603,6 +626,9 @@ def make_plan(repo, given, snapshot):
             found = [item["tracker"]] if item["tracker"] and i in named else [] if item["tracker"] else sorted(
                 ref for ref, owner in known.items() if owner == i and i not in unclear)
             plan["separate"] += [{"id": i, "ref": ref} for ref in found]
+            if not found and not item["tracker"]:  # it may be of somebody else: it is not proposed for closing
+                plan["unchecked"] += [f"{ref} has the identity of {i}, which is dropped, in a quote or in a line that changed: it may be its ticket"
+                                      for ref in alike[i] if ref not in strangers and mentions(tickets[ref], keys[i])]
 
     sent = {i: refs[i] for i in batch}
     if published:
@@ -623,14 +649,12 @@ def make_plan(repo, given, snapshot):
             pending.append({"op": "update", "id": i, "title": title, "body": body})
     pending += [{"op": "parent", "id": i, "parent": live[i]["epic"]} for i in parents]
     pending += [{"op": "link", "id": i, "blocked_by": n} for i, n in missing_links if links]
-    if not pending:
-        plan["status"] = "complete"
-        return plan, raw, sent
 
     # An authorization covers the text of the backlog; how it is written in the ticket is the target's.
     contents = [{**shown[i], "text": digest(*content(i, items, {}))} for i in batch]
-    if allowed and not differences(allowed, destination, target, contents):
-        plan["status"], plan["pending"] = "ready", pending
+    # Also when nothing is left to write: the reference that is saved is the one that was authorized.
+    if not differences(allowed, destination, target, contents) if allowed else not pending:
+        plan["status"], plan["pending"] = "ready" if pending else "complete", pending
         return plan, raw, sent
     last, seen = name, set()
     while not allowed and last in decisions and last not in seen:  # what the replaced approval authorized is only compared

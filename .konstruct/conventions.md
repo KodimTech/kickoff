@@ -28,6 +28,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 
 - Standard library only; read-only, except `publish.py finish`, which writes the backlog (`skills/publish/scripts/publish.py`); the docstring gives usage, output and exit code: `skills/discovery/scripts/check.py:2`, `evals/audit.py:2`.
 - What is inside a code block is a sample, never a heading, field, link or marker: a script that looks for one of those in Markdown skips the blocks with `FENCE` (`skills/breakdown/scripts/check.py:34`), never with a pattern of its own: `skills/publish/scripts/publish.py:79`.
+- What a script was not given (a ticket nobody read, a field left out) is unknown, never "there is none": it says what is missing, and stops when a write depends on it: `skills/publish/scripts/publish.py:490`, `skills/publish/scripts/publish.py:600`.
 
 ## Things that change together
 
@@ -35,6 +36,7 @@ Exemplar: `references/decision-boundaries.md:1`.
 - Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:75`, `README.md:158`) and `tests/test_direct_launch.py:37`.
 - Behaviour of a skill: its scenarios in `evals/<skill>-scenarios.md`. See [testing](testing.md).
 - What a shared rule holds or lets through (a conflict, a stale approval, an open question): every skill with a gate on that state, also one that does not cite the rule yet, and the rules of `run`. Search by the state, not by the citation: an accepted conflict is in `skills/breakdown/SKILL.md:109`, `skills/mvp/SKILL.md:80` and `skills/run/references/routing.md:97`.
+- What counts as the same text of a ticket (`plain`, `skills/publish/scripts/publish.py:202`): what each tracker guide says about how the text comes back, and a test with the text as that tracker returns it: `skills/publish/references/trackers/plane.md:32`, `skills/publish/references/trackers/linear.md:21`.
 
 ## Git
 

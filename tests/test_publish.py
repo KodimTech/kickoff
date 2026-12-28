@@ -1421,11 +1421,95 @@ class TicketTextTest(PublishCase):
     def test_a_long_line_of_disks_does_not_hold_the_plan(self):
         for text in (r"D:\nA-" * 8_000, r"\\nas " * 8_000, r"\\nas\a b" * 5_000, r"D:\n" * 10_000, "\\\\" + "nas@" * 10_000,
                      r"\\?\UNC" * 5_000, r"\\\\?\UNC\n" * 5_000, r"C:\Windows\a" * 4_000, r"C:\Windows" + r"\.." * 10_000, "smb:/" * 10_000, "_" * 40_000,
-                     "_/" * 20_000):
+                     "_/" * 20_000, "$HOME" * 12_000, "$HOME/" * 10_000, "$HOME" + "/" * 40_000, "%USERPROFILE%\\." * 4_000,
+                     r"C:\Windows\a b" * 4_000, r"C:\Windows " + r"\.. " * 10_000, r"C:\Windows" + r"\..\.." * 8_000,
+                     "~\\" * 30_000, "~" * 60_000, "~" + "\\" * 60_000, "~\\.a" * 15_000, "$home\"/" * 8_000, "${env:HOME" * 6_000, "%HOMEPATH%'\\." * 5_000,
+                     "$(HOME" * 10_000, "$(HOME)" * 9_000, "${HOME:-" * 8_000, "${HOME:-" + "x" * 60_000, "$($env:" * 9_000, "/home/$USER" * 6_000, "%OneDrive%\\." * 6_000,
+                     "\\Users" * 10_000, "\\Users\\_ " * 7_000, "%HOMEDRIVE%" + "\\" * 60_000, r"%SystemDrive%\Windows\a b" * 2_500):
             with self.subTest(text[:12]):
                 start = time.process_time()
                 self.publish.private(text)
                 self.assertLess(time.process_time() - start, 0.5, "the filter of paths takes too long")
+
+    def test_the_home_as_a_terminal_writes_it_is_of_the_machine(self):
+        for path in ("$HOME/clientes/ana", "${HOME}/clientes/ana", r"%USERPROFILE%\clientes\ana", r"$env:USERPROFILE\clientes\ana", "$HOME/ana.md",
+                     r"%userprofile%\clientes\ana", r"$Env:UserProfile\clientes\ana", "%USERPROFILE%/clientes/ana", "$HOME/../ana/notas.md",
+                     # As JSON writes it, in code and in italics.
+                     r"%USERPROFILE%\\clientes\\ana", r"$env:USERPROFILE\\clientes\\ana", r"$HOME\/clientes\/ana", "`$HOME/clientes/ana`",
+                     "_$HOME/clientes/ana_", r"__%USERPROFILE%\clientes\ana__"):
+            self.assertPrivate(path)
+        # What a program keeps there names nobody, and neither does the name of the folder alone.
+        for route in ("$HOME/.acme/config.toml", "${HOME}/.acme", r"%USERPROFILE%\.acme\config.toml", r"%USERPROFILE%\\.acme\\config.toml",
+                      r"$env:USERPROFILE\.acme", "_$HOME/.acme/config.toml_", "$HOME", "`${HOME}`", "%USERPROFILE%", "_$HOME/_", "$HOMEPAGE/fotos",
+                      "$HOMEBREW_PREFIX/bin", "https://acme.test/home/fotos"):
+            self.assertPublished(route)
+
+    def test_the_home_as_powershell_writes_it_is_of_the_machine(self):
+        for path in (r"~\clientes\ana\notas.md", r"~\\clientes\\ana", r"~\ana.md", r"~\..\ana\notas.md", r"`~\clientes\ana`", r"(~\clientes\ana)",
+                     r"_~\clientes\ana_", r"__~\clientes\ana__",
+                     r"$home\clientes\ana", "$Home/clientes/ana", "${home}/clientes/ana", r"$HOME\clientes\ana",
+                     r"${env:USERPROFILE}\clientes\ana", r"${Env:UserProfile}\\clientes\\ana", "${env:HOME}/clientes/ana", "$env:HOME/clientes/ana",
+                     r"%HOMEPATH%\clientes\ana", r"%homepath%\clientes\ana", r"%HOMEDRIVE%%HOMEPATH%\clientes\ana", r"$env:HOMEPATH\clientes\ana",
+                     r"${env:HOMEPATH}\clientes\ana", r"_${env:USERPROFILE}\clientes\ana_"):
+            self.assertPrivate(path)
+        # What a program keeps there names nobody, and these are a crossed-out word, a reference of LaTeX and a break of JSON after the end of a sample.
+        for route in (r"~\.acme\config.toml", r"~\\.acme\\config.toml", r"_~\.acme\config.toml_", r"$home\.acme", r"${env:USERPROFILE}\.acme\config.toml",
+                      r"%HOMEPATH%\.acme", "$env:HOME/.acme/config.toml", "$home", "`%HOMEPATH%`", "$homepage/fotos", "$env:HOMEBREW_PREFIX/bin",
+                      r"\~\~tachado\~\~", r"Figura~\ref{x}", r"~~~\nuno"):
+            self.assertPublished(route)
+
+    def test_the_home_between_quotes_is_of_the_machine(self):
+        for path in ('"$HOME"/clientes/ana', '"${HOME}"/clientes/ana', "'$HOME'/clientes/ana", r'"%USERPROFILE%"\clientes\ana', r'"$env:USERPROFILE"\clientes\ana',
+                     r'"%HOMEPATH%"\clientes\ana', '`"$HOME"/clientes/ana`'):
+            self.assertPrivate(path)
+        for route in ('"$HOME"/.acme/config.toml', '"${HOME}"/.acme', r'"%USERPROFILE%"\.acme', '"$HOME"', '"$HOME" y "/fotos"'):
+            self.assertPublished(route)
+
+    def test_the_home_of_windows_without_its_disk_is_of_the_machine(self):
+        for path in (r"\Users\ana\Clientes\acme", r"`cd \Users\ana\notas.md`", r"_\Users\ana\notas.md_", r"\\Users\\ana\\Clientes\\acme",
+                     r"%SystemDrive%\Users\ana\notas.md", r"%HOMEDRIVE%\Users\ana\notas.md", r"%SystemDrive%\\Users\\ana\\notas.md",
+                     r"$env:SystemDrive\Users\ana\notas.md"):
+            self.assertPrivate(path)
+        # A folder of the product, also as JSON writes it, and a route.
+        for route in (r"App\Users\Index.cshtml", r"App\\Users\\Index.cshtml", r"src\Users\x", r"..\Users\x", r"..\\Users\\x", r"\users\42", "/users/42", r"`\Users`"):
+            self.assertPublished(route)
+
+    def test_a_disk_behind_a_variable_stops_as_its_letter_does(self):
+        for path in (r"%HOMEDRIVE%\clientes\ana", r"%homedrive%\clientes\ana", r"%HOMEDRIVE%\\clientes\\ana", r"%SystemDrive%\clientes\ana",
+                     r"$env:HOMEDRIVE\clientes\ana", r"${env:SystemDrive}\clientes\ana", r"%SystemDrive%\Windows\..\clientes\ana"):
+            self.assertPrivate(path)
+        # The folders of the system are let through, as in C:, and the one of the programs names nobody.
+        for route in (r"%HOMEDRIVE%\Windows\System32\cmd.exe", r"%SystemDrive%\Program Files\Acme\app.exe", r"%SystemDrive%\ProgramData\Acme", "`%SystemDrive%`",
+                      r"%APPDATA%\Acme\config.toml"):
+            self.assertPublished(route)
+
+    def test_the_home_in_any_expression_is_of_the_machine(self):
+        for path in (# The folder where Windows often keeps the documents.
+                     r"%OneDrive%\Clientes\acme\notas.md", r"%onedrive%\\clientes\\ana", r"$env:OneDrive\clientes\ana", r"${env:OneDrive}\clientes\ana",
+                     r"%OneDriveCommercial%\clientes\ana", r'"%OneDrive%"\clientes\ana', r"_%OneDrive%\clientes\ana_",
+                     # In a Makefile, in a project of Visual Studio, inside a text of PowerShell, and in CMake.
+                     "$(HOME)/clientes/ana", r"$(HOME)\/clientes\/ana", '"$(HOME)"/clientes/ana', "_$(HOME)/clientes/ana_", r"$(UserProfile)\clientes\ana",
+                     r"$($env:USERPROFILE)\clientes\ana", "$($env:HOME)/clientes/ana", "$($HOME)/clientes/ana", r"$($env:OneDrive)\clientes\ana", "$ENV{HOME}/clientes/ana",
+                     # With a value for when it is missing, and in the shell of git in Windows.
+                     "${HOME:-x}/clientes/ana", "${HOME:-/root}/clientes/ana", "${HOME-x}/clientes/ana", "${HOME:?}/clientes/ana", "${USERPROFILE}/clientes/ana", r"%HOME%\clientes\ana",
+                     # The user is the one behind a variable.
+                     "/home/$USER/clientes/ana", "/home/${USER}/clientes/ana", "/home/$(USER)/clientes/ana", "/home/$(whoami)/clientes/ana", "/home/$LOGNAME/notas.md",
+                     r"\/home\/$USER\/clientes\/ana", "`/home/$USER/clientes/ana`"):
+            self.assertPrivate(path)
+        # What a program keeps there, the name of the folder alone, another variable and a route of the product.
+        for route in ("$(HOME)/.acme/config.toml", r"$($env:USERPROFILE)\.acme\config.toml", "${HOME:-x}/.acme/config.toml", r"%OneDrive%\.acme", "/home/$USER/.acme/config.toml",
+                      "$(HOME)", "`${HOME:-x}`", "%OneDrive%", "/home/$USER", "$HOMEBREW/x", "${HOMEBREW_PREFIX}/bin", "$(HOMEPAGE)/fotos", "/home/${userId}/perfil", "/home/$user/perfil",
+                      "https://acme.test/home/$USER/fotos"):
+            self.assertPublished(route)
+
+    def test_a_folder_of_the_system_with_spaces_that_is_left_is_of_the_machine(self):
+        for path in (r"C:\Program Files\Acme App\..\..\Users\ana", r"C:\\Program Files\\Acme App\\..\\..\\Users\\ana",
+                     "C:/Program Files/Acme App/../../Users/ana", r"C:\Program Files (x86)\Acme App\bin\..\..\..\clientes\ana",
+                     r"C:\ProgramData\Acme App\..\..\Users\ana"):
+            self.assertPrivate(path)
+        # What follows in the same line is another path.
+        for route in (r"C:\Program Files\Acme App\app.exe", r"C:\Program Files\Acme App\app.exe y ../../docs/a.md", r"`C:\Windows` y `docs/../a.md`"):
+            self.assertPublished(route)
 
 
 class ConfigurationTest(PublishCase):
@@ -1724,6 +1808,40 @@ class ReapprovedTextTest(PublishCase):
         self.assertEqual(self.finish(tracker)["status"], "published")
         self.assertEqual(tracker.item(ticket_s1["ref"]), ticket_s1)
 
+    def test_another_ticket_is_not_saved_in_the_place_of_the_one_that_was_authorized(self):
+        # Everything is in the tracker, so nothing is left to write in it, and only the reference to save is another one.
+        for batch, attempt, change, item in (("mvp", 5, TIME, "S2"), ("feature", 1, SKIP, "S4"), ("mvp", 5, TIME, "E1")):
+            with self.subTest(batch, item=item):
+                tracker = self.partial(attempt, batch)
+                self.reapprove(change)
+                self.authorize(tracker)
+                self.execute(tracker)
+                self.assertEqual(self.plan(tracker)["status"], "complete")
+                found = tracker.titled(item)
+                shown, found["ref"] = found["ref"], "STORE-99"
+                for other in tracker.items:  # what pointed to it points to the copy
+                    other["parent"] = "STORE-99" if other["parent"] == shown else other["parent"]
+                    other["blocked_by"] = ["STORE-99" if ref == shown else ref for ref in other["blocked_by"]]
+                files, items = self.files(), json.dumps(tracker.items)
+                plan, result = self.plan(tracker), self.finish(tracker)
+                self.assertEqual((plan["status"], [d.split(":")[0] for d in plan["differences"]]), ("unauthorized", [item]))
+                for ref in (shown, "STORE-99"):
+                    self.assertIn(ref, plan["differences"][0])
+                self.assertEqual((result["status"], result["saved"], self.files(), json.dumps(tracker.items)), ("unauthorized", False, files, items))
+                # With its own yes there is nothing to write in the tracker, and it is saved.
+                self.record(plan)
+                self.assertEqual(self.plan(tracker)["status"], "complete")
+                self.assertEqual((self.finish(tracker)["status"], json.dumps(tracker.items)), ("published", items))
+                self.assertIn("\nTracker: STORE-99\n", self.backlog.read_text(encoding="utf-8"))
+
+    def test_another_target_is_not_saved_without_its_own_yes(self):
+        tracker = self.partial(7)
+        before = self.files()
+        result = self.finish(tracker, {**TARGET, "state": "Triage"})
+        self.assertEqual((result["status"], result["saved"], [d.split(":")[0] for d in result["differences"]]), ("unauthorized", False, ["target"]))
+        self.assertEqual(self.files(), before)
+        self.assertEqual(self.finish(tracker, None)["status"], "published")
+
 
 class EditedTicketTest(PublishCase):
     """A ticket of the pending batch that a person edited before the batch was published."""
@@ -1829,6 +1947,47 @@ class EditedTicketTest(PublishCase):
                 del item[field]
                 self.assertBlocked(self.plan(tracker), ("tracker", "S2", None))
 
+    # (what is sent, what comes back from a tracker that does not keep the marks of a sample)
+    MARKS = (("  ~~~\n  if a:\n      uno\n  ~~~\n", "  ```\n  if a:\n      uno\n  ```\n"),
+             ("  ~~~ md\n  if a:\n      uno\n  ~~~\n", "  ```md\n  if a:\n      uno\n  ```\n"),
+             ("  ```md\n  if a:\n      uno\n  ```\n", "  ~~~md\n  if a:\n      uno\n  ~~~\n"),
+             ("  ~~~~\n  ~~~\n  if a:\n      uno\n  ~~~\n  ~~~~\n", "  ``````\n  ~~~\n  if a:\n      uno\n  ~~~\n  ``````\n"),
+             ("  ````\n  ```js\n  if a:\n      uno\n  ```\n  ````\n", "  ~~~\n  ```js\n  if a:\n      uno\n  ```\n  ~~~\n"),
+             ("  - ~~~\n    if a:\n        uno\n    ~~~\n", "  - ```\n    if a:\n        uno\n    ```\n"),
+             ("  ```\n  if a:\n      uno\n  `````\n", "  ~~~\n  if a:\n      uno\n  ~~~\n"))
+
+    def test_the_marks_of_a_sample_are_not_its_text(self):
+        for item, text, after, docs, tracker in SampleTest.CASES:
+            for sample, back in self.MARKS:
+                with self.subTest(item, sample=sample):
+                    self.product(swap(text, (after, after + sample)), **docs)
+                    found = tracker()
+                    self.authorize(found)
+                    self.execute(found)
+                    ours = found.titled(item)
+                    sent = ours["body"]
+                    ours["body"] = swap(sent, (sample, back))
+                    plan = self.plan(found)
+                    self.assertEqual((plan["status"], plan["problems"], plan["drift"]), ("complete", [], []))
+                    # It is still what was sent when the batch is approved again with another text.
+                    if sample is self.MARKS[0][0]:
+                        approved = self.files()
+                        self.reapprove((after, after + "  Nuevo.\n"))
+                        self.assertEqual([i["id"] for i in self.plan(found)["items"] if i["action"] == "update"], [item])
+                        for name in approved:
+                            (self.repo / name).write_bytes(approved[name])
+                        self.decision = self.d7
+                    # The words, the indentation and the language are of the sample, whatever its marks.
+                    first = back.split("\n")[0]
+                    for case, edit in (("a word", ("uno", "dos")), ("the indentation", ("    uno", "uno")),
+                                       ("the language", (first + "\n", first.replace("md", "") + "python\n")),
+                                       *([("its bullet", ("  - ", "    "))] if "- " in first else [])):
+                        ours["body"] = swap(sent, (sample, swap(back, edit)))
+                        self.assertEqual((case, self.plan(found)["status"], self.problems(self.plan(found))), (case, "blocked", [("edited", item, None)]))
+                    ours["body"] = swap(sent, (sample, back))
+                    self.assertEqual(self.finish(found)["status"], "published")
+                    self.assertEqual(self.plan(found)["drift"], [])
+
 
 class TextIsDataTest(PublishCase):
     def test_an_authorization_counts_only_in_the_approval_of_the_batch(self):
@@ -1888,7 +2047,11 @@ class SampleTest(PublishCase):
     FENCES = (("~~~", f"  ~~~md\n{INSIDE}  ~~~\n"), ("```` with ``` inside", f"  ````md\n  ```\n{INSIDE}  ```\n  ````\n"),
               ("~~~~ with ~~~ inside", f"  ~~~~\n  ~~~\n{INSIDE}  ~~~\n  ~~~~\n"), ("~~~ with one ``` inside", f"  ~~~\n  ```\n{INSIDE}  ~~~\n"),
               ("~~~ in the line of a bullet", f"  - ~~~md\n{INSIDE}    ~~~\n"), ("``` in the line of a bullet", f"  * ```\n{INSIDE}    ```\n"),
-              ("in the line of a number", f"  1. ~~~\n{INSIDE}     ~~~\n"), ("closed by a longer one", f"  ```\n{INSIDE}  ``````\n"))
+              ("in the line of a number", f"  1. ~~~\n{INSIDE}     ~~~\n"), ("closed by a longer one", f"  ```\n{INSIDE}  ``````\n"),
+              # A line with its mark and something else is not its end.
+              ("~~~ with ~~~example inside", f"  ~~~md\n  ~~~example\n{INSIDE}  ~~~\n"), ("``` with ```example inside", f"  ```md\n  ```example\n{INSIDE}  ```\n"),
+              ("with several of them", f"  ~~~\n  ~~~ uno\n  ~~~~dos ~~~\n{INSIDE}  ~~~ fin\n  ~~~\n"), ("with spaces after its end", f"  ~~~\n{INSIDE}  ~~~  \n"),
+              ("in the line of a bullet, with ~~~example inside", f"  - ~~~\n    ~~~example\n{INSIDE}    ~~~\n"))
 
     def test_it_changes_neither_the_batch_nor_its_problems(self):
         s2, s4, e1 = "se envía y muestra su número.\n", "no se prepara esa semana.\n", "Outcome: el cliente pide sin llamar.\n"
@@ -1991,13 +2154,110 @@ class SampleTest(PublishCase):
             self.assertEqual((plan["status"], plan["problems"]), ("published", []))
 
     def test_many_that_never_close_do_not_hold_the_plan(self):
-        for case, text in (("with a language", "```js\n" * 10_000), ("in the line of a bullet", "- ```js\n" * 10_000), ("each one shorter", "".join("~" * n + "\n" for n in range(340, 2, -1)))):
+        for case, text in (("with a language", "```js\n" * 10_000), ("in the line of a bullet", "- ```js\n" * 10_000), ("each one shorter", "".join("~" * n + "\n" for n in range(340, 2, -1))),
+                           ("with a word after ~~~", "~~~a\n" * 12_000), ("with one inside", "~~~\n~~~a\n" * 6_000), ("in bullets, with one inside", "- ~~~\n  ~~~a\n" * 5_000)):
             with self.subTest(case):
                 start = time.process_time()
                 self.publish.blank(text)
                 self.publish.plain(text)
                 self.publish.private(text)
                 self.assertLess(time.process_time() - start, 3, "looking for the end of each sample takes too long")
+
+    # Each one with the only line of a sample that could take its item out of the batch.
+    TICKET = "Tracker: STORE-99\n"
+    HIDDEN = (*CASES, ("S3", MVP_BATCH, "no se envía e informa el motivo.\n", {}, FakeTracker))
+
+    def test_the_ticket_of_a_sample_is_not_the_one_of_its_item(self):
+        for item, batch, after, docs, tracker in self.HIDDEN:
+            for mark in ("~~~", "```"):
+                with self.subTest(item, mark=mark):
+                    self.product(swap(batch, (after, f"{after}  {mark}md\n  {mark}example\n{self.TICKET}  {mark}\n")), **docs)
+                    found, plan = tracker(), self.plan(tracker())
+                    self.assertEqual((plan["status"], plan["problems"]), ("unauthorized", []), "the item is taken as published")
+                    self.assertIn((item, "create", None), [(i["id"], i["action"], i["ref"]) for i in plan["items"]])
+                    self.record(plan)
+                    self.execute(found)
+                    self.assertEqual(self.finish(found)["status"], "published")
+                    self.assertIn(f"\nTracker: {found.titled(item)['ref']}\n", self.backlog.read_text(encoding="utf-8"))
+
+    def test_the_ticket_after_a_sample_that_never_closes_does_not_publish_its_item(self):
+        # Nobody can tell whether it is of the sample, and an item that `Published batches` does not have was not published.
+        for item, batch, after, docs, tracker in self.HIDDEN:
+            for sample in (f"  ~~~\n{self.TICKET}", f"  ~~~md\n{self.TICKET}  ~~~ fin\n", f"  - ```\n{self.TICKET}", f"  ````\n{self.TICKET}  ```\n",
+                           # Samples that the script does not see as one: a block inside another with the same mark, in two bullets, and what no reader sees.
+                           f"  ~~~\n  ~~~\n{self.TICKET}  ~~~\n  ~~~\n", f"  - - ~~~\n{self.TICKET}      ~~~\n", f"  <!--\n{self.TICKET}  -->\n", f"<pre>\n{self.TICKET}</pre>\n"):
+                with self.subTest(item, sample=sample):
+                    self.product(swap(batch, (after, after + sample)), **docs)
+                    found = tracker()
+                    found.items.append(ticket("STORE-99", "De otro equipo", trusted=True))
+                    before, plan = self.files(), self.plan(found)
+                    self.assertEqual(plan["status"], "blocked", "the item is taken as published")
+                    self.assertIn(("coverage", item, "breakdown"), self.problems(plan))
+                    self.assertIn("STORE-99", next(p["detail"] for p in plan["problems"] if p["id"] == item))
+                    self.assertEqual((plan["authorization"], self.finish(found)["saved"], self.files()), (None, False, before))
+
+    def test_the_ticket_of_a_sample_does_not_publish_an_item_that_was_created(self):
+        for item, batch, after, docs, tracker in self.HIDDEN:
+            with self.subTest(item):
+                self.product(batch, **docs)
+                found = tracker()
+                self.authorize(found)
+                self.execute(found)
+                self.reapprove((after, f"{after}  <!--\n{self.TICKET}  -->\n"))
+                found.items.append(ticket("STORE-99", "De otro equipo", trusted=True))
+                plan = self.plan(found)
+                self.assertEqual(plan["status"], "blocked", "the item is taken as published")
+                self.assertIn(("coverage", item, "breakdown"), self.problems(plan))
+
+    def test_the_ticket_of_a_sample_in_dropped_work_is_not_taken_as_its_own(self):
+        # It would be proposed for closing, and it is of somebody else.
+        for item, text, _, docs, tracker, drop in QuotedIdentityTest.DROPPED:
+            with self.subTest(item, feature=bool(docs)):
+                batch = swap(text, *drop)
+                line = f"- {item} — dropped: se retira (D20).\n"
+                batch = swap(batch, ("## Changes\n\n", f"## Changes\n\n{line}")) if docs else f"{batch}\n## Changes\n\n{line}"
+                start = batch.index(QuotedIdentityTest.GONE)
+                field = batch.index("\nOutcome:", start) + 1
+                self.product(f"{batch[:field]}<!--\n{self.TICKET}-->\n{batch[field:]}", **docs)
+                found = tracker()
+                found.items.append(ticket("STORE-99", "De otro equipo", trusted=True))
+                self.assertBlocked(self.plan(found), ("coverage", item, "breakdown"))
+
+    def test_an_item_with_a_ticket_that_no_published_batch_names_stops(self):
+        # `breakdown` retains a batch before it starts another one (batches.md § Published, step 1).
+        line = "- Source: D4 · Decision: D6 · Items: E1 (STORE-1), S1 (STORE-2), S2 (STORE-3), S3 (STORE-4)\n"
+        mixed = swap(FEATURE_BATCH, ("source: D9", "source: D4"))
+        for case, text in (("feature", FEATURE_BATCH), ("mixed", mixed)):
+            for missing, kept in ((("E1", "S1", "S2", "S3"), ""), (("S3",), swap(line, (", S3 (STORE-4)", ""))),
+                                  (("E1", "S1", "S2", "S3"), f"~~~\n{line}~~~\n"),
+                                  # The format has no ranges: what one hides is not taken as published.
+                                  (("S2", "S3"), swap(line, ("S1 (STORE-2), S2 (STORE-3), S3 (STORE-4)", "S1–S3 (STORE-2–STORE-4)")))):
+                with self.subTest(case, missing=missing, kept=kept):
+                    self.product(swap(text, (line, kept)), **FEATURE_DOCS)
+                    before, found = self.files(), history()
+                    self.assertBlocked(self.plan(found), *(("coverage", i, "breakdown") for i in missing))
+                    self.assertEqual((self.finish(found)["saved"], self.files()), (False, before))
+
+    def test_the_ticket_a_person_made_is_kept_once_its_line_says_so(self):
+        # No decision published it, so its line has none (batches.md, the exception at the top).
+        for item, text, docs, tracker, changes, source, writes in (
+                ("S3", MVP_BATCH, {}, FakeTracker, "\n## Published batches\n\n", "D4",
+                 ["create E1", "create E2", "create S1", "create S2", "link S2 blocked by S1"]),
+                ("S4", FEATURE_BATCH, FEATURE_DOCS, history, "", "D9", [])):
+            with self.subTest(item):
+                end = text.index("\n## Changes") if docs else len(text)
+                text = f"{text[:end].rstrip()}\nTracker: STORE-99\n{text[end:]}{changes}- Source: {source} · Items: {item} (STORE-99)\n"
+                self.product(text, **docs)
+                self.assertEqual(base.check.check(self.repo)[1], [])
+                found = tracker()
+                found.items.append(ticket("STORE-99", "Hecho a mano", body="Lo que escribió Ana.", trusted=True))
+                theirs = json.dumps(found.titled("Hecho a mano"))
+                if writes:
+                    self.authorize(found)
+                    self.execute(found)
+                self.assertEqual((self.finish(found)["status"], found.writes), ("published", writes))
+                self.assertEqual(json.dumps(found.titled("Hecho a mano")), theirs)
+                self.assertIn("\nTracker: STORE-99\n", self.backlog.read_text(encoding="utf-8"))
 
 
 class QuotedIdentityTest(PublishCase):
@@ -2009,7 +2269,12 @@ class QuotedIdentityTest(PublishCase):
     # What leaves the true line of a ticket as a quote: the whole text in a sample, only the line with indentation,
     # a sample somebody opens before it and does not close, with another one after, and the text as a quotation.
     BROKEN = ("```\n{}\n```", "~~~\n{}\n~~~", "```\n{}\n\nOtro ejemplo:\n\n```\ntexto\n```\n", "- ~~~\n{}\n\nOtro ejemplo:\n\n~~~\ntexto\n~~~\n",
-              ("\nkickoff:", "\n    kickoff:"), ("\nkickoff:", "\n\tkickoff:"), ("\n", "\n> "))
+              ("\nkickoff:", "\n    kickoff:"), ("\nkickoff:", "\n\tkickoff:"), ("\n", "\n> "),
+              # Or as something that is no identity: without its digest, in two lines, with two spaces, with a hard space, cut and with a word after.
+              lambda body: re.sub(r" sha256:\w+", "", body), (" sha256:", "\nsha256:"), (" sha256:", "  sha256:"), (" sha256:", "\u00a0sha256:"),
+              lambda body: re.sub(r"(sha256:\w{20})\w+", r"\1", body), "{} (no borrar)",
+              # With its key whole and nothing between it and what follows: without the space, and alone in italics.
+              (" sha256:", "sha256:"), lambda body: re.sub(r"\n(kickoff:\S+) sha256:\w+", r"\n_\1_", body))
 
     def test_an_item_whose_line_became_a_quote_is_asked_and_not_created_again(self):
         for (item, text, docs, tracker), created in zip(self.BATCHES, (3, 2, 1)):
@@ -2020,7 +2285,8 @@ class QuotedIdentityTest(PublishCase):
                     self.authorize(found)
                     self.interrupt(found, created, False)
                     ours = found.titled(item)
-                    body = broken.format(ours["body"]) if isinstance(broken, str) else swap(ours["body"], broken)
+                    body = broken(ours["body"]) if callable(broken) else broken.format(ours["body"]) if isinstance(broken, str) else swap(ours["body"], broken)
+                    self.assertNotEqual(body, ours["body"])
                     ours.update(key=None, title="Otro título", body=body)
                     before, plan = self.files(), self.plan(found)
                     self.assertEqual((plan["status"], plan["problems"], {i["id"]: i["ref"] for i in plan["items"]}[item]), ("unauthorized", [], None))
@@ -2052,7 +2318,8 @@ class QuotedIdentityTest(PublishCase):
         line = next(op["body"] for op in self.plan(FakeTracker())["pending"] if op["id"] == "S1").splitlines()[-1]
         opened = "".join(f"- {'~' * n}\n" for n in range(203, 3, -1))
         for case, last, said in (("with nothing of ours", "", {"trusted": False}), ("with a quote", f"\n    {line}\n", {"trusted": False}),
-                                 ("whose author nobody read", "", {})):
+                                 ("whose author nobody read", "", {}),
+                                 ("whose author nobody read, with a line of another product", f"\n{swap(line, (':pedidos:', ':otra:'))}\n", {})):
             with self.subTest(case):
                 body = opened + "\n" * (60_000 - len(opened) - len(last)) + last
                 tracker = FakeTracker(*(ticket(f"STORE-{n}", f"Ayuda {n}", body=body, **said) for n in range(66, 72)))
@@ -2160,6 +2427,131 @@ class QuotedIdentityTest(PublishCase):
                     ours = found.titled(item)
                     ours.update(key=None, body=swap(ours["body"], ("\nkickoff:", f"\n{indent}kickoff:")))
                     self.assertEqual((self.plan(found)["status"], self.finish(found)["status"]), ("complete", "published"))
+
+    def test_the_line_of_another_item_that_starts_the_same_is_not_named(self):
+        for item, text, docs, tracker in self.BATCHES:
+            with self.subTest(item):
+                self.product(text, **docs)
+                found = tracker()
+                self.authorize(found)
+                key = next(op["key"] for op in self.plan(found)["pending"] if op["id"] == item)
+                found.items.append(ticket("STORE-90", "Otra", body=f"```\n{key}0 sha256:{'0' * 64}\n```\nDespués de {key}0.", trusted=True))
+                plan = self.plan(found)
+                self.assertEqual((plan["status"], [i["same_title"] for i in plan["items"] if i["same_title"]]), ("ready", []))
+
+    def test_a_broken_line_of_a_stranger_is_only_shown(self):
+        for item, text, docs, tracker in self.BATCHES:
+            with self.subTest(item):
+                self.product(text, **docs)
+                found = tracker()
+                self.authorize(found)
+                key = next(op["key"] for op in self.plan(found)["pending"] if op["id"] == item)
+                found.items.append(ticket("STORE-66", "Una duda", body=f"¿Qué es esto?\n\n{key}\n", trusted=False))
+                plan = self.plan(found)
+                self.assertEqual((plan["status"], plan["foreign"]), ("ready", [{"id": item, "ref": "STORE-66"}]))
+
+    def test_a_quote_with_another_end_of_line_is_still_a_quote(self):
+        for item, text, docs, tracker in self.BATCHES:
+            for mark in ("```", "~~~"):
+                with self.subTest(item, mark=mark):
+                    self.product(text, **docs)
+                    found = tracker()
+                    self.authorize(found)
+                    line = next(op["body"] for op in self.plan(found)["pending"] if op["id"] == item).splitlines()[-1]
+                    found.items.append(ticket("STORE-90", "Una duda", body=f"¿Qué es?\r\n\r\n{mark}\r\n{line}\r\n{mark}\r\nGracias.\r\n", trusted=True))
+                    self.assertIsNone({i["id"]: i["ref"] for i in self.plan(found)["items"]}[item], "the ticket of somebody else is taken as the item")
+
+    # An item of each batch that is dropped after its ticket was created: a story, and an epic whose story goes to the other one.
+    GONE = " — dropped (D20): se retira"
+    TWO = swap(FEATURE_BATCH, ("Stories: S1, S2, S3, S4\n", "Stories: S1, S2, S3\n"), (
+        "### S4. Pausar un pedido semanal\n\nEpic: E1\n",
+        "## E2. Pedidos semanales\n\nOutcome: el cliente controla su pedido semanal.\nStories: S4\n\n### S4. Pausar un pedido semanal\n\nEpic: E2\n"))
+    AGAIN = swap(FEATURE_BATCH, ("S3, S4\n", "S3, S4, S5\n"), ("\n## Changes", base.FEATURE_STORY.replace("S4. Pausar", "S5. Detener") + "\n## Changes"))
+    DROPPED = (("S1", MVP_BATCH, 3, {}, FakeTracker, (("### S1. Consultar el catálogo del día", f"### S1. Consultar el catálogo del día{GONE}"),
+                                                      ("Covers: H2 AC1, orders R1", "Covers: H1 AC1, H2 AC1, orders R1"))),
+               ("E2", MVP_BATCH, 2, {}, FakeTracker, (("## E2. Evitar pedidos inválidos", f"## E2. Evitar pedidos inválidos{GONE}"),
+                                                      ("Stories: S1, S2\n", "Stories: S1, S2, S3\n"), ("\nEpic: E2\n", "\nEpic: E1\n"))),
+               ("S4", AGAIN, 1, FEATURE_DOCS, history, (("### S4. Pausar un pedido semanal", f"### S4. Pausar un pedido semanal{GONE}"),)),
+               ("E2", TWO, 1, FEATURE_DOCS, history, (("## E2. Pedidos semanales", f"## E2. Pedidos semanales{GONE}"),
+                                                      ("Stories: S1, S2, S3\n", "Stories: S1, S2, S3, S4\n"), ("\nEpic: E2\n", "\nEpic: E1\n"))))
+
+    def test_a_dropped_item_whose_line_became_a_quote_is_said(self):
+        for item, text, created, docs, tracker, drop in self.DROPPED:
+            for broken in ("```\n{}\n```", "> {}", "{} (no borrar)", "key"):
+                with self.subTest(item, feature=bool(docs), broken=broken):
+                    self.product(text, **docs)
+                    found = tracker()
+                    self.authorize(found)
+                    self.interrupt(found, created, False)
+                    ours = found.titled(item)
+                    sent = dict(ours)
+                    rest, line = ours["body"].rsplit("\n", 1)
+                    ours.update(key=None, title="Otro título", body=f"{rest}\n{line.split(' ')[0] if broken == 'key' else broken.format(line)}\n")
+                    self.reapprove(*drop)
+                    items, plan = json.dumps(found.items), self.plan(found)
+                    # It may be of somebody else, so it is not proposed for closing; and it holds nothing.
+                    self.assertEqual((plan["status"], plan["problems"], plan["separate"], plan["foreign"]), ("unauthorized", [], [], []))
+                    self.assertEqual(len(plan["unchecked"]), 1, "a ticket that stays open is not said")
+                    for said in (item, ours["ref"]):
+                        self.assertRegex(plan["unchecked"][0], rf"\b{said}\b")
+                    self.assertEqual(json.dumps(found.items), items)
+                    # Of a stranger it is only shown.
+                    ours["trusted"] = False
+                    plan = self.plan(found)
+                    self.assertEqual((plan["unchecked"], plan["separate"], plan["foreign"]), ([], [], [{"id": item, "ref": ours["ref"]}]))
+                    # With its ticket found, another one that quotes the line is not its ticket.
+                    found.items.append({**ours, "ref": "STORE-90", "trusted": True})
+                    ours.update(sent)
+                    plan = self.plan(found)
+                    self.assertEqual((plan["unchecked"], plan["separate"]), ([], [{"id": item, "ref": ours["ref"]}]))
+
+    def test_a_dropped_item_is_not_named_for_what_is_not_its_identity(self):
+        item, text, created, _, _, drop = self.DROPPED[0]
+        self.product(text)
+        found = FakeTracker()
+        self.authorize(found)
+        key = next(op["key"] for op in self.plan(found)["pending"] if op["id"] == item)
+        self.reapprove(*drop)
+        found.items += [ticket("STORE-90", "S10", body=f"> {key}0 sha256:{'0' * 64}", trusted=True),
+                        ticket("STORE-91", "Consultar el catálogo del día", body="De otro equipo", trusted=True)]
+        self.assertEqual((self.plan(found)["unchecked"], self.plan(found)["separate"]), ([], []))
+        # Published and dropped, its ticket is known.
+        self.product(swap(FEATURE_BATCH, ("### S3. Impedir un pedido vacío", "### S3. Impedir un pedido vacío — dropped (D9): se retira")), **FEATURE_DOCS)
+        found = history()
+        found.items.append(ticket("STORE-90", "Una duda", body=f"> {key[:-1]}3 sha256:{'0' * 64}", trusted=True))
+        self.assertEqual((self.plan(found)["unchecked"], self.plan(found)["separate"]), ([], []))
+
+    def test_an_epic_whose_line_became_a_quote_is_the_problem_and_not_its_stories(self):
+        for epic, text, created, docs, tracker in (("E1", MVP_BATCH, 5, {}, FakeTracker), ("E2", self.TWO, 2, FEATURE_DOCS, history)):
+            for broken in ("```\n{}\n```", "> {}", "key", "nothing"):
+                with self.subTest(epic, broken=broken):
+                    self.product(text, **docs)
+                    found = tracker()
+                    self.authorize(found)
+                    self.interrupt(found, created, False)
+                    ours = found.titled(epic)
+                    sent = dict(ours)
+                    rest, line = ours["body"].rsplit("\n", 1)
+                    if broken == "nothing":  # only its title is left
+                        ours.update(key=None, body=rest)
+                    else:
+                        ours.update(key=None, title="Otro título", body=f"{rest}\n{line.split(' ')[0] if broken == 'key' else broken.format(line)}\n")
+                    before, plan = self.files(), self.plan(found)
+                    self.assertBlocked(plan, ("edited", epic, None))
+                    self.assertRegex(plan["problems"][0]["detail"], rf"\b{ours['ref']}\b")
+                    self.assertEqual(plan["drift"], [], "who reads it would take the stories out of their epic")
+                    self.assertEqual((self.finish(found)["saved"], self.files()), (False, before))
+                    # A person puts the line back, and the stories did not move.
+                    ours.update(sent)
+                    self.execute(found)
+                    self.assertEqual(self.finish(found)["status"], "published")
+
+    def test_a_published_epic_without_its_reference_is_not_edited(self):
+        found = self.published()
+        ours = found.titled("E1")
+        self.backlog.write_text(swap(self.backlog.read_text(encoding="utf-8"), (f"Tracker: {ours['ref']}\n", "")), encoding="utf-8")
+        ours.update(key=None, body=f"```\n{ours['body']}\n```")
+        self.assertBlocked(self.plan(found), ("reference", "E1", None))
 
 
 class CopiedTicketTest(PublishCase):
@@ -2291,6 +2683,115 @@ class DependencyCycleTest(PublishCase):
         self.execute(tracker)
         self.assertEqual(tracker.titled("S4")["blocked_by"], ["STORE-3"])
         self.assertEqual(self.finish(tracker)["status"], "published")
+
+    def test_a_ticket_of_the_chain_that_was_not_read_stops_a_link(self):
+        def mvp():
+            """S2 exists and is still to be linked to S1."""
+            tracker = FakeTracker()
+            self.product()
+            self.authorize(tracker)
+            self.interrupt(tracker, 5, False)
+            return tracker, tracker.titled("S2")["ref"], tracker.titled("S1")
+        def feature():
+            tracker, s4 = self.feature()
+            return tracker, s4, tracker.item("STORE-3")
+        for case, start in (("mvp", mvp), ("feature", feature)):
+            for through in ("directly", "through another ticket"):
+                with self.subTest(case, through=through):
+                    tracker, ours, first = start()
+                    if through == "directly":
+                        first["blocked_by"].append("OTHER-9")
+                    else:
+                        first["blocked_by"].append("STORE-90")
+                        tracker.items.append(ticket("STORE-90", "De otro equipo", blocked_by=["OTHER-9"], trusted=True))
+                    before, plan = json.dumps(tracker.items), self.plan(tracker)
+                    self.assertEqual((plan["status"], {p["code"] for p in plan["problems"]}), ("blocked", {"tracker"}), "a link is made without knowing whether it closes a circle")
+                    self.assertEqual(sum("OTHER-9" in p["detail"] for p in plan["problems"]), 1)
+                    self.assertEqual((plan["pending"], json.dumps(tracker.items)), ([], before))
+                    # Read, it says whether it closes one.
+                    other = ticket("OTHER-9", "De otro proyecto", blocked_by=[ours], trusted=True)
+                    tracker.items.append(other)
+                    plan = self.plan(tracker)
+                    self.assertEqual((plan["status"], {p["code"] for p in plan["problems"]}), ("blocked", {"relation"}))
+                    self.assertIn("OTHER-9", plan["problems"][0]["detail"])
+                    other["blocked_by"] = []
+                    self.execute(tracker)
+                    self.assertEqual(self.finish(tracker)["status"], "published")
+
+    def test_a_ticket_of_the_chain_that_was_not_read_stops_before_the_story_is_created(self):
+        def mvp():
+            """S1 exists, and S2 and S3, which wait for it, do not."""
+            tracker = FakeTracker()
+            self.product()
+            self.authorize(tracker)
+            self.interrupt(tracker, 3, False)
+            return tracker, tracker.titled("S1"), "ready"
+        def feature():
+            """Nothing of the batch exists, and nobody authorized it."""
+            tracker = history()
+            self.product(FEATURE_BATCH, **FEATURE_DOCS)
+            return tracker, tracker.item("STORE-3"), "unauthorized"
+        for case, start in (("mvp", mvp), ("feature", feature)):
+            for through in ("directly", "through another ticket"):
+                with self.subTest(case, through=through):
+                    tracker, first, clean = start()
+                    self.assertEqual(self.plan(tracker)["status"], clean)
+                    if through == "directly":
+                        first["blocked_by"].append("OTHER-9")
+                    else:
+                        first["blocked_by"].append("STORE-90")
+                        tracker.items.append(ticket("STORE-90", "De otro equipo", blocked_by=["OTHER-9"], trusted=True))
+                    plan = self.plan(tracker)
+                    self.assertEqual(plan["status"], "blocked", "a yes is asked for a batch that cannot be finished")
+                    self.assertBlocked(plan, ("tracker", None, None))
+                    self.assertEqual(plan["problems"][0]["detail"].count("OTHER-9"), 1)
+                    self.assertIsNone(plan["authorization"])
+                    # Read, it waits for nobody.
+                    tracker.items.append(ticket("OTHER-9", "De otro proyecto", trusted=True))
+                    if clean == "unauthorized":
+                        self.authorize(tracker)
+                    self.execute(tracker)
+                    self.assertEqual(self.finish(tracker)["status"], "published")
+
+    def test_a_ticket_that_was_not_read_and_blocks_no_story_of_the_batch_holds_nothing(self):
+        self.product(FEATURE_BATCH, **FEATURE_DOCS)
+        tracker = history()
+        tracker.item("STORE-4")["blocked_by"].append("OTHER-9")  # S3, and S4 does not wait for it
+        self.assertEqual(self.plan(tracker)["status"], "unauthorized")
+        # Without the relation in the tracker, nothing is linked that could close a circle.
+        tracker.item("STORE-3")["blocked_by"].append("OTHER-9")
+        self.assertEqual(self.plan(tracker, {**TARGET, "dependencies": "body"})["status"], "unauthorized")
+
+    def test_a_ticket_that_was_not_read_holds_nothing_once_every_link_is_made(self):
+        for case in ("mvp", "feature"):
+            with self.subTest(case):
+                tracker = FakeTracker()
+                if case == "mvp":
+                    self.product()
+                    self.authorize(tracker)
+                else:
+                    tracker, _ = self.feature()
+                self.execute(tracker)
+                (tracker.titled("S1") if case == "mvp" else tracker.item("STORE-3"))["blocked_by"].append("OTHER-9")
+                self.assertEqual((self.plan(tracker)["status"], self.finish(tracker)["status"]), ("complete", "published"))
+
+    def test_a_ticket_of_the_backlog_that_is_missing_is_said_once(self):
+        tracker, _ = self.feature()
+        tracker.items.remove(tracker.item("STORE-3"))
+        self.assertBlocked(self.plan(tracker), ("reference", "S2", None))
+        # S1 is published and this batch does not use it, but S2 waits for it.
+        tracker, _ = self.feature()
+        tracker.items.remove(tracker.item("STORE-2"))
+        plan = self.plan(tracker)
+        self.assertBlocked(plan, ("tracker", "S1", None))
+        self.assertIn("STORE-2", plan["problems"][0]["detail"])
+        # The same before S4 has its ticket.
+        for gone, problem in (("STORE-3", ("reference", "S2", None)), ("STORE-2", ("tracker", "S1", None))):
+            with self.subTest(gone):
+                self.product(FEATURE_BATCH, **FEATURE_DOCS)
+                tracker = history()
+                tracker.items.remove(tracker.item(gone))
+                self.assertBlocked(self.plan(tracker), problem)
 
 
 def stuck(real):

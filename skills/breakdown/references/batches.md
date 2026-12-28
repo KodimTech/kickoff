@@ -10,6 +10,28 @@ every case below, it changes only as § Published, step 3, allows. A broken link
 in a published story is a warning, not an error to fix
 (`../SKILL.md § Check`, step 1).
 
+**One exception:** `publish` stopped because no line of `Published batches` names
+the item. It comes before the cases below, also when § Check reports nothing. Find
+out where that `Tracker:` comes from:
+
+- **It is a line of an example** → the item was never published, and it belongs to
+  the pending batch. Correct only the example, so that it reads as one code block:
+  its opening on a line of its own, or a mark longer than the ones inside it.
+- **The reference is real** → retain the batch it was published in (§ Published,
+  step 1), or complete the line that batch already has, never with a second one. The
+  item is not touched.
+- **The files do not say** → ask whether that ticket is the item's, and write nothing
+  without an answer. Never remove a reference without knowing: the item would be
+  created again. Say in the question that, if it is, `publish` will write nothing in
+  that ticket: neither its text nor its link to the story it depends on.
+  - **It is not its ticket** → remove that line. The item belongs to the pending batch.
+  - **It is its ticket, made by hand** → add a line to `Published batches` with the
+    `Source` of the pending batch and that item, without `Decision`: never invent one.
+    The item is not touched.
+
+In the first two, and after either answer, the pending batch goes back to `generated`
+as in § Correction, to be reviewed and approved again.
+
 ## Which case
 
 Compare the saved backlog with the verified approval, by ID and by behavior,

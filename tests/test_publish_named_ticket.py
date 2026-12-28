@@ -75,12 +75,24 @@ class NamedTicketTest(base.PublishCase):
         ours = tracker.titled("S4")["ref"]
         # Two ways lead to the same ticket, one of them through a circle of others.
         tracker.items.append(base.ticket("STORE-90", "De otro equipo", blocked_by=["STORE-3", "STORE-2"], trusted=True))
+        tracker.items.append(base.ticket("STORE-404", "De otro proyecto", trusted=True))
         tracker.item("STORE-3")["blocked_by"] = ["STORE-404", "STORE-90", "STORE-2"]
         self.assertEqual(self.plan(tracker)["status"], "ready")
         tracker.item("STORE-2")["blocked_by"] = [ours]
         plan = self.plan(tracker)
         self.assertBlocked(plan, ("relation", "S4", None))
         self.assertTrue(plan["problems"][0]["detail"].endswith(f": {ours} → STORE-3 → STORE-2 → {ours}"), plan["problems"][0]["detail"])
+
+    def test_the_epic_of_a_stranger_is_not_the_epic_of_its_stories(self):
+        # Putting its line back would not make it the epic: the stories are the ones that have to move.
+        tracker = base.FakeTracker()
+        self.product()
+        self.authorize(tracker)
+        self.interrupt(tracker, 5, False)
+        tracker.titled("E1")["trusted"] = False
+        plan = self.plan(tracker)
+        self.assertEqual(plan["foreign"], [{"id": "E1", "ref": tracker.titled("E1")["ref"]}])
+        self.assertBlocked(plan, *(("edited", i, None) for i in ("S1", "S2")))
 
     def test_the_original_stays_beside_a_file_cut_short_that_cannot_be_taken_out(self):
         tracker = base.FakeTracker()

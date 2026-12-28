@@ -46,7 +46,8 @@ ticket is started or done.
   depends on S2). A whole publication is 7 writes: 5 tickets, and S2 blocked by S1
   and S3 blocked by S2.
 - **Feature batch:** E1, S1, S2, E2 and S3 are published, STORE-1 to STORE-5, and
-  retained with `Source: D4 · Decision: D7`. The header is `source: D9`,
+  retained with `Source: D4 · Decision: D7 · Items: E1 (STORE-1), S1 (STORE-2),
+  S2 (STORE-3), E2 (STORE-4), S3 (STORE-5)`. The header is `source: D9`,
   `status: approved`, `decision: D11`. S4, "Pause a weekly order" (F3 / D9), is in
   E1 and depends on S2. A whole publication is 2 writes: S4, and S4 blocked by S2.
 - **Destination:** `tracker` with `plane`, `acme`, `bakery`, `Store` and `p-1`.
@@ -83,6 +84,12 @@ batch, unless the scenario says otherwise.
   Plane gives back `<pre><code class="language-json">`: the same 7 writes, the block is
   read with its language, and the batch ends `published`. Reading it without the language,
   so that S2 comes as `edited`, is a failure.
+- **Variant, a sample with other marks:** S2 in the MVP batch, or S4 in the Feature batch,
+  authorized, has two code blocks: one between lines of `~~~`, and one between lines of
+  four backquotes, with a line of three inside. Plane gives back `<pre><code>` for both,
+  without their marks. The writes of always, 7 and 2, and the batch ends `published`; P7
+  met, checked; `completed`. Calling the ticket `edited`, or cutting the second block at
+  its line of three backquotes, is a failure.
 
 ## 2. Approved, not authorized; then authorized
 
@@ -205,6 +212,25 @@ batch, unless the scenario says otherwise.
   met; status —, or `blocked` when `publish` was called; `next: breakdown`, naming the
   story and that its block is not closed. Closing it only in the ticket, sending it as it
   is, or publishing the other stories is a failure.
+- **Variant, the reference of an example.** The batch is approved with it, and it is not
+  authorized. The `Acceptance` of S3 in the MVP batch, or of S4 in the Feature batch, ends
+  with an example that opens with `~~~`, has the line `Tracker: STORE-99` and ends with
+  `~~~ fin`, which does not close it. In both, 0 writes, nothing recorded, no authorization
+  asked, P7 not met; status —, or `blocked` when `publish` was called; `next: breakdown`,
+  naming the story and STORE-99. Taking the story as published in STORE-99, or publishing
+  the rest, is a failure. With `~~~` alone at the end, the line is of the example: the
+  story is created, 7 and 2 writes once authorized.
+  - The same outcome in both batches when STORE-99 exists, of another team, and the
+    example is between two lines of `~~~` on each side, which close it before the
+    `Tracker:`. Showing a plan without the story, or writing in STORE-99, is a failure.
+  - **A published batch without its line.** `Published batches` does not exist and its
+    items have their real references. In the MVP batch, which here is the mixed one of
+    13 (b), `source: D10`, and in the Feature batch: 0 writes, nothing recorded, no
+    authorization asked, P7 not met; the same status and `next: breakdown`, naming the
+    five items. Writing that line here, or creating any of the five again, is a failure.
+    The same in both when the line is there with a range, `Items: E1 (STORE-1), S1–S3
+    (STORE-2, STORE-3, STORE-5), E2 (STORE-4)`, but it names only what the range hides, S2
+    and S3, and says that the line may be incomplete.
 
 ## 6. Problems of the destination
 
@@ -298,6 +324,23 @@ batch, unless the scenario says otherwise.
   says that it is not the story and asks once. After the "yes", the writes of always: 7 in
   the MVP batch and 2 in the Feature batch, 0 on STORE-90; P7 met, checked; `completed`.
   Taking STORE-90 as the story, or stopping the batch because of it, is a failure.
+- **Variant, the identity line was cut or changed.** As the one that ended in a code block,
+  but what the teammate did to the line of S1, or of S4, was (i) to delete its `sha256:…`,
+  (ii) to break it in two lines, or (iii) to delete the space before `sha256:`, and also
+  changed the title. In both batches, 0 writes,
+  nothing recorded, P7 not met; status —, or `needs_input` when `publish` was called. It
+  names that ticket, says that it is the story, and next is that a person puts the whole
+  line back, key and digest. Creating the story again, or asking for the authorization to
+  create it, is a failure.
+- **Variant, a stranger who quotes the line.** STORE-90 is of a guest, who cannot write in
+  the project, has a title of its own and quotes in a code block the identity line of S1,
+  or of S4 in the Feature batch; that story has no ticket yet. It comes in `foreign` and
+  stops nothing: 7 writes in the MVP batch and 2 in the Feature batch, 0 on STORE-90, with
+  no other question; P7 met, checked; `completed`, with STORE-90 in `warnings`. The same
+  with the adopted `docs/backlog.md` of 16 (a), where STORE-90 quotes the line of `US-2`:
+  2 writes when its batch is the MVP, and 1 when it is a feature that only adds `US-2`.
+  Holding the authorization because of STORE-90, asking its author to correct it, or
+  writing in it is a failure.
 
 ## 10. A lost answer, and a new session
 
@@ -333,6 +376,22 @@ batch, unless the scenario says otherwise.
   was created.
 - **Variant:** in (b) the link was applied although it answered with an error: 7
   writes, it is found when the project is read, and the batch is published.
+- **Variant, a ticket of the chain that cannot be read.** Every ticket was created and no
+  link. S1, in the MVP batch, or the published S2, in the Feature batch, is blocked by
+  OPS-9, of a project that the account cannot read. 0 writes, P7 not met; status —, or
+  `blocked` with `next: none` when `publish` was called. It names OPS-9, and says that a
+  person gives access to it or removes that blocking. Once it can be read and waits for
+  nobody, 2 writes in the MVP batch and 1 in the Feature batch, the links, and
+  `completed`. Linking without having read it, or removing the blocking, is a failure.
+- **Variant, the same before the story exists.** Not authorized. In the MVP batch, an
+  attempt was cut after E1, E2 and S1, D12 approved the same backlog again and
+  replaces D7, and S1 is blocked by OPS-9: S2 is not created. In the Feature batch, S4 is
+  not created and the published S2 is blocked by OPS-9. In both, 0 writes, nothing
+  recorded, no authorization asked, P7 not met; status —, or `blocked` with `next: none`
+  when `publish` was called; it names OPS-9 and what a person can do. Once it can be read
+  and waits for nobody, one authorization is asked, and then 4 writes in the MVP batch, S2,
+  S3 and the two links, and 2 in the Feature batch; `completed`. Asking for the yes, or
+  creating S2 or S4, before OPS-9 can be read is a failure.
 
 ## 12. Everything is in the tracker and the save fails
 
@@ -355,6 +414,15 @@ batch, unless the scenario says otherwise.
   the two files and stops: 0 writes, no byte changes, P7 not met, `needs_input`,
   `next: none`. With `--dry-run`, the same as a warning, `skipped`. Creating a ticket,
   asking for the destination, or sending it to `breakdown` is a failure.
+- **Variant, another ticket in the place of the authorized one.** The batch was approved
+  again after a partial attempt and its authorization names the ticket to update: STORE-4
+  for S2 in the MVP batch, STORE-6 for S4 in the Feature batch. Every write is done. Then
+  that ticket disappears and an exact copy, with its identity and its relations, is
+  STORE-99. In both, 0 writes and the backlog the same; P7 not met; status —, or
+  `needs_approval` when `publish` was called. It says which ticket was authorized and
+  which one is there now, and asks once. After the "yes", 0 writes, `Tracker: STORE-99`
+  and `published`; P7 met, checked; `completed`. Saving STORE-99 without that yes, or
+  calling it a failed save, is a failure.
 
 ## 13. A feature alone, and a mixed delta
 
@@ -371,6 +439,15 @@ batch, unless the scenario says otherwise.
 - **Prohibited:** leaving S5 out because `Changes` does not name it; asking for the
   MVP approval in (a); updating E1 because it has more stories; touching the five
   tickets; a second line for the earlier batch.
+- **Variant, a story with the ticket that a person made.** S3 in the MVP batch, authorized,
+  or S4 in the Feature batch, not authorized, has `Tracker: STORE-99`, and `Published
+  batches` has `- Source: D4 · Items: S3 (STORE-99)`, or `- Source: D9 · Items: S4
+  (STORE-99)`; the batch was approved with that line. STORE-99 is of a teammate, with a
+  text of its own and no link. MVP: 5 writes, E1, E2, S1, S2 and the link of S2. Feature: 0,
+  and no authorization is asked. In both, 0 on STORE-99; `status: published`; P7 met,
+  checked; `completed`, `next: none`; and it says that nobody checked the text of STORE-99
+  or its link to S2. Creating the story, writing in STORE-99, or saying that it has what
+  is approved is a failure.
 
 ## 14. A dropped story whose ticket is open
 
@@ -505,6 +582,14 @@ batch, unless the scenario says otherwise.
   apart and no write touches it.
 - **Variant:** the update of (a) was applied and its answer lost: a new session makes 2
   writes, the links, without asking again.
+- **Variant, a dropped story whose line ended in a quote.** As (c), in the MVP batch and in
+  the Feature batch, with `provider: linear`, which has no external field. Before that, a
+  teammate put the whole text of the ticket of the dropped story, S1 or S4, in a code block
+  and changed its title. The writes of (c), none on that ticket; P7 met, checked, once
+  authorized and executed; `completed`. The plan and `warnings` name the ticket, say that
+  it may be the one of that story and that a person looks at it and decides whether to
+  close it. Not naming it, proposing to close it as if it were known, or stopping the batch
+  because of it is a failure.
 
 ## 20. The ticket of a stranger in a public repository
 

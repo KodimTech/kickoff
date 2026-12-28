@@ -49,10 +49,14 @@ text, in code and out of it, and every `href`: `&` as `&amp;`, `<` as `&lt;`, `>
   comes back as the same words, so it is not an edit.
 - The last line of the `body`, the identity, is a `<p>` of its own.
 - When you read it, ignore the attributes and wrappers that Plane adds, except the
-  `language-…` class of a code block, which gives its opening line back. Write each
+  `language-…` class of a code block, which gives its language back. Write each
   element with the same marks as above, and then decode the entities, once: a story
   that says `&lt;` was sent as `&amp;lt;`. A mark the table
   does not have is something somebody added: write it as Markdown, do not drop it.
+- A code block is written with `~` when you read it: three or more, and always more
+  than the longest run of `~` in the code, so that nothing inside closes it. The
+  language goes right after the opening marks. The marks it was sent with do not come back,
+  and the script does not compare them.
 - `description_stripped` has lost the headings, lists and links: it does not serve
   to compare.
 - Not known until a real project is used: whether Plane keeps the class of a code

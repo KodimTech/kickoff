@@ -113,7 +113,10 @@ belongs to it too.
 
 One line per published batch, written when the next one starts or its scope is
 re-approved, so its origin and its approval survive the new header. The items
-stay in their epics, with their tracker references.
+stay in their epics, with their tracker references. `Items:` has every ID, separated
+by commas, no ranges, as in `Stories:`. `Decision:` is missing only in the line of a
+ticket that a person made by hand (`batches.md`, the exception at the top), which is
+not the line of its batch: that one is still written.
 
 ```md
 ## Published batches

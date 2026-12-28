@@ -163,7 +163,8 @@ class BreakdownFormatTest(unittest.TestCase):
         for fence in ("```md\n### S9. Ejemplo\n```\n", "- Ejemplo:\n  ```md\n### S9. Ejemplo\n  ```\n",
                       "~~~md\n### S9. Ejemplo\n~~~\n", "- Ejemplo:\n  ~~~\n### S9. Ejemplo\n  ~~~\n", "````md\n```\n### S9. Ejemplo\n```\n````\n",
                       "~~~\n```\n### S9. Ejemplo\n~~~\n", "- ~~~md\n### S9. Ejemplo\n  ~~~\n", "* ```\n### S9. Ejemplo\n  ```\n",
-                      "1. ~~~\n### S9. Ejemplo\n   ~~~\n"):
+                      "1. ~~~\n### S9. Ejemplo\n   ~~~\n", "~~~\n~~~example\n### S9. Ejemplo\n~~~\n", "```md\n```example\n### S9. Ejemplo\n```\n",
+                      "~~~\n### S9. Ejemplo\n~~~  \n"):
             with self.subTest(fence):
                 self.assertEqual(self.case.backlog(text=base.BACKLOG + "\n" + fence), self.case.run_check())
 
@@ -172,6 +173,9 @@ class BreakdownFormatTest(unittest.TestCase):
             with self.subTest(fence):
                 self.assertEqual(self.case.backlog(text=f"{base.BACKLOG}\n{fence}\n### S5. Otra\n")[1][0],
                                  "S4 is missing: IDs are never deleted, renumbered or reused")
+        # A line with its mark and something else does not close it.
+        self.assertIn("S4 is missing: IDs are never deleted, renumbered or reused",
+                      self.case.backlog(text=f"{base.BACKLOG}\n~~~\n### S5. Otra\n~~~ fin\n")[1])
 
     def test_another_section_is_not_part_of_the_last_story(self):
         self.assertEqual(self.case.backlog(("Depends on: S2 — entrega el envío\n",

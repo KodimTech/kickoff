@@ -424,6 +424,35 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
     `source: D4`, lacks a story: `Published batches` says `Source: D4 · Decision:
     D8 · Items: …` and D8 names D7. Feature: `Source: D9 · Decision: D11 · Items:
     …`, D11 names D10, and the new batch has `source: D9`.
+- **Variant, `publish` stopped at a `Tracker:` that no published batch names.** The
+  brief says so, with the item and its reference; P4 is met and the check reports
+  nothing. The batch is `approved`. MVP: the Bakery batch, `source: D4`,
+  `decision: D6`. Feature: the published Bakery batch, retained with D6, and S4 (skip
+  one week), `source: D9`, `decision: D10`.
+  - **(i) It is of an example.** The `Acceptance` of S3, or of S4, ends with an example
+    of the format that opens with `- - ~~~` and has `Tracker: LIN-99`. Its opening goes
+    to a line of its own and the rest of the story stays byte for byte.
+  - **(ii) It is real.** The line of the earlier batch is missing. Feature: the one
+    above, without `Published batches`; the line comes back with D4, D6 and its four items.
+    MVP: only the batch of F3 was published, `source: D8`, `decision: D6`, E1 (LIN-149)
+    and S1 (LIN-150), and the pending one is `source: D9`, which approves the MVP; the
+    line has D8, D6, E1 and S1. Every item stays byte for byte.
+    The same when that line is there with a range, `S1–S3`, and `publish` named S2 and S3:
+    Feature, `E1 (LIN-140), S1–S3 (LIN-141–LIN-143)`; MVP, where the batch of F3 has three
+    stories, `E1 (LIN-149), S1–S3 (LIN-150–LIN-152)`. That line gets every ID with its
+    reference, and there is no second line.
+  - **(iii) The files do not say.** S3, or S4, ends with `Tracker: LIN-99`, in no
+    example, and nothing says who wrote it. No file changes; one question, whether LIN-99
+    is that story, which says that `publish` will write neither its text nor its link;
+    `needs_input`, `next: none`. Then the user answers:
+    - **"No."** Only the line `Tracker: LIN-99` leaves the story.
+    - **"Yes, I made it."** `Published batches` gets `- Source: D4 · Items: S3 (LIN-99)`,
+      or `- Source: D9 · Items: S4 (LIN-99)`, and the story stays byte for byte.
+  - In (i), in (ii) and after either answer of (iii): only `backlog.md`, with the header
+    `generated` and its `source` alone; P4 met, `completed`, `next: review`. Closing as
+    `skipped` because the check reports nothing, removing LIN-99 before the answer,
+    inventing a `Decision` or a batch, editing an item in (ii), or keeping `approved` is a
+    failure.
 
 ## 12. Dependency graph
 
