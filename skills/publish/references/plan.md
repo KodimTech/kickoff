@@ -142,7 +142,8 @@ say so.
 | `published` | Published and checked |
 | `unverified` | Published, and it cannot be checked now: `problems` says why. It is not published again |
 
-- `items`: every epic and story of the batch, and the published ones it uses.
+- `items`: every epic and story of the batch, the published ones it uses, and the
+  ones whose ticket a person made by hand, as `reuse`.
   `create` with a `ref` is already created and up to date. `same_title` are
   tickets with that title, or with the identity line of the item where it does not count:
   in a code block or a quote, or cut or changed. They are shown, never used.
@@ -155,9 +156,12 @@ say so.
   epic or story that is published or dropped, a deeper heading (`#### Note`) or what is
   written after its `Tracker:`. An index before the first epic is not named. Also the
   ticket that may be of a dropped item, because it has its identity in a quote, cut or
-  changed: a person looks at it and decides whether to close it. It does not stop the batch.
+  changed: a person looks at it and decides whether to close it. And the `Tracker:` of a
+  dropped item that is also the ticket of one that is not dropped: say both, and never
+  propose closing it. Neither one stops the batch.
 - `differences`: what changed since the last authorization.
-- `separate`: tickets of dropped stories. Closing one is another proposal.
+- `separate`: tickets of dropped items that are of nothing still in the backlog. Closing
+  one is another proposal.
 - `drift`: what a ticket says that is not what is approved, and will not be
   changed. `blocked_by` there is a dependency that is not approved or, once the batch
   is published, an approved one that is missing: compare both sides and say which. A
@@ -166,7 +170,7 @@ say so.
 | `code` | What to do |
 | --- | --- |
 | `backlog_approval`, `scope_approval`, `coverage`, `findings` | Goes to its `owner`, through `run`. `coverage` with an ID may be a `Tracker:` that no line of `Published batches` names. It may be of an example, and that item was never published; it may be real, and the line of its batch is missing or incomplete; or a person wrote it: `breakdown` settles which one, as the start of `../../breakdown/references/batches.md` says, and the batch is approved again. It may also be a code block that is never closed, in the text of an item without `Tracker:`. A line with the marks and something else, `~~~ end`, does not close it. `breakdown` closes it, and the batch is approved again. When the block is closed already (`- - ~~~`, or a sample in a list item that contains another item opened with the same mark), what helps is to put its opening on a line of its own. When many lines inside it start with its mark, what helps is a longer mark around it |
-| `private` | The same. A path of the machine is taken out. A route of the product that looks like one (`/home/promos/verano`) is written as its whole URL, which is published. `$HOME/something`, `$home/something` and `~\something` stop as `~/something` does, also with the variable in quotes, and `$HOME/.acme` is published. So do `\Users\something`, a disk or the home in a variable (`%HOMEDRIVE%\something`, `%OneDrive%\something`, `$(HOME)/something`) and `/home/$USER/something`. A text like `Opción B:\nSí` stops too, although it is no folder, because `B:\nSí` could be one: with a space after the colon it is published. `breakdown` changes it in the backlog, and the batch is approved again |
+| `private` | The same. A path of the machine is taken out. A route of the product that looks like one (`/home/promos/verano`) is written as its whole URL, which is published. `$HOME/something`, `$home/something` and `~\something` stop as `~/something` does, also with the variable in quotes; `$HOME/.acme` and `${home.url}/something` are published. These stop too: `/host_mnt/something`, `\Users\something`, a disk or the home in a variable (`%HOMEDRIVE%\something`, `%OneDrive%\something`, `$(HOME)/something`) and `/home/$USER/something`. A text like `Opción B:\nSí` stops too, although it is no folder, because `B:\nSí` could be one: with a space after the colon it is published. `breakdown` changes it in the backlog, and the batch is approved again |
 | `unconfigured` | `../SKILL.md § Destination`, with the keys in `missing` |
 | `tracker` | The project, or the ticket it names, was not read whole. Read the field it names and plan again. If it cannot be read, say which of the cases of `../SKILL.md § Tool` it is; for a ticket in the chain that blocks a story, § Tracker, `blocked_by` |
 | `representation` | Say how to represent what `detail` names (§ Target) |
@@ -184,9 +188,11 @@ a condition added to published or dropped work where `unchecked` does not name i
 one in `Changes`, `Published batches` or `Review findings`: it goes in no ticket. Read
 those three sections and all the text of that work, also between its title and its first
 field, for one that limits a story of the batch, and settle it as a line of `unchecked`
-(§ Show it). Nor does it look at a ticket that a person made by hand, the one whose line in
-`Published batches` has no `Decision`: say, in the plan and in the close, that nobody checked
-its text or its link to the story it depends on.
+(§ Show it). Of a ticket that a person made by hand, the one whose line in `Published
+batches` has no `Decision`, it only checks that it is in the project, that no other one
+has its identity and that it is not the ticket of another item of the backlog (`reference`
+and `identity`, above): say, in the plan and in the close, that nobody checked its text,
+its epic or its link to the story it depends on.
 
 ## Show it
 

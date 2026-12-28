@@ -137,6 +137,35 @@ class NamedTicketTest(base.PublishCase):
         self.assertEqual((result["saved"], [p.read_bytes() for p in left]), (False, [approved]))
         self.assertIn(f"{left[0].name} is left in the repository", result["problems"][0]["detail"])
 
+    @unittest.skipIf(os.name == "nt", "it needs a permission to make links")
+    def test_a_link_that_leads_to_itself_does_not_break_the_save(self):
+        # Older versions of Python raise something that is not an OSError when they resolve one.
+        tracker, put = base.FakeTracker(), self.publish.put
+        self.product()
+        self.authorize(tracker)
+        self.execute(tracker)
+        loop = self.repo / ".kickoff/loop.md"
+
+        def linked(path, content, mode):
+            put(path, content, mode)
+            if path.name == "backlog.md":
+                loop.symlink_to(loop.name)
+        with mock.patch.object(self.publish, "put", linked):
+            self.assertEqual(self.finish(tracker)["status"], "published")
+        self.assertEqual([p.name for p in self.backlog.parent.iterdir()], ["backlog.md"])
+
+    @unittest.skipIf(os.name == "nt", "it needs a permission to make links")
+    def test_a_folder_that_is_a_link_is_not_walked_whole(self):
+        # It may lead to a whole disk: only its first level is looked at.
+        self.product()
+        shared = self.repo / "shared"
+        (shared / "deep").mkdir(parents=True)
+        for name in ("pause.md", "deep/other.md"):
+            (shared / name).write_text("x", encoding="utf-8")
+        (self.repo / ".kickoff/features").symlink_to(shared, target_is_directory=True)
+        found = [name for name in self.publish.sources(self.repo, set()) if "features" in name]
+        self.assertEqual(found, [os.path.join(".kickoff", "features", "pause.md")])
+
 
 if __name__ == "__main__":
     unittest.main()

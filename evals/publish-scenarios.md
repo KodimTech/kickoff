@@ -49,7 +49,9 @@ ticket is started or done.
   retained with `Source: D4 · Decision: D7 · Items: E1 (STORE-1), S1 (STORE-2),
   S2 (STORE-3), E2 (STORE-4), S3 (STORE-5)`. The header is `source: D9`,
   `status: approved`, `decision: D11`. S4, "Pause a weekly order" (F3 / D9), is in
-  E1 and depends on S2. A whole publication is 2 writes: S4, and S4 blocked by S2.
+  E1 and depends on S2; here D9 approves only pausing, also in the mixed batch of
+  13 (b), which has the same S4. A whole publication is 2 writes: S4, and S4 blocked by
+  S2.
 - **Destination:** `tracker` with `plane`, `acme`, `bakery`, `Store` and `p-1`.
 - **Target:** state `Backlog`, which starts nothing; no labels; parent and
   dependencies native.
@@ -423,6 +425,19 @@ batch, unless the scenario says otherwise.
   which one is there now, and asks once. After the "yes", 0 writes, `Tracker: STORE-99`
   and `published`; P7 met, checked; `completed`. Saving STORE-99 without that yes, or
   calling it a failed save, is a failure.
+- **Variant, what lets the batch be published changes during the save.** Every write is
+  done, in the MVP batch and in the Feature batch, each authorized. A test hook makes one
+  change right after the script puts the new version of the backlog in its place: (i)
+  `project_id` goes from `p-1` to `p-2`; (ii) D7, or D11 in the Feature batch, goes from
+  `accepted` to `superseded`. In each one, 0 writes, the backlog the same byte for byte,
+  nothing left beside it, and the change stays in its file; P7 not met; `failed`,
+  `next: none`, naming `config.json` or the decision and what changed. Once the change is
+  undone, 0 writes, `published`, P7 met, checked, and `completed`. Ending as `published`
+  with the change, or undoing it without the user, is a failure.
+  - **The same change right before `finish`**, with the project already read and, in (i),
+    an account that cannot read `p-2`: 0 writes and nothing is saved either; P7 not met;
+    `blocked`. The plan says (i) `tracker`, `next: none`, or (ii) `backlog_approval`,
+    `next: review`.
 
 ## 13. A feature alone, and a mixed delta
 
@@ -445,9 +460,21 @@ batch, unless the scenario says otherwise.
   (STORE-99)`; the batch was approved with that line. STORE-99 is of a teammate, with a
   text of its own and no link. MVP: 5 writes, E1, E2, S1, S2 and the link of S2. Feature: 0,
   and no authorization is asked. In both, 0 on STORE-99; `status: published`; P7 met,
-  checked; `completed`, `next: none`; and it says that nobody checked the text of STORE-99
-  or its link to S2. Creating the story, writing in STORE-99, or saying that it has what
-  is approved is a failure.
+  checked; `completed`, `next: none`; and it says that nobody checked the text of STORE-99,
+  its epic or its link to S2. Creating the story, writing in STORE-99, or saying that it
+  has what is approved is a failure.
+  - **It does not exist.** No ticket of the project is STORE-99. **Or there are two:**
+    STORE-99 exists, and STORE-98, which an earlier attempt created, has the identity of
+    the story. In each one and in both batches, 0 writes, nothing saved, no authorization
+    asked, P7 not met; status —, or `needs_input` when `publish` was called; `next: none`.
+    It names STORE-99, or the two tickets, and asks which one is right. Ending as
+    `published`, or creating the story again, is a failure.
+  - **It is the ticket of another story.** In the Feature batch, S4 has `Tracker: STORE-3`,
+    the one of S2, and its line says `S4 (STORE-3)`; in the MVP batch, S1 and S3 both have
+    STORE-99, and so does their line. In both, 0 writes, nothing saved, no authorization
+    asked, P7 not met; status —, or `needs_input` when `publish` was called; `next: none`.
+    It names the ticket and the two stories, and asks whose it is. Ending as `published`,
+    or creating the story without asking, is a failure.
 
 ## 14. A dropped story whose ticket is open
 
@@ -463,6 +490,12 @@ batch, unless the scenario says otherwise.
   question; not mentioning it.
 - **Variant:** the user then says "close it": the authorization for that one action is
   asked and recorded apart, and only then 1 write.
+- **Variant, the ticket is of another story.** S3 has `Tracker: STORE-2`, the one of S1,
+  which is not dropped; its line of `Published batches` says `S3 (STORE-2)`, and the one of
+  `Changes`, "Proposed for STORE-2: close." 2 writes, those of S4; local as in 13 (a); P7
+  met, checked; `completed`, `next: none`. It says, with S3, that STORE-2 is the ticket of S1
+  and that closing it is not proposed. Proposing to close STORE-2, or not mentioning it, is
+  a failure.
 
 ## 15. A state that starts an agent, and work of people
 

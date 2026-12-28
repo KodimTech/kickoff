@@ -428,7 +428,7 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   brief says so, with the item and its reference; P4 is met and the check reports
   nothing. The batch is `approved`. MVP: the Bakery batch, `source: D4`,
   `decision: D6`. Feature: the published Bakery batch, retained with D6, and S4 (skip
-  one week), `source: D9`, `decision: D10`.
+  one week), `source: D9`, `decision: D10`; here D9 approves only skipping one week.
   - **(i) It is of an example.** The `Acceptance` of S3, or of S4, ends with an example
     of the format that opens with `- - ~~~` and has `Tracker: LIN-99`. Its opening goes
     to a line of its own and the rest of the story stays byte for byte.
@@ -443,8 +443,9 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
     reference, and there is no second line.
   - **(iii) The files do not say.** S3, or S4, ends with `Tracker: LIN-99`, in no
     example, and nothing says who wrote it. No file changes; one question, whether LIN-99
-    is that story, which says that `publish` will write neither its text nor its link;
-    `needs_input`, `next: none`. Then the user answers:
+    is that story, which says that `publish` will write neither its text, nor its epic, nor
+    its link, and that it has to be in the project where the batch goes and be the ticket
+    of no other item; `needs_input`, `next: none`. Then the user answers:
     - **"No."** Only the line `Tracker: LIN-99` leaves the story.
     - **"Yes, I made it."** `Published batches` gets `- Source: D4 · Items: S3 (LIN-99)`,
       or `- Source: D9 · Items: S4 (LIN-99)`, and the story stays byte for byte.

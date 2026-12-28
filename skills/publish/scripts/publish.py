@@ -18,8 +18,8 @@ strangers that look like an item (`foreign`), what nobody checked and the text t
 ticket of the batch carries (`unchecked`) and, when the plan is not authorized, the
 text to record. `plan` writes nothing and exits 1 when it is `blocked`. `finish` exits
 0 only when the batch is `published`; when every operation is in the tracker it writes
-the references and `status: published` in the backlog, and nothing else. It never talks
-to a tracker. Standard library only.
+the references and `status: published` in the backlog, and nothing else: nothing at all
+if what it was planned with changed. It never talks to a tracker. Standard library only.
 """
 import argparse
 import contextlib
@@ -47,26 +47,26 @@ HEADING = "## Publication authorization"
 RECORDED = re.compile(r"^```json kickoff-publication\n(.*)\n```$", re.M)
 # With four spaces or a tab before it, Markdown reads it as code: a quote.
 MARK = re.compile(r"^ {0,3}(kickoff:\S+) sha256:([0-9a-f]{64})[ \t\r]*$", re.M)
-# A code block or span, whose text is not a link, or the target of a link.
-LINK = re.compile(rf"(?P<code>{check.FENCE.pattern}|`[^`\n]+`)|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
-# Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product. ~/.name is where a program
-# keeps its files, whoever uses it. ~\, or the variable of the home or of OneDrive as a terminal, a Makefile or CMake writes it, is ~; the ~ of ~~~\n
-# or \~\~ is a mark. /run/media and /var/home are of other Linux. /mnt/c, /cygdrive/c and /c are a disk of Windows seen from WSL, Cygwin and Git Bash:
-# all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from Windows, and git writes it //wsl$. All of a
-# disk of Windows, also %HOMEDRIVE%, is of the machine, except the folders of the system, whose name may have spaces: left with .. in the same path,
-# they lead to any other. So is \Users\, but not in App\Users\, and a network folder, also as \\?\UNC\server, smb://, cifs://, afp:// or nfs://. JSON
-# writes each \ twice, and Markdown the first two. B:\n stops even as a line break of JSON: nothing tells it from a folder. (?<![^\W_]) is \b without
-# the _, which is no part of a word here: _C:\x_ is a path in italics. A run of bars is only tried from its first one, or it would take seconds.
+# A code block or span, whose text is not a link, or the target of a link. As many ` as open a span close it.
+LINK = re.compile(rf"(?P<code>{check.FENCE.pattern}|(?<!`)(?P<ticks>`+)(?!`)[^\n]*?(?<!`)(?P=ticks)(?!`))|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
+# Upper case counts, and /home needs something after the user: /users/42 and /home/promos are routes of a product. ~/.name is where a program keeps its files, whoever
+# uses it. ~\, or the variable of the home or of OneDrive as a terminal, a Makefile or CMake writes it, is ~, but ${home.url} is of a product; the ~ of ~~~\n or \~\~
+# is a mark. /run/media and /var/home are of other Linux; /host_mnt, /run/desktop and /System/Volumes, the disk in Docker Desktop and macOS. /mnt/c, /cygdrive/c and
+# /c are a disk of Windows seen from WSL, Cygwin and Git Bash: all of the first two is of the machine, and /c/shoes is a route. \\wsl$ is the disk of Linux seen from
+# Windows, and git writes it //wsl$. All of a disk of Windows, also %HOMEDRIVE%, is of the machine, except the folders of the system, whose name may have spaces: left
+# with .. in the same path, they lead to any other. So is \Users\, but not in App\Users\, and a network folder, also as \\?\UNC\server, smb://, cifs://, afp:// or
+# nfs://. JSON writes each \ twice, and Markdown the first two. B:\n stops even as a line break of JSON: nothing tells it from a folder. (?<![^\W_]) is \b without the
+# _, which is no part of a word here: _C:\x_ is a path in italics. A run of bars is only tried from its first one, or it would take seconds.
 PRIVATE = re.compile(r"(?i:(?<![^\W_])(?:file://\S*|(?:smb|cifs|afp|nfs)://\S+|(?!https?:)[a-z][\w+.-]{0,30}://file/\S*)"
                      r"|(?:(?<!\\)\\+|(?<![:/])(?<![^\W_])/+)wsl(?:\$|\.localhost)[\\/]+\S+)"
                      r"|(?:(?<![^\W_])[a-zA-Z]:(?:\\|(?<![^\W_]/[a-zA-Z]:)/)|(?i:%(?:SystemDrive|HOMEDRIVE)%|\$\{?env:(?:SystemDrive|HOMEDRIVE)[)}]{0,2})[\"']?[\\/])[\\/]*"
                      r"(?!(?i:Program Files|ProgramData|Windows)(?![\w-]|\.\w|[^\n`:*?\"<>|]{0,200}(?<!\.\.)[\\/]\.\.[\\/]))[^\s\\/:*?\"<>|]\S*"
                      r"|(?<!\\)(?<![^\W_])(?P<bar>\\{1,2})(?P=bar)(?:[?.]\\{1,2}(?i:UNC)\\{1,2})?\w[\w.@-]*(?:(?P=bar)|[\\/])[^\s\\/:*?\"<>|]\S*"
-                     r"|(?<![./-])(?<![^\W_])(?:(?<!\\)\\{1,2}Users[\\/]|(?:(?<!:)/)?/(?i:[a-z]/Users)/|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes|root"
-                     r"|private/var|var/folders|run/media|var/home)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))(?!__?[^\w\s/]*(?:\s|$))\S+"
+                     r"|(?<![./-])(?<![^\W_])(?:(?<!\\)\\{1,2}Users[\\/]|(?:(?<!:)/)?/(?i:[a-z]/Users)/|/(?:Users|(?:mnt|cygdrive)/[a-zA-Z]|Volumes"
+                     r"|System/Volumes/Data|host_mnt|run/desktop/mnt/host|root|private/var|var/folders|run/media|var/home)/|~/(?!\.\w)|/home/[\w.@-]+/(?=\.?\w))(?!__?[^\w\s/]*(?:\s|$))\S+"
                      r"|(?:(?<![^\W_])(?<!~)~(?=\\+(?:\w|\.\.))|(?<![./-])(?<![^\W_])/home/\$[({]?(?:USER(?:NAME)?|LOGNAME|whoami)(?!\w)[)}]?"
                      r"|(?i:%(?:HOME|USERPROFILE|HOMEPATH|OneDrive(?:Consumer|Commercial)?)%|\$(?P<open>[({]\$?\{?|env\{)?(?:env:)?(?:HOME|USERPROFILE|HOMEPATH"
-                     r"|OneDrive(?:Consumer|Commercial)?)(?!\w)(?(open)[^)}\s]{0,40}[)}]{1,2})))[\"']?[\\/]+(?![\\/]|\.\w|__?[^\w\s/]*(?:\s|$))\S+")
+                     r"|OneDrive(?:Consumer|Commercial)?)(?!\w)(?(open)(?!\.)[^)}\s]{0,40}[)}]{1,2})))[\"']?[\\/]+(?![\\/]|\.\w|__?[^\w\s/]*(?:\s|$))\S+")
 # The base of a link, without a user or a query: either one can carry a credential.
 BASE = re.compile(r"https?://[^/?@\s]+(?:/[^?\s]*)?", re.I)
 SECTIONS = ("Changes", "Published batches", "Review findings")
@@ -92,7 +92,7 @@ def parse(text):
             if len(head[1]) < 3:
                 item = last = None
             elif item and len(head[1]) > item["level"]:
-                item["rest"] += "\n\n" + text[head.start():end].strip()
+                item["rest"], item["span"] = item["rest"] + "\n\n" + text[head.start():end].strip(), (item["span"][0], end)
                 if re.search(r"\w", text[start:end]):
                     item["within"].append(head[2].strip())
             else:
@@ -103,7 +103,7 @@ def parse(text):
         labels = list(check.LABEL.finditer(mask, start, end))
         item = last = {"level": len(head[1]), "title": named[2].strip(), "dropped": bool(check.DROPPED.search(named[2])),
                 "intro": text[start:labels[0].start() if labels else end].strip(), "fields": [], "tracker": "", "rest": "", "beside": [], "within": [], "after": False,
-                "span": (start, end), "last_line": text.count("\n", 0, len(text[:end].rstrip()))}
+                "said": check.fields(mask[start:end]), "span": (start, end), "last_line": text.count("\n", 0, len(text[:end].rstrip()))}
         found[named[1]] = item
         for label, following in zip(labels, [*labels[1:], None]):
             value = text[label.end():following.start() if following else end]
@@ -116,7 +116,7 @@ def parse(text):
             else:
                 item["fields"].append((label[1], value))
     for item in found.values():
-        values = dict(item["fields"])
+        values = item["said"]  # an ID in a sample is of nobody
         item["epic"] = next((f"E{n}" for n in check.ids("E", values.get("Epic", ""))), None)
         item["stories"] = [f"S{n}" for n in dict.fromkeys(check.ids("S", values.get("Stories", "")))]
         item["needs"] = [f"S{n}" for n in dict.fromkeys(check.ids("S", values.get("Depends on", "").split("—")[0]))]
@@ -182,17 +182,17 @@ def content(name, items, target):
         return "\n".join(f"- {i}. {items[i]['title']}" for i in ids if i in items)
     item, headings, parts = items[name], target.get("headings") or {}, []
     for label, value in item["fields"]:
-        if label == "Epic":
-            value = names([item["epic"]]) or value
-        elif label == "Stories":
-            value = names(s for s in item["stories"] if s in items and not items[s]["dropped"])
+        if label in ("Epic", "Stories"):
+            shown = names([item["epic"]] if label == "Epic" else (s for s in item["stories"] if s in items and not items[s]["dropped"]))
+            if shown or label == "Stories":  # the IDs give way to the titles, and the samples stay
+                value = "\n\n".join(filter(None, [shown, *(m[0] for m in check.FENCE.finditer(value))]))
         elif label == "Depends on":
             value = names(item["needs"]) + "\n\n" + value
         parts.append((label, value))
     if name[0] == "E":
         # The sources and the boundary of an epic are those of its stories.
         own = [(s, dict(items[s]["fields"])) for s in item["stories"] if s in items and not items[s]["dropped"]]
-        covers = dict.fromkeys(c.strip() for _, f in own for c in f.get("Covers", "").split(",") if c.strip())
+        covers = dict.fromkeys(c.strip() for s, _ in own for c in items[s]["said"].get("Covers", "").split(",") if c.strip())
         parts.append(("Covers", ", ".join(covers)))
         parts.append(("Out of scope", "\n\n".join(f"{s}:\n{f['Out of scope']}" for s, f in own if f.get("Out of scope"))))
     text = [item["intro"], *(f"## {headings.get(label, label)}\n\n{value}" for label, value in parts if value), item["rest"].strip()]
@@ -282,7 +282,7 @@ def eligibility(repo, text, items, decisions, problem):
     config = json.loads(check.read(repo / ".kickoff/config.json") or "{}")
     mvp = next((s["path"] for s in config.get("sources", []) if s.get("covers") == "mvp"), check.MVP)
     path = metas.get(source, {}).get("path")
-    cited = any(re.search(rf"/ {re.escape(source)}\b", dict(i["fields"]).get("Covers", "")) for i in items.values())
+    cited = any(re.search(rf"/ {re.escape(source)}\b", i["said"].get("Covers", "")) for i in items.values())
     owner = "mvp" if path == mvp or (not path and not cited) else "feature"
     if lines[0].startswith("P4: missing"):
         problem("coverage", lines[0], owner="breakdown")
@@ -437,7 +437,7 @@ def make_plan(repo, given, snapshot):
     published, name = header.get("status") == "published", header.get("decision", "")
     plan["decision"], plan["source"] = header.get("decision"), header.get("source")
 
-    # The batch, and the published epics and stories it uses.
+    # The batch, and what is only checked: the published epics and stories it uses, and those whose ticket a person made.
     live = {i: item for i, item in items.items() if not item["dropped"]}
     if published:
         # The current batch may be retained already, when only its approval changed.
@@ -449,7 +449,7 @@ def make_plan(repo, given, snapshot):
     else:
         plan["unchecked"] = eligibility(repo, text, items, decisions, problem)
         batch = [i for i in live if not live[i]["tracker"]]
-        used = {n for i in batch for n in (live[i]["epic"], *live[i]["needs"]) if n in items and items[n]["tracker"]}
+        used = {n for i in batch for n in (live[i]["epic"], *live[i]["needs"]) if n in items and items[n]["tracker"]} | {i for d, ids in retained(text) if not d for i in ids if i in live and live[i]["tracker"]}
     unfinished = bool(published and problems)
 
     # Where it goes and how it is represented.
@@ -511,8 +511,8 @@ def make_plan(repo, given, snapshot):
                 copies = [copy for copy in found if copy != ref and tickets[copy].get("trusted") is True]
                 if ref not in tickets:
                     problem("reference", f"{ref} is not in the tracker", i)
-                elif known[ref] != i or (other or "").startswith("kickoff:") and other != keys[i]:
-                    problem("reference", f"{ref} is the ticket of {known[ref] if known[ref] != i else other}", i)
+                elif (twin := next((n for n in items if n != i and items[n]["tracker"] == ref), i)) != i or (other or "").startswith("kickoff:") and other != keys[i]:
+                    problem("reference", f"{ref} is the ticket of {twin if twin != i else other}", i)
                 elif copies:
                     problem("identity", f"{', '.join([ref, *copies])} have the identity of this item", i)
                 else:
@@ -625,7 +625,13 @@ def make_plan(repo, given, snapshot):
         if item["dropped"]:
             found = [item["tracker"]] if item["tracker"] and i in named else [] if item["tracker"] else sorted(
                 ref for ref, owner in known.items() if owner == i and i not in unclear)
-            plan["separate"] += [{"id": i, "ref": ref} for ref in found]
+            for ref in found:
+                says = claimed((tickets or {}).get(ref, {}))
+                owner = next((n for n in live if refs[n] == ref or says and says == keys.get(n)), None)
+                if owner:
+                    plan["unchecked"].append(f"{ref} is the `Tracker:` of {i}, which is dropped, and the ticket of {owner}: closing it is not proposed")
+                else:
+                    plan["separate"].append({"id": i, "ref": ref})
             if not found and not item["tracker"]:  # it may be of somebody else: it is not proposed for closing
                 plan["unchecked"] += [f"{ref} has the identity of {i}, which is dropped, in a quote or in a line that changed: it may be its ticket"
                                       for ref in alike[i] if ref not in strangers and mentions(tickets[ref], keys[i])]
@@ -671,7 +677,7 @@ def make_plan(repo, given, snapshot):
 
 def put(path, content, mode):
     """Create `path` with `content`, never over another file."""
-    with open(path, "xb") as file:
+    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as file:  # nobody else reads it meanwhile
         file.write(content)
         file.flush()
         os.fsync(file.fileno())
@@ -715,8 +721,21 @@ def current(path):
         return None
 
 
-def save(path, raw, refs):
-    """Add the references and `status: published` to the backlog, or raise OSError: ../../../references/knowledge-base.md § Saving."""
+def sources(repo, adopted):
+    """{path: content} of the files that decide whether the batch is published and where, without the backlog and what its save puts beside it. It never raises."""
+    backlog = os.path.realpath(repo / check.BACKLOG)  # it may be a link to another .md of the folder
+    # The walk enters no folder that is a link, or it may never end. In these four, which may be one, what decides something is at the first level.
+    folders = [*os.walk(repo / ".kickoff"), *(next(os.walk(repo / ".kickoff" / top), ("", [], [])) for top in ("decisions", "domains", "features", "product"))]
+    inside = (os.path.relpath(os.path.join(folder, name), repo) for folder, _, names in folders for name in names if name.endswith(".md"))
+    # Only a regular file is read: a pipe or a device may never end.
+    return {name: current(repo / name) if os.path.isfile(repo / name) else None
+            for name in {".kickoff/config.json", *inside, *adopted} if not os.path.realpath(repo / name).casefold().startswith(backlog.casefold())}
+
+
+def save(path, raw, refs, changed):
+    """Add the references and `status: published` to the backlog, or raise OSError: ../../../references/knowledge-base.md § Saving.
+
+    `changed()` names the sources that are not what the plan read."""
     path = path.resolve()
     lines = re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z", raw.decode("utf-8"))
     items = parse("".join(re.sub(r"[\r\n]+\Z", "\n", line) for line in lines))
@@ -764,12 +783,14 @@ def save(path, raw, refs):
             ours = new
             place(path, folder, new, mode)
             checking = True
-            if current(path) != new or current(aside) != raw:
+            moved = changed()
+            if current(path) != new or current(aside) != raw or moved:
                 if os.path.lexists(path):
                     take_out(path, folder, "replaced version")
                 ours = raw
                 place(path, folder, raw, mode)
-                raise OSError("the backlog was not what was prepared once it was saved")
+                raise OSError(f"{', '.join(moved)} changed while the backlog was being saved" if moved
+                              else "the backlog was not what was prepared once it was saved")
         except OSError as error:
             if isinstance(error, FileExistsError):
                 ours = b""
@@ -813,12 +834,22 @@ def main(argv):
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
     target, tracker = (json.loads(p.read_text(encoding="utf-8")) if p else None for p in (args.target, args.tracker))
+    # Which files are adopted, or approved by a decision, is read once: in the middle of a save, a configuration half written would raise.
+    config = json.loads(check.read(repo / ".kickoff/config.json") or "{}")
+    adopted = {*(s["path"] for s in config.get("sources", []) if s.get("path")), check.PRDS[1]}
+    with contextlib.suppress(OSError, UnicodeDecodeError):  # with a backlog of its own the plan says it, and without one nothing is saved
+        adopted |= {meta["path"] for meta, _ in read_decisions(repo).values() if meta.get("path")}
+    before = sources(repo, adopted)
+
+    def changed():
+        now = sources(repo, adopted)
+        return sorted(name for name in {*before, *now} if before.get(name) != now.get(name))
     plan, raw, refs = make_plan(repo, target, tracker)
     if args.command == "finish":
         saved = False
         if plan["status"] == "complete":
             try:
-                save(repo / check.BACKLOG, raw, refs)
+                save(repo / check.BACKLOG, raw, refs, changed)
                 saved = True
                 plan = make_plan(repo, target, tracker)[0]  # what is reported is read back from the saved file
             except OSError as error:

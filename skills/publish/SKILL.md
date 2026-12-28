@@ -164,7 +164,9 @@ avoids it. Do not start if another session is publishing this batch.
    there is none, that it is not what was approved, or that a file is left beside it.
    Then tell the user where each text is. Say why it failed; the tickets are found
    again by their identity, so repeating it creates nothing. If the file was
-   edited, it needs its approval again: `run`. The script saves as
+   edited, it needs its approval again: `run`. When `detail` names another file, as
+   `config.json` or a decision, that file changed during the save: say what changed in
+   it, and plan again with `run`. The script saves as
    `../../references/knowledge-base.md § Saving` says: when it names a temporary
    folder, read there what was different, which may be an edit of the user, and say
    what it is and where.

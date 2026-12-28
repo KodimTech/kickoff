@@ -23,7 +23,9 @@ out where that `Tracker:` comes from:
 - **The files do not say** → ask whether that ticket is the item's, and write nothing
   without an answer. Never remove a reference without knowing: the item would be
   created again. Say in the question that, if it is, `publish` will write nothing in
-  that ticket: neither its text nor its link to the story it depends on.
+  that ticket: neither its text, nor its epic, nor its link to the story it depends
+  on. And that it has to be in the project where the batch goes, and be the ticket of no
+  other item, or the batch stops.
   - **It is not its ticket** → remove that line. The item belongs to the pending batch.
   - **It is its ticket, made by hand** → add a line to `Published batches` with the
     `Source` of the pending batch and that item, without `Decision`: never invent one.
