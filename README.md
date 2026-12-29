@@ -283,14 +283,14 @@ never assumes.
 ### Claude Code
 
 ```
-/plugin marketplace add lbarroeta/kickoff
+/plugin marketplace add KodimTech/kickoff
 /plugin install kickoff@kickoff
 ```
 
 ### Codex
 
 ```
-codex plugin marketplace add lbarroeta/kickoff
+codex plugin marketplace add KodimTech/kickoff
 codex plugin add kickoff@kickoff
 ```
 
