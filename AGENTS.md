@@ -14,8 +14,8 @@ rules in `.konstruct/` and link to their owning document.
 
 [Konstruct configuration](.konstruct/config.json) defines verified commands,
 permissions, languages and tracker. Read [stack](.konstruct/stack.md),
-[conventions](.konstruct/conventions.md) and [testing](.konstruct/testing.md)
-before writing code. Ask about any relevant entry in `unknown[]`; do not guess.
+[conventions](.konstruct/conventions.md), [testing](.konstruct/testing.md) and
+[running](.konstruct/running.md) before writing code. Ask about any relevant entry in `unknown[]`; do not guess.
 
 ## Keep context reliable
 

@@ -328,14 +328,14 @@ The details and what is still unknown: `skills/publish/references/trackers/`.
 ### Claude Code
 
 ```
-/plugin marketplace add lbarroeta/kickoff
+/plugin marketplace add KodimTech/kickoff
 /plugin install kickoff@kickoff
 ```
 
 ### Codex
 
 ```
-codex plugin marketplace add lbarroeta/kickoff
+codex plugin marketplace add KodimTech/kickoff
 codex plugin add kickoff@kickoff
 ```
 

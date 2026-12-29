@@ -2,6 +2,7 @@
   "repo": {
     "default_branch": "main",
     "remote": "origin",
+    "local_only": [],
     "branch_pattern": "{type}/{ticket}-{slug}",
     "commit_convention": "Conventional Commits: <type>(<skill or area>): <imperative, lowercase>, e.g. fix(mvp): check backlog coverage"
   },
@@ -25,7 +26,8 @@
   },
   "rules": {
     "new_dependencies": "never",
-    "migrations": "ask"
+    "migrations": "ask",
+    "copilot_fixes": "allowed"
   },
   "commands": {
     "test_all": "python3 -m unittest discover -s tests",
@@ -89,9 +91,13 @@
   "worktree": {
     "root": null,
     "setup": null,
+    "teardown": null,
     "copy": []
   },
-  "unknown": [
-    "stack.python_min_version"
-  ]
+  "qa": {
+    "enabled": false,
+    "services": []
+  },
+  "companions": [],
+  "unknown": []
 }
