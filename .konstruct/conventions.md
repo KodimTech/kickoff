@@ -31,12 +31,12 @@ Exemplar: `references/decision-boundaries.md:1`.
 ## Things that change together
 
 - Release: the version in `.claude-plugin/plugin.json:3`, `.codex-plugin/plugin.json:3` and the status line in `README.md:13`.
-- Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:75`, `README.md:158`) and `tests/test_direct_launch.py:37`.
+- Direct-launch model or effort of `discovery` or `mvp`: the skill's front matter (`skills/mvp/SKILL.md:3`, `skills/mvp/SKILL.md:7`), its launcher (`bin/kickoff-mvp:4`), the README (`README.md:78`, `README.md:161`) and `tests/test_direct_launch.py:37`.
 - Behaviour of a skill: its scenarios in `evals/<skill>-scenarios.md`. See [testing](testing.md).
 - What a shared rule holds or lets through (a conflict, a stale approval, an open question): every skill with a gate on that state, also one that does not cite the rule yet, and the rules of `run`. Search by the state, not by the citation: an accepted conflict is in `skills/breakdown/SKILL.md:109`, `skills/mvp/SKILL.md:80` and `skills/run/references/routing.md:97`.
 
 ## Git
 
-- Commits: `<type>(<skill or area>): <imperative>`, in English. 31 of the 32 non-merge commits on `main`.
+- Commits: `<type>(<skill or area>): <imperative>`, in English. 45 of the 47 non-merge commits on `main`; a squash merge takes the PR title instead (#12).
 - Branches: `<type>/KICKOFF-<n>-<slug>`, as in `feat/KICKOFF-13-mvp`. Older ones have no ticket.
-- PR title: `[KICKOFF-<n>] <type>(<skill>): <Spanish text>`. Newest form, one case so far (#8).
+- PR title: `[KICKOFF-<n>] <type>(<skill>): <Spanish text>`. The form of #8, #9, #10, #12 and #13; older ones have no ticket.
