@@ -37,7 +37,13 @@ LABEL = re.compile(r"^(Epic|Outcome|Stories|Acceptance|Covers|Links|Out of scope
 # A code block or span, whose text is not a link, or the target of a link. As many ` as open a span close it, in its line or in a later one of its paragraph:
 # a line that opens a block, a field, a list, a table, a quote or a heading ends it, or a loose ` would hide the links up to the next one. Markdown reads \\ and \`
 # in order, before the spans, and a ` that nothing closes is only a sign. To look for links in more than one line, pass the text through `ended`.
-LINK = re.compile(rf"(?P<code>{FENCE.pattern}|(?P<escaped>\\`)?(?P<ticks>`+)(?!`)(?:(?(escaped)(?!\\``))(?:[^\n]|\n(?<!\x1f\n)(?![ \t]*(?:$|[-*+>|#=_<]|\d+[.)]|`{{3}}|~{{3}})|{LABEL.pattern})))*?(?<!`)(?P=ticks)(?!`)|\\(?:\\|`+)|`+)|\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))", re.M)
+STOPS = rf"(?<!\x1f\n)(?![ \t]*(?:$|[-*+>|#=_<]|\d+[.)]|`{{3}}|~{{3}})|{LABEL.pattern})"
+SPAN = rf"(?P<escaped>\\`)?(?P<ticks>`+)(?!`)(?:(?(escaped)(?!\\``))(?:[^\n]|\n{STOPS}))*?(?<!`)(?P=ticks)(?!`)"
+TARGET = r"\]\((?:<(?P<delimited>[^<>\n]*)>|(?P<bare>[^)\s]+))"
+# The other ways to write a link, which a ticket does not carry, or not as a link: a definition, `[1]: path`, a space after the parenthesis and an HTML tag.
+OTHER = (rf"^(?:{LABEL.pattern})?(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*\[(?!\^|\s*\])[^\]\n]+\]:[ \t]*(?:<[^<>\n]*>|\S+)"
+         r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?(?=[^\S\n]*$)|\]\(\s+[^\s)]+|(?i:<a\s[^<>\n]*?\bhref\s*=\s*[^\s>]+)""")
+LINK = re.compile(rf"(?P<code>{FENCE.pattern}|{SPAN}|\\(?:\\|`+)|`+)|{TARGET}|(?P<other>{OTHER})", re.M)
 DROPPED = re.compile(r"— dropped\b(.*)")
 DROPPED_BODY = re.compile(r"(^#{1,6} [ES]\d+\. .*— dropped\b.*\n)(?:(?!#{1,6} .).*\n?)*", re.M)
 
@@ -117,7 +123,9 @@ def link_errors(path, text):
     errs = []
     for m in LINK.finditer(ended(text)):
         link = m["delimited"] or m["bare"]
-        if m["code"] or re.match(r"[a-zA-Z][\w+.-]*:|//", link):
+        if m["other"]:
+            errs.append(f"broken link {' '.join(m['other'].split())}: write it as [text](address)")
+        if not link or re.match(r"[a-zA-Z][\w+.-]*:|//", link):
             continue
         name, _, anchor = unquote(link).partition("#")
         target = path.parent / name if name else path

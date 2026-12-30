@@ -231,14 +231,14 @@ lines about tickets.
        crashed.
     2. `needs_input`: the destination the user has not given, which backlog is
        the one of record, which file is the good one (an original set aside), `identity`, `reference`, `edited` or `relation`, a new
-       ticket that comes in `foreign`, a ticket of `same_title` that is the item, with its
-       identity in a quote, cut or changed (`references/plan.md § Show it`), or a story that did not say what its source
+       ticket that comes in `foreign`, a ticket of `same_title` or `unchecked` that is, or
+       seems to be, of an item that the batch would create (`references/plan.md § Show it`), or a story that did not say what its source
        says when this session read them: a person has to say which ticket or text
        counts.
     3. `needs_approval`: the plan, or `finish`, is `unauthorized` and neither a line of `unchecked`
        nor the account you publish with stops it, unless this call saved the destination.
-    4. `blocked`: any other problem, the tool's included, and a line of `unchecked` that
-       stops the batch: its owner is `breakdown`. When the account you publish with is
+    4. `blocked`: any other problem, the tool's included, and any other line of `unchecked`
+       that stops the batch: its owner is `breakdown`. When the account you publish with is
        what stops it, it has no owner.
     5. `completed`: the batch was published now, or this call saved the
        destination and the plan is `unauthorized`: nothing changed after a yes, and

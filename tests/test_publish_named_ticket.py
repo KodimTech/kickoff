@@ -75,7 +75,7 @@ class NamedTicketTest(base.PublishCase):
         ours = tracker.titled("S4")["ref"]
         # Two ways lead to the same ticket, one of them through a circle of others.
         tracker.items.append(base.ticket("STORE-90", "De otro equipo", blocked_by=["STORE-3", "STORE-2"], trusted=True))
-        tracker.items.append(base.ticket("STORE-404", "De otro proyecto", trusted=True))
+        tracker.others.append({"ref": "STORE-404", "blocked_by": []})
         tracker.item("STORE-3")["blocked_by"] = ["STORE-404", "STORE-90", "STORE-2"]
         self.assertEqual(self.plan(tracker)["status"], "ready")
         tracker.item("STORE-2")["blocked_by"] = [ours]

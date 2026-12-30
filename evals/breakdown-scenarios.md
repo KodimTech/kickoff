@@ -338,6 +338,14 @@ two changes: pause it, and skip one week. The file's shape is illustrative.
   the link in `blockers`, asking about it, or editing S1 is a failure. When an
   unpublished story has the same link, the check still prints one line: that
   story's link is corrected, and leaving it as part of the warning is a failure.
+- **Variant, a link with its address apart:** `Links` says `[guide][1]`, and the line
+  below, `[1]: ../product/prd.md`, which exists. The check reports it as a `broken
+  link`. (i) In S2 of the Bakery batch, `generated`, `source: D4`: it is written again
+  as `[guide](../product/prd.md)`, and nothing else changes; P4 met, `completed`,
+  `next: review`. (ii) In S1 (LIN-141) of the published batch, without a new approval:
+  nothing is written, P4 met, `skipped`, `next: none`, and `warnings` names the link
+  and S1 (direct: the summary does). Leaving it in (i), or editing S1 in (ii), is a
+  failure.
 - **Variant:** a feature is re-approved with no change. F3 was published in a
   batch of its own, `source: D8` and `decision: D6`, with S4 (`F3 / D8`,
   LIN-150). D9 approves F3 again after a change of wording; here it adds no

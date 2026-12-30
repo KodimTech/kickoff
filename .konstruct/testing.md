@@ -18,7 +18,7 @@ Exemplar: `tests/test_discovery_check.py:1`. `unittest`, no plugins.
 - Assert the message or row the user sees: `tests/test_discovery_check.py:67`, `tests/test_audit.py:97`.
 - Launchers run for real with a fake `codex` first in `PATH`: `tests/test_direct_launch.py:16`.
 - No network, no database, no real model.
-- A rule of a script about backlog items has a test for each state in which an item can reach it (no ticket yet, a ticket but no `Tracker:`, with `Tracker:`, dropped), for stories and for epics: `tests/test_breakdown_check.py:516`, `tests/test_publish.py:1286`.
+- A rule of a script about backlog items has a test for each state in which an item can reach it (no ticket yet, a ticket but no `Tracker:`, with `Tracker:`, dropped) and, when it looks at the ticket, for each state of that ticket (not read, gone, moved to another project, without its identity line, only a copy left), for stories and for epics: `tests/test_breakdown_check.py:516`, `tests/test_publish.py:1286`, `tests/test_publish.py:3699`, `tests/test_publish.py:4048`.
 
 ## Acceptance scenarios — `evals/<skill>-scenarios.md`
 

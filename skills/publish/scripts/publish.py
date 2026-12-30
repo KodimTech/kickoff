@@ -7,11 +7,11 @@ Usage: python3 publish.py plan   <repo> [--target target.json] [--tracker tracke
 `--target`: how the batch is represented, {"state", "parent", "dependencies"} and,
 optional, {"labels", "links", "headings"}; without it, the one recorded with the
 authorization. `--tracker`: what the agent read from the project, {"project_id",
-"complete", "items": [{"ref", "key", "title", "body", "parent", "blocked_by",
-"trusted"}]}. `trusted` false: who created the ticket cannot write in the project, so
-it is never an item; a ticket with the identity of an item and neither `true` nor
-`false` stops the plan, unless it is already the `Tracker:` of that item. Both files,
-with every field: ../references/plan.md.
+"complete", "items": [{"ref", "key", "title", "body", "parent", "blocked_by", "trusted"}],
+"others": [tickets of other projects: they only say what blocks what]}. `trusted` false:
+who created the ticket cannot write in the project, so it is never an item; one with the
+identity of an item and neither `true` nor `false` stops the plan, unless it is already
+the `Tracker:` of that item. Both files, with every field: ../references/plan.md.
 
 Prints one JSON object: status, items, pending operations, problems, the tickets of
 strangers that look like an item (`foreign`), what nobody checked and the text that no
@@ -167,7 +167,7 @@ def absolute(links):
     """A replacement for LINK: a path relative to the backlog becomes one from the root of the repository."""
     def swap(m):
         link = m["delimited"] or m["bare"]
-        if m["code"] or re.match(r"[a-zA-Z][\w+.-]*:|/", link):
+        if not link or re.match(r"[a-zA-Z][\w+.-]*:|/", link):
             return m[0]
         path, sep, anchor = link.partition("#")
         path = posixpath.normpath(posixpath.join(posixpath.dirname(check.BACKLOG), path)) if path else check.BACKLOG
@@ -228,7 +228,7 @@ def unmark(body):
 def private(text):
     """The first path of this machine, or link that leaves the repository, or None."""
     text = text.replace("\\/", "/")  # the JSON of PHP writes each / so
-    outside = (m["delimited"] or m["bare"] for m in LINK.finditer(check.ended(text)) if not m["code"])
+    outside = (m["delimited"] or m["bare"] for m in LINK.finditer(check.ended(text)) if m["delimited"] or m["bare"])
     found = PRIVATE.search(text)
     return found[0] if found else next((link for link in outside if re.search(r"(?:^|/)\.\.(?:[/#]|$)", link)), None)
 
@@ -323,12 +323,12 @@ def eligibility(repo, text, items, decisions, problem):
     if header.get("open_findings") != str(len(findings)):
         problem("findings", f"open_findings is {header.get('open_findings', 'missing')} and {len(findings)} findings are open", owner="review")
     # What was authorized quotes titles of the backlog: it accepts nothing.
-    approval = decisions.get(name, ({}, ""))[1].split(HEADING)[0]
-    earlier = [(d, decisions.get(d, ({}, ""))[1]) for d, _ in retained(text)]
+    approval = readable_text(decisions.get(name, ({}, ""))[1]).split(HEADING)[0]
+    earlier = [(d, blank(decisions.get(d, ({}, ""))[1])) for d, _ in retained(text)]
     for finding, body in findings.items():
         for accepted in re.findall(rf"\b{finding},\s*(D\d+)\b", approval):
             meta, reason = decisions.get(accepted, ({}, ""))
-            if (meta.get("status") == "accepted" and re.search(rf"^Scope:.*\b{finding}\b", reason, re.M)
+            if (meta.get("status") == "accepted" and re.search(rf"^Scope:.*\b{finding}\b", readable_text(reason), re.M)
                     and not any(d == accepted or re.search(rf"\b{accepted}\b", old) for d, old in earlier)):
                 break
         else:
@@ -340,9 +340,9 @@ def eligibility(repo, text, items, decisions, problem):
 
 # --- the authorization
 
-def recorded(decision):
-    """The last authorization in a decision, or None. One that cannot be read authorizes nothing."""
-    blocks = RECORDED.findall(decision[1]) if decision else []
+def recorded(name, decision):
+    """The last authorization in the decision `name`, or None. One that cannot be read, or that is not of that decision, authorizes nothing."""
+    blocks = authorizations(name, decision[1]) if decision else []
     try:
         found = json.loads(blocks[-1]) if blocks else None
     except ValueError:
@@ -459,7 +459,7 @@ def make_plan(repo, given, snapshot):
     missing = [k for k in (*DESTINATION, *(["team"] if linear else [])) if k not in destination]
     if missing:
         problem("unconfigured", f"`tracker` in .kickoff/config.json has no {', '.join(missing)}", missing=missing)
-    allowed = recorded(decisions.get(name))
+    allowed = recorded(name, decisions.get(name))
     # What was sent is compared with the target it was sent with.
     target = allowed["target"] if allowed and (published or given is None) else given or {}
     target = plan["target"] = {k: target[k] for k in ("state", "labels", "parent", "dependencies", "links", "headings") if k in target}
@@ -483,22 +483,21 @@ def make_plan(repo, given, snapshot):
     nests, links = target.get("parent") == "native", target.get("dependencies") == "native"
 
     # What the tracker has.
-    entries = (snapshot or {}).get("items")
-    readable = snapshot is not None and snapshot.get("complete") is True and isinstance(entries, list) and all(
-        isinstance(t, dict) and t.get("ref") and isinstance(t["ref"], str) for t in entries)
+    entries, others = (snapshot or {}).get("items"), (snapshot or {}).get("others") or []
+    readable = snapshot is not None and snapshot.get("complete") is True and isinstance(entries, list) and isinstance(others, list) and all(
+        isinstance(t, dict) and t.get("ref") and isinstance(t["ref"], str) for t in [*entries, *others])
     if not readable:
         problem("tracker", "the project was not read, or not whole: nothing proves that a ticket does not exist")
     elif not missing and str(snapshot.get("project_id")) != str(destination["project_id"]):
         problem("tracker", f"what was read is the project {snapshot.get('project_id')}, not {destination['project_id']}")
         readable = False
-    tickets = {t["ref"]: t for t in entries} if readable and not missing else None
+    others = {t["ref"]: t for t in others} if readable and not missing else {}  # of other projects: they only say what blocks what
+    tickets = {t["ref"]: t for t in entries if t["ref"] not in others} if readable and not missing else None
     known = {item["tracker"]: i for i, item in items.items() if item["tracker"]}  # reference → ID
-    refs, unclear = {i: item["tracker"] or None for i, item in items.items()}, set()
-    keys = {}
+    refs, unclear, keys = {i: item["tracker"] or None for i, item in items.items()}, set(), {}
     if tickets is not None:
         base = ":".join(["kickoff", *(quote(str(destination[k]), safe="") for k in ("product", "project_id"))])
-        keys = {i: f"{base}:{i}" for i in items}
-        matches = {}
+        keys, matches = {i: f"{base}:{i}" for i in items}, {}
         for ref in sorted(tickets):
             # Reading the samples of a long text takes long: only of the ones that name this project.
             if tickets[ref].get("key") or f"{base}:" in (tickets[ref].get("body") or ""):
@@ -510,7 +509,7 @@ def make_plan(repo, given, snapshot):
                 other = claimed(tickets[ref]) if ref in tickets else None
                 copies = [copy for copy in found if copy != ref and tickets[copy].get("trusted") is True]
                 if ref not in tickets:
-                    problem("reference", f"{ref} is not in the tracker", i)
+                    problem("reference", f"{ref} is {'in another project' if ref in others else 'not in the tracker'}", i)
                 elif (twin := next((n for n in items if n != i and items[n]["tracker"] == ref), i)) != i or (other or "").startswith("kickoff:") and other != keys[i]:
                     problem("reference", f"{ref} is the ticket of {twin if twin != i else other}", i)
                 elif copies:
@@ -526,22 +525,23 @@ def make_plan(repo, given, snapshot):
                 unclear.add(i)
             elif found:
                 refs[i] = found[0]
-        for i in items:
-            for ref in matches.get(keys[i], []):
-                if ref != items[i]["tracker"] and not isinstance(tickets[ref].get("trusted"), bool):
-                    problem("tracker", f"{ref} has the identity of this item and was read without its trusted, true or false", i)
-                    unclear.add(i)
-        unread = [ref for ref, t in tickets.items() if t.get("trusted") is not False and not t.get("key")
+            elif away := [ref for ref, t in others.items() if identity(t) == keys[i] or t.get("trusted") is not False and mentions(t, keys[i])]:
+                problem("reference", f"{', '.join(away)} has the identity of this item, or has it in a quote, cut or changed, and is in another project", i)
+                unclear.add(i)
+        for i, ref in ((i, ref) for i in items for ref in matches.get(keys[i], []) if ref != items[i]["tracker"] and not isinstance(tickets[ref].get("trusted"), bool)):
+            problem("tracker", f"{ref} has the identity of this item and was read without its trusted, true or false", i)
+            unclear.add(i)
+        unread = [ref for ref, t in {**tickets, **others}.items() if t.get("trusted") is not False and not t.get("key")
                   and not isinstance(t.get("body"), str) and ref not in known]
         if unread and not published and any(not refs[i] and i not in unclear for i in batch):
             problem("tracker", f"nobody read whose tickets these are, without a key or a text: {', '.join(sorted(unread))}")
+            unclear.update(i for i in batch if not refs[i])
         known.update({ref: i for i in items for ref in matches.get(keys[i], []) if ref not in known})
 
     titles = {i: {plain(t).casefold() for t in (item["title"], f"{i}. {item['title']}")} for i, item in items.items()}
     # A ticket whose identity line became a quote, or was changed, may still be the item: it is asked, not created again in silence.
-    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if ref not in known and (
-                 plain(t.get("title") or "").casefold() in titles[i] or i in keys and mentions(t, keys[i])))
-             for i in items}
+    alike = {i: sorted(ref for ref, t in (tickets or {}).items() if (ref != refs.get(o := known.get(ref)) or items[o]["dropped"] and claimed(t) != keys.get(o)) and (
+                 plain(t.get("title") or "").casefold() in titles[i] or i in keys and mentions(t, keys[i]))) for i in items}
     strangers = {ref: t.get("key") for ref, t in (tickets or {}).items() if t.get("trusted") is False and ref not in known}
 
     # Each ticket against what is approved now.
@@ -581,7 +581,7 @@ def make_plan(repo, given, snapshot):
         if kept:
             plan["drift"].append({"id": i, "fields": kept})
     if links and tickets and not published:
-        unread = set()
+        unread, around = set(), {**tickets, **others}
         for i in batch:
             for n in (n for n in live[i]["needs"] if n in live and n != i):
                 chains, seen = [[refs[n] or n]], set()  # an item without a ticket goes by its ID
@@ -593,13 +593,13 @@ def make_plan(repo, given, snapshot):
                     if last in seen:
                         continue
                     seen.add(last)
-                    if last not in tickets and last not in items:
+                    if last not in around and last not in items:
                         # What is linked already closes no new cycle, and a reference that leads nowhere is said above.
                         if (i, n) in missing_links and last not in unread and known.get(last) not in unclear:
                             unread.add(last)
                             problem("tracker", f"{last} was not read, and it is in the chain that blocks {i}", known.get(last))
                         continue
-                    item, ticket = known.get(last, last), tickets.get(last, {"blocked_by": []})
+                    item, ticket = known.get(last, last), around.get(last, {"blocked_by": []})
                     waits = ticket.get("blocked_by")
                     if not isinstance(waits, list):
                         waits = []
@@ -634,12 +634,13 @@ def make_plan(repo, given, snapshot):
                 # Without an identity that counts, one in a quote or in a line that changed is enough to not propose it.
                 names = [says] if says.startswith("kickoff:") else re.findall(r"kickoff:[^\s:`]+:[^\s:`]+:[ES]\d+", ticket.get("body") or "")
                 owner = next((n for n in live if refs[n] == ref or keys.get(n) in names), next((key for key in names if key != keys.get(i)), None))
-                if not (names or owner):  # a title is only a hint: any identity counts more
+                # A title is only a hint: any identity counts more, but a copy keeps the one of the first.
+                if not owner and (not names or ref != item["tracker"]):
                     owner = next((f"{n}, by its title" for n in live if plain(ticket.get("title") or "").casefold() in titles[n]), None)
                 if ref != item["tracker"] and len(ours) > 1:
                     plan["unchecked"].append(f"{ref} has the identity of {i}, which is dropped, and so has {', '.join(o for o in ours if o != ref)}: it may be a copy with other work, and closing it is not proposed")
                 elif owner:
-                    plan["unchecked"].append(f"{ref} is the `Tracker:` of {i}, which is dropped, and the ticket of {owner}: closing it is not proposed")
+                    plan["unchecked"].append(f"{ref} {'is the `Tracker:`' if ref == item['tracker'] else 'has the identity'} of {i}, which is dropped, and the ticket of {owner}: closing it is not proposed")
                 elif not (says.startswith("kickoff:") or isinstance(ticket.get("body"), str)):
                     plan["unchecked"].append(f"{ref} is the `Tracker:` of {i}, which is dropped, and nobody read it in the project: closing it is not proposed")
                 else:
@@ -678,11 +679,39 @@ def make_plan(repo, given, snapshot):
     while not allowed and last in decisions and last not in seen:  # what the replaced approval authorized is only compared
         seen.add(last)
         last = next((f"D{n}" for n in check.ids("D", decisions[last][0].get("supersedes", ""))), None)
-        allowed = recorded(decisions.get(last))
+        allowed = recorded(last, decisions.get(last))
     plan["status"] = "unauthorized"
     plan["differences"] = differences(allowed, destination, target, contents) if allowed else []
     plan["authorization"] = authorization(name, destination, target, plan["items"], contents)
     return plan, raw, sent
+
+
+# --- what a decision shows
+
+# What a decision does not show as its own text, or nobody can tell: its header, a code block, a comment, an HTML element, a definition, which Markdown never shows, and an
+# indented sample. One that nobody closed goes on to the end; a code block inside a quote, to the end of the quote.
+START = r"^(?:[ \t>]|(?:[-*+]|\d+[.)])[ \t])*"  # what may be in a line before one of them
+HEADER = r"\A---\n(?s:.*?)\n---$"
+UNCLOSED = rf"^(?=[ \t\d.)*+-]*>){START}(?:`{{3}}|~{{3}})[^\n]*(?:\n[ \t]*>[^\n]*)*|{START}(?:`{{3,}}(?![^\n]*`)|~{{3}})(?s:.*)"
+COMMENT = rf"(?:{START}|(?<!`))<!--(?s:.*?)-->"
+ELEMENT = rf"{START}<(?:[!?]|(?!(?:a|br|hr|img)\b)(?P<tag>[a-zA-Z][\w-]*)(?=[\s/>]))(?s:.*</(?P=tag)\s*>|.*)"
+# Its title may go on to the end of the paragraph, which a heading, a block or HTML also ends.
+DEFINITION = rf"{START}\[[^\]\n]+\]:[^\n]*(?:\n(?![ \t>]*$|{START}(?:#{{1,6}}[ \t]|`{{3}}|~{{3}}|<))[^\n]*)*"
+INDENTED = r"(?: {4}(?! *(?:`{3}|~{3}))|\t)[^\n]*"
+SAMPLE = rf"^[ \t]*\n(?![ \t]*(?:$|(?:[-*+]|\d+[.)])[ \t])){INDENTED}(?:\n(?:{INDENTED}|[ \t]*$))*"  # one that starts as a list may be one
+HIDDEN = re.compile("|".join((HEADER, check.FENCE.pattern, UNCLOSED, COMMENT, ELEMENT, DEFINITION, SAMPLE)), re.M)
+
+
+def readable_text(text):
+    """`text` with what a decision does not show in blank."""
+    return HIDDEN.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+
+
+def authorizations(name, text):
+    """What each block of an authorization that is in view says; nothing, when what is above it is not what `authorization` writes for the decision `name`."""
+    above, seen = re.compile(rf"^{HEADING}\n\nBatch: {name}\nDestination: .*\nTarget: .*\n\n(?:- .*\n)*\n\Z", re.M), readable_text(text)
+    blocks = ((above.search(text, 0, block.start()), m[1]) for block in HIDDEN.finditer(text) if (m := RECORDED.fullmatch(block[0])))
+    return [said if found and seen.startswith(HEADING, found.start()) else "" for found, said in blocks]
 
 
 # --- the only write
@@ -739,9 +768,18 @@ def sources(repo, adopted):
     # The walk enters no folder that is a link, or it may never end. In these four, which may be one, what decides something is at the first level.
     folders = [*os.walk(repo / ".kickoff"), *(next(os.walk(repo / ".kickoff" / top), ("", [], [])) for top in ("decisions", "domains", "features", "product"))]
     inside = (os.path.relpath(os.path.join(folder, name), repo) for folder, _, names in folders for name in names if name.endswith(".md"))
+
+    def own(name):
+        """Whether it is the backlog or its original. Where upper case does not count, another name of the same file is too."""
+        real = os.path.realpath(repo / name)
+        mine = next((path for path in (backlog, f"{backlog}.kickoff-original") if real.casefold() == path.casefold()), None)
+        with contextlib.suppress(OSError):  # one that does not exist is no other file
+            return mine is not None and (real == mine or os.path.samefile(real, mine))
+        return False
+
     # Only a regular file is read: a pipe or a device may never end.
     return {name: current(repo / name) if os.path.isfile(repo / name) else None
-            for name in {".kickoff/config.json", *inside, *adopted} if os.path.realpath(repo / name).casefold() not in (backlog.casefold(), f"{backlog}.kickoff-original".casefold())}
+            for name in {".kickoff/config.json", *inside, *adopted} if not own(name)}
 
 
 def save(path, raw, refs, changed):

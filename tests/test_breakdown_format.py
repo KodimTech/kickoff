@@ -1,6 +1,7 @@
 """python3 -m unittest discover -s tests"""
 import importlib.util
 import re
+import time
 import unittest
 from pathlib import Path
 
@@ -234,6 +235,47 @@ class BreakdownFormatTest(unittest.TestCase):
     def test_hyphenated_domain(self):
         self.assertEqual(self.case.backlog(("Covers: H2 AC3", "Covers: H2 AC3, pick-up R1"),
                                            **{"domains/pick-up.md": "# Retiro\n\n### R1. Se retira en el local.\n"}), self.case.run_check())
+
+    def test_a_link_without_an_address_is_only_text(self):
+        line = "- Pedido vacío: no se envía e informa el motivo.\n"
+        try:
+            self.assertEqual(self.case.backlog((line, f"{line}- Ayuda: ver [guía](<>).\n")), self.case.run_check())
+        except TypeError as error:
+            self.fail(f"a link without an address ends in an error of Python: {error}")
+
+
+class OtherLinkTest(unittest.TestCase):
+    """Provisional (KICKOFF-17, round 20): the owner has not said yet whether these forms are an error with any address. Its other half has the same name in test_publish.py."""
+
+    case, LINE = base.BreakdownCheckTest(), "- Pedido vacío: no se envía e informa el motivo.\n"
+
+    def errors(self, said):
+        return self.case.backlog((self.LINE, f"{self.LINE}\n{said}\n\n"))[1]
+
+    def test_another_way_to_write_a_link_is_an_error(self):
+        for said in ("[1]: {}", "[1]: <{}> 'La guía'", "- [1]: {} (la guía)", "> [1]: {}", "Ver [guía]( {}).", "Ver [guía](\n{}).", "Ver <a href=\"{}\">.", "Ver <A id=x HREF = {}>."):
+            for link in ("../product/prd.md", "gone.md", "https://acme.test/guia"):
+                with self.subTest(said, link=link):
+                    errors = self.errors(said.format(link))
+                    self.assertEqual(len(errors), 1, "another way to write a link is no error")
+                    self.assertTrue(errors[0].startswith("broken link ") and link in errors[0] and "[text](address)" in errors[0], errors)
+
+    def test_what_is_not_a_link_is_no_error(self):
+        for said in ("```\n[1]: gone.md\n```", "Usa `[1]: gone.md` y `[guía]( gone.md)`.", "`<a href=\"gone.md\">`", "[^1]: nota", "- [ ] caso", "[ ]: caso", "[Nota]: el usuario ve algo", "- [Pago]: tarjeta (Visa) o efectivo", "[Nota]: total(x) suma todo", "matriz[0][1]"):
+            with self.subTest(said):
+                self.assertEqual(self.errors(said), [])
+
+    def test_the_links_after_one_are_still_looked_at(self):
+        for said in ("[Nota]: ver [guía](gone.md)", "[^1]: ver [guía](gone.md)", "[1]: https://acme.test/a\nVer [guía](gone.md)", "Ver <a href=x> y [guía](gone.md)", "Ver [uno]( x) y [guía](gone.md)"):
+            with self.subTest(said):
+                self.assertIn("broken link gone.md", self.errors(said))
+
+    def test_a_long_text_with_almost_a_link_does_not_hold_the_check(self):
+        for text in ("[a]: x ", "[a]: x (", "[", "[a", "]( ", "](" + " " * 50, "<a ", "<a href ", "- ", "> - ", "\n[a]: ", "\n- [a]: x (b", "\nLinks: [", "[a]: `"):
+            with self.subTest(text):
+                start = time.process_time()
+                self.errors("[a]" + text * (40_000 // len(text)))
+                self.assertLess(time.process_time() - start, 2, "looking for the links takes too long")
 
 
 if __name__ == "__main__":

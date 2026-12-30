@@ -58,7 +58,8 @@ Nothing here is a question for the user: propose it, and the plan shows it.
 ```json
 { "project_id": "p-1", "complete": true, "items": [
   { "ref": "STORE-2", "key": null, "title": "…", "body": "…", "parent": "STORE-1",
-    "blocked_by": [], "state": "…", "trusted": true } ] }
+    "blocked_by": [], "state": "…", "trusted": true } ],
+  "others": [] }
 ```
 
 - Read **every page**, closed and archived tickets included. `complete` is `true`
@@ -67,10 +68,14 @@ Nothing here is a question for the user: propose it, and the plan shows it.
 - `ref` is what `Tracker:` holds. `parent` and `blocked_by` use the same
   references; `blocked_by` lists what blocks this ticket. Read it also in each ticket
   that blocks one of the batch, or that will block a story that does not exist yet,
-  whether or not it is of the backlog, and in the ones that block that one: a ticket of another project that is in that chain goes in `items`
-  too, with all its fields. When it cannot be read and the link is still to be made, the
-  batch stops: a person gives access to it, or removes that blocking. `null` and `[]` say
-  that you read it and there is none, and `""` that the text is empty.
+  whether or not it is of the backlog, and in the ones that block that one. A ticket of
+  another project that is in that chain goes in `others`, with its `ref`, `blocked_by`,
+  `key`, `body` and `trusted`, and never in `items`, also when it was of this project and
+  somebody moved it: `others` only says what blocks what. While something is left to
+  create, one that has neither `key` nor `body` stops the batch: nobody knows whose it is.
+  When it cannot be read and the link is still to be made, the batch stops: a person gives
+  access to it, or removes that blocking. `null` and `[]` say that you read it and there is
+  none, and `""` that the text is empty.
 - `key` is the provider's external field, `null` when it is empty or does not
   exist.
 - `body` is the Markdown that was sent. A provider that keeps another format is
@@ -146,7 +151,9 @@ say so.
   ones whose ticket a person made by hand, as `reuse`.
   `create` with a `ref` is already created and up to date. `same_title` are
   tickets with that title, or with the identity line of the item where it does not count:
-  in a code block or a quote, or cut or changed. They are shown, never used.
+  in a code block or a quote, or cut or changed. Also a copy that has the identity of another
+  item, and the `Tracker:` of a dropped one that lost its identity. They are shown, never
+  used, and one that the yes did not cover makes the plan `unauthorized` again.
 - `foreign`: tickets with `trusted: false` that carry the identity of an item, also in a
   quote, cut or changed, or its title. They are never used, updated or proposed for
   closing, and they hold nothing.
@@ -162,15 +169,18 @@ say so.
   one that is not dropped, or that nobody read in the project: say whose it is or seems to
   be, or that it was not read, and never propose closing it. And a ticket with the identity
   of a dropped item when another one has it too: "Duplicate" copies that line, and the copy
-  may be other work. Say both, and never propose closing the copy. When either one is, or
-  seems to be, of an item that the batch would create, read it and settle that before
-  asking, as with `same_title` (§ Show it). None of these tickets stops the batch, with one
-  exception: the ticket of an item that the batch has or uses is also a `reference` problem,
-  and that does stop it.
+  may be other work. Say both, and never propose closing the copy. And a ticket with the
+  identity of a dropped item that is not its `Tracker:` and has the title of one that is not
+  dropped: it may be a copy whose original is gone. Say whose it seems to be, and never
+  propose closing it. When one of these is, or seems to be, of an item that the batch
+  would create, read it and settle that before asking, as with `same_title` (§ Show it).
+  None of these tickets stops the batch, with one exception: the ticket of an item that
+  the batch has or uses is also a `reference` problem, and that does stop it.
 - `differences`: what changed since the last authorization.
 - `separate`: tickets of dropped items that were read and that nothing says are of
   something else: the one in `Tracker:` and, when that one does not have the identity of the
-  item, the only other one that does. Closing one is another proposal.
+  item, the only other one that does, unless it has the title of one that is not dropped.
+  Closing one is another proposal.
 - `drift`: what a ticket says that is not what is approved, and will not be
   changed. `blocked_by` there is a dependency that is not approved or, once the batch
   is published, an approved one that is missing: compare both sides and say which. A
@@ -178,12 +188,12 @@ say so.
 
 | `code` | What to do |
 | --- | --- |
-| `backlog_approval`, `scope_approval`, `coverage`, `findings` | Goes to its `owner`, through `run`. `coverage` with an ID may be a `Tracker:` that no line of `Published batches` names. It may be of an example, and that item was never published; it may be real, and the line of its batch is missing or incomplete; or a person wrote it: `breakdown` settles which one, as the start of `../../breakdown/references/batches.md` says, and the batch is approved again. It may also be a code block that is never closed, in the text of an item without `Tracker:`. A line with the marks and something else, `~~~ end`, does not close it. `breakdown` closes it, and the batch is approved again. When the block is closed already (`- - ~~~`, or a sample in a list item that contains another item opened with the same mark), what helps is to put its opening on a line of its own. When many lines inside it start with its mark, what helps is a longer mark around it |
+| `backlog_approval`, `scope_approval`, `coverage`, `findings` | Goes to its `owner`, through `run`. `coverage` with an ID may be a `Tracker:` that no line of `Published batches` names. It may be of an example, and that item was never published; it may be real, and the line of its batch is missing or incomplete; or a person wrote it: `breakdown` settles which one, as the start of `../../breakdown/references/batches.md` says, and the batch is approved again. It may also be a code block that is never closed, in the text of an item without `Tracker:`. A line with the marks and something else, `~~~ end`, does not close it. `breakdown` closes it, and the batch is approved again. When the block is closed already (`- - ~~~`, or a sample in a list item that contains another item opened with the same mark), what helps is to put its opening on a line of its own. When many lines inside it start with its mark, what helps is a longer mark around it. `findings`: an acceptance (`RV1, D5`, or the `Scope:` of the decision that accepts it) that is in a sample, a comment, HTML or a definition (`[note]: …`), with the lines right below it, does not count, nor what follows one of them that nobody closed. When the user did accept it, `run` writes it as ordinary text, before that; when nobody knows, ask |
 | `private` | The same. A path of the machine is taken out. A route of the product that looks like one (`/home/promos/verano`) is written as its whole URL, which is published. `$HOME/something`, `$home/something` and `~\something` stop as `~/something` does, also with the variable in quotes; `$HOME/.acme` and `${home.url}/something` are published. These stop too: `/host_mnt/something`, `\Users\something`, a disk or the home in a variable (`%HOMEDRIVE%\something`, `%OneDrive%\something`, `$(HOME)/something`) and `/home/$USER/something`. A text like `Opción B:\nSí` stops too, although it is no folder, because `B:\nSí` could be one: with a space after the colon it is published. `breakdown` changes it in the backlog, and the batch is approved again |
 | `unconfigured` | `../SKILL.md § Destination`, with the keys in `missing` |
-| `tracker` | The project, or the ticket it names, was not read whole. Read the field it names and plan again. If it cannot be read, say which of the cases of `../SKILL.md § Tool` it is; for a ticket in the chain that blocks a story, § Tracker, `blocked_by` |
+| `tracker` | The project, or the ticket it names, was not read whole. Read the field it names and plan again. If it cannot be read, say which of the cases of `../SKILL.md § Tool` it is; for a ticket in the chain that blocks a story, § Tracker, `blocked_by`. One of `others` without its `key` and its `body` stops while something is left to create |
 | `representation` | Say how to represent what `detail` names (§ Target) |
-| `reference` | A `Tracker:` leads to no ticket or to another item's. Ask which one is right; never create it again |
+| `reference` | A `Tracker:` leads to no ticket or to another item's, or it is in another project, also when that item has no `Tracker:` yet, and also with its identity in a quote, cut or changed. Ask which one is right; never create it again. When the ticket of another project is of something else and only quotes that line, a person takes the line out of it. From another project, a person moves it back to this one; or, when it was published before and a story of the batch only depends on it, `breakdown` takes that dependency out and the batch is approved again |
 | `identity` | Several tickets are the same item; one may be its saved `Tracker:`. Ask which one counts; the user removes the identity line, and the external key, from the others |
 | `edited` | A person changed the ticket before the batch was published. Show both texts. Either the ticket goes back to what is approved, or the backlog is changed and approved with what it says. When it is an epic and `detail` says that its stories are in a ticket with its title, or with its identity in a quote, cut or changed, that ticket may be the epic: its line is put back (§ Show it), and the stories are not moved |
 | `relation` | The dependency exists the other way round, or closes a cycle: `detail` has the whole chain. Ask; a person removes the link that is not approved |
@@ -192,7 +202,12 @@ say so.
 What the script does not see, and still stops a publication: a later decision that
 changes what is in scope (`workflow-states.md § Derivation`), two sources in
 conflict that no decision accepts for this batch, and an accepted finding whose two sides no longer say what was
-accepted (`knowledge-base.md § Backlog`). Read the decisions for that. Nor does it see
+accepted (`knowledge-base.md § Backlog`). Read the decisions for that. A text
+that withdraws the last yes recorded in the decision that approves the batch, as "Retirada
+por Ana: no publicar" under it, stops it too. The script still answers `ready`, or
+`complete`: treat that plan as `unauthorized`, show it and ask again. Its `authorization` is
+empty, so after the new yes what § Record it adds is that last section again, whole, at the
+end of the same decision. Nor does it see
 a condition added to published or dropped work where `unchecked` does not name it, nor
 one in `Changes`, `Published batches` or `Review findings`: it goes in no ticket. Read
 those three sections and all the text of that work, also between its title and its first
@@ -218,10 +233,18 @@ In the chat, once, compact, in the user's language, and never in the tracker:
 - Tickets with the same title, and what changed since the last authorization.
 - A ticket of `same_title` that has the identity line of an item in a code block or a
   quote, or cut or changed: name it, and read it before asking, because it may be that
-  item, edited by a person. If it is, do not ask for the authorization: a person puts the
-  line back whole, key and digest, as it was before the edit, alone and outside the block,
-  and the next plan finds the ticket. If it is another ticket, say so: the yes creates
-  the item. If you cannot tell, ask which one it is first.
+  item, edited by a person. The same with one that has its title and the identity of another
+  item, or that is the `Tracker:` of a dropped one, also when the batch was authorized
+  already. If it is the item, do not ask for the authorization: a person puts the line back
+  whole, key and digest, as it was before the edit, alone and outside the block, and the
+  next plan finds the ticket. When it is the `Tracker:` of a dropped one, a person also
+  corrects that reference in the backlog, in the item and in the line of its batch, and the
+  batch is approved again; until then the plan stops with `reference`. If it never had the
+  line of that item, as a copy where somebody wrote the story, it is a ticket made by hand:
+  a person takes the identity of the other item out of it, line and external key, and writes
+  `Tracker:` with that ticket in the item, in the backlog; then `breakdown` settles it, as
+  the row of `coverage` says. If it is another ticket, say so: the yes creates the item. If you
+  cannot tell, ask which one it is first.
 - The `foreign` tickets: which one, whose identity or title it has, that who created it
   cannot write in the project, and that it is not used: that item is created. It may be
   of a stranger, or of somebody who published before and lost the access.
@@ -249,8 +272,18 @@ python3 -c 'import json, sys; open(sys.argv[2], "a", encoding="utf-8").write("\n
 ```
 
 The backlog does not change, so its approval stays current. Plan again: `ready`
-means that it was recorded. The last text recorded is the one that counts, only in
-the decision the backlog names, and it is never edited or carried to another one.
+means that it was recorded. Still `unauthorized`, and it asks for the same
+`authorization`: the decision has before it a code block, a comment (`<!--`) or an HTML
+element that starts its line (`<details>`) and that nobody closed, and what was recorded
+is inside. Say which one it is, and do not ask for the yes again: a person closes it, or
+takes it out when nothing closes it (`<product>`, a name between signs). A sample in a list
+item with a tab after its sign, or after two signs (`- - ~~~`), is not seen as closed
+either, although it is: what helps is to put its opening on a line of its own.
+
+The last text recorded is the one that counts, only in the decision the backlog names. It
+counts only whole, under its title and with the name of that decision, so it is never
+edited, nor copied to another one. To withdraw it, changing that title is enough: the one
+before it does not count again.
 
 ## Adopted backlog
 
