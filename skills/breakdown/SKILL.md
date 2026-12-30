@@ -73,10 +73,10 @@ When needed:
    steps, metrics the release must observe, and for a feature its file and its
    decision. `Next`, `Later`, non-goals, retired IDs and dropped criteria are
    never work; the roadmap authorizes nothing.
-5. **Compare** with the saved backlog: what it already covers, and what the
-   script of § Check reports on it (`references/batches.md`). Same approval,
-   nothing missing and nothing for § Check to fix (a broken link in a published
-   story is only a warning) → no write at all; go to step 7.
+5. **Compare** with the saved backlog: what it already covers, and what the script of
+   § Check reports on it (`references/batches.md`). Same approval, nothing missing and
+   nothing for § Check to fix (a broken link in a published story is only a warning) → no
+   write; go to step 7. One exception, atop that file: a `Tracker:` that stopped `publish`.
 6. **Slice and write** what is missing, per `references/slicing-guide.md` and
    `references/backlog-format.md`; link a new backlog in `.kickoff/README.md`
    (create it if missing). Every write follows
@@ -208,8 +208,9 @@ from the local references and say what stayed unverified.
        published story is a warning, not an error (§ Check, step 1); an adopted
        backlog that does not exist is `needs_input`.
     2. `needs_input`: only the user can settle which backlog is the one of
-       record (adoption, ownership, an adopted one that does not exist), or
-       which file is the good one (an original set aside).
+       record (adoption, ownership, an adopted one that does not exist),
+       which file is the good one (an original set aside), or whether a `Tracker:`
+       that stopped `publish` is real (`references/batches.md`).
     3. `blocked`: the approval gate is not met, another batch is pending, the
        sources contradict each other (a real dependency cycle) and no decision
        accepts it for this batch, or P4 is missing, even if independent stories

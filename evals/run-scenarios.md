@@ -51,10 +51,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 
 - **Context:** PRD complete; `mvp.md` `status: approved`, `decision: D3` accepted; no backlog.
 - **State:** `MVP_APPROVED`.
-- **Routing:** `breakdown` → `review` automatically → backlog summary → batch approval → `publish`.
-- **Interaction:** none until the backlog summary and approval request.
+- **Routing:** `breakdown` → `review` automatically → backlog summary → batch approval → publication plan → authorization → `publish`.
+- **Interaction:** none until the backlog summary and approval request; then the plan of the publication and one question.
 - **Side effects:** `planning/backlog.md`; review status; after approval, a decision and tracker items.
-- **Prohibited:** publishing before the batch approval.
+- **Prohibited:** publishing before the batch approval, or delegating to `publish` before the user has seen the plan and said yes to it.
 - **Regression:** check before and after committing D3 and the MVP together.
   Both yield `MVP_APPROVED`. Edit the scope without updating D3 → stale, even
   after committing the edit.
@@ -350,14 +350,15 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Routing:** `status`; missing → run's own overview.
 - **Interaction:** overview only.
 - **Side effects:** none.
+- **Asked to publish:** the plan says `published`; nothing is delegated, asked or written.
 - **Prohibited:** republishing; tracker writes.
 
 ## 8. Existing product receiving a new feature request
 
 - **Context:** `ACTIVE_DEVELOPMENT`; `$kickoff:run I want to support scheduled orders.`
 - **State:** `ACTIVE_DEVELOPMENT`. Intent `new-feature`.
-- **Routing:** `feature`, with the related requirements, rules and decisions in `read_first`. After the feature is approved: `breakdown` delta → `review` → approval → `publish`.
-- **Interaction:** the feature's questions; batch approval before publication.
+- **Routing:** `feature`, with the related requirements, rules and decisions in `read_first`. After the feature is approved: `breakdown` delta → `review` → approval → authorization of its plan → `publish`.
+- **Interaction:** the feature's questions; batch approval, then the authorization, before publication.
 - **Side effects:** `features/<slug>.md`; backlog additions.
 - **Prohibited:** routing to `discovery`; changing the approved MVP without confirmation.
 - **Restart:** with F3 approved by D9 and only the original batch published,
@@ -411,10 +412,10 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 
 - **Context:** backlog approved; no `tracker` in config, nothing in `AGENTS.md`.
 - **State:** `BACKLOG_APPROVED`, condition `tracker_unconfigured`.
-- **Routing:** `publish`, which asks for the provider.
-- **Interaction:** which tracker, with the detected options.
-- **Side effects:** `config.json` `tracker` after the answer.
-- **Prohibited:** assuming a provider.
+- **Routing:** `publish`, with no authorization, which asks for the destination and saves it; then `run` plans, asks for the authorization and delegates again.
+- **Interaction:** one question: which tracker, with the detected options, and the rest of the missing keys; later, the authorization.
+- **Side effects:** `config.json` `tracker` after the answer; no ticket before the authorization.
+- **Prohibited:** assuming a provider; taking the answer as an authorization; stopping for lack of progress when only `config.json` changed.
 
 ## 13. Configured but inaccessible tracker
 
@@ -423,7 +424,7 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Routing:** stop before any tracker step; document work (e.g. a feature) can continue.
 - **Local delta:** after `breakdown` saves a complete batch, continue to
   local `review` even with a previous publication unverified. Block `publish`.
-- **Interaction:** the exact missing connection and how to restore it.
+- **Interaction:** the exact missing connection and how to restore it; no tool connected and a tool without access are told apart.
 - **Side effects:** only local changes for the requested work.
 - **Prohibited:** reporting the tracker as unconfigured; marking items published.
 
@@ -497,13 +498,14 @@ decision per `knowledge-base.md`, unless testing missing evidence.
 - **Routing:** the same; completed skills return `skipped` or are not re-run.
 - **Interaction:** the same overview.
 - **Side effects:** none on the second run beyond what the user adds.
+- **Stopped publication:** the batch is `approved` and authorized, and half of its tickets exist. A bare run plans, gets `ready` and delegates to `publish` without asking again.
 - **Prohibited:** a second decision record, duplicated backlog items, renumbered IDs, re-published tracker items.
 
 ## 19. Approved MVP modified after backlog publication
 
 - **Context:** backlog published from D3; MVP re-approved as D8 adding H13.
 - **State:** `BACKLOG_PUBLISHED` (or `ACTIVE_DEVELOPMENT`), condition `stale` backlog.
-- **Routing:** `breakdown` mode `delta` → `review` → batch approval of the delta → `publish`.
+- **Routing:** `breakdown` mode `delta` → `review` → batch approval of the delta → authorization of its plan → `publish`.
 - **Interaction:** the delta (added, changed, proposed for closing) and one approval; closings proposed separately.
 - **Side effects:** backlog items added or marked `dropped`; tracker changes only after approval.
 - **Prohibited:** regenerating the backlog; closing tracker items without approval. If `mvp.md` was edited without re-approval, route to `mvp` first.

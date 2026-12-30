@@ -61,9 +61,9 @@ class SavingTest(unittest.TestCase):
         self.assertTrue("Saving" in found, "knowledge-base.md has no section `Saving`")
         return found["Saving"]
 
-    def test_the_six_skills_that_save_cite_the_rule(self):
+    def test_every_skill_that_saves_cites_the_rule(self):
         self.rule()
-        for name in ("review", "run", "mvp", "breakdown", "define", "discovery"):
+        for name in ("review", "run", "mvp", "breakdown", "define", "discovery", "publish"):
             with self.subTest(name):
                 text = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "skills" / name).rglob("*.md"))
                 self.assertRegex(" ".join(text.split()), r"`[^`]*knowledge-base\.md § Saving`", f"{name} does not cite the rule")

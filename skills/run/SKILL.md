@@ -78,10 +78,12 @@ installed.**
 Only what no other skill owns, never in a dry run, and always per
 `../../references/knowledge-base.md § Saving`; a save that fails stops `run`:
 
-- Decision records for approvals it collects (backlog approval, publication
-  batch) and the matching `status` change on native artifacts, in one save
-  (`routing.md § Batch approval`, step 6). Follow
-  `knowledge-base.md § Status front matter` for digests and legacy files.
+- Decision records for approvals it collects (backlog approval) and the matching
+  `status` change on native artifacts, in one save (`routing.md § Batch
+  approval`, step 6). Follow `knowledge-base.md § Status front matter` for
+  digests and legacy files.
+- The authorization to publish a batch, at the end of the decision that approved
+  it (`routing.md § Publication`).
 - Decision records for the review findings the user accepts
   (`knowledge-base.md § Backlog`).
 - `.kickoff/config.json` `sources` entries, on the user's yes.

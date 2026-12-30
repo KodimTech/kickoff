@@ -123,7 +123,7 @@ does not affect the MVP never removes it from the count.
 | `MVP_APPROVED` | P3 | P4 | `breakdown` | — |
 | `BACKLOG_GENERATED` | P4 | P5 | `review` | — |
 | `BACKLOG_REVIEWED` | P5 | P6 | `review`, unless it already checked what is saved now; then unaccepted findings → responsible skill; otherwise batch approval (`routing.md § Batch approval`) | Backlog approval |
-| `BACKLOG_APPROVED` | P6 | P7 | `publish` | Publication authorization |
+| `BACKLOG_APPROVED` | P6 | P7 | `publish` | Publication authorization (`routing.md § Publication`) |
 | `BACKLOG_PUBLISHED` | P7 | P8 | `status` (`sync` on drift) | — |
 | `ACTIVE_DEVELOPMENT` | P8 | — | `status` (`feature`, `sync` on request or drift) | — |
 
@@ -135,8 +135,10 @@ independently of product state, including after a restart.
 There is no session file. An interrupted workflow is visible in its artifacts:
 a draft (including a partial legacy PRD) with open questions, a `proposed`
 decision, a backlog below P4's coverage, a backlog `generated` but not
-reviewed. A bare invocation routes per `routing.md § Rules`. For explicit
-continuation, select the interruption per `routing.md § Intents`, then route
-it by the same rules: the owning skill gets its open questions first, unless
-all of them wait on others (rule 8). Never restart a phase whose artifacts
+reviewed, an `approved` batch with some of its tickets already in the tracker
+(`routing.md § Publication`; it is not P7 until it is whole). A bare invocation
+routes per `routing.md § Rules`. For explicit continuation, select the
+interruption per `routing.md § Intents`, then route it by the same rules: the
+owning skill gets its open questions first, unless all of them wait on others
+(rule 8). Never restart a phase whose artifacts
 already hold confirmed content.

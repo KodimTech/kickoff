@@ -10,8 +10,8 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.9.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown` and
-> `review`.**
+> **Status: 0.10.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown`,
+> `review` and `publish`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.
 
@@ -39,7 +39,8 @@ overwritten without your yes.
 What it decides alone and what it asks you: it inspects, drafts, checks quality
 and recommends on its own; it asks before approving scope, changing an approved
 MVP, adding a material business rule, removing functionality or resolving a
-conflict; and it publishes to your tracker only after one batch approval.
+conflict; and it publishes to your tracker only after you see the whole batch and
+authorize it once.
 
 How it works: `skills/run/SKILL.md` and its `references/` (context detection,
 workflow states, routing). Acceptance scenarios: `evals/run-scenarios.md`.
@@ -226,6 +227,36 @@ approve the batch, and accept any finding you choose not to correct, through
 How it works: `skills/review/SKILL.md` and its `references/`. Acceptance
 scenarios: `evals/review-scenarios.md`.
 
+## Publish
+
+`publish` takes the approved backlog to your tracker: each epic and story once,
+with its parent, its dependencies and what a reader needs to build and check it.
+You see one plan for the whole batch — where it goes, every item by ID, the state
+the tickets start in — and authorize it once; `run` shows it and records your yes.
+You can also call it directly.
+
+| You want to | Claude Code (Codex: `$kickoff:publish`) |
+| --- | --- |
+| Publish the approved batch | `/kickoff:run Publish the backlog.` |
+| Resume a publication that stopped | `/kickoff:publish Continue.` |
+| Check what was published | `/kickoff:publish Is everything published?` |
+| See the plan first | `/kickoff:publish --dry-run` |
+
+Each ticket carries an identity line, so a repeated or resumed publication finds
+what exists instead of creating it again, and stops when it is not sure. When all
+of it is in the tracker, the backlog gets the references and `status: published`.
+It never closes, deletes or moves a ticket. One that a person edited is reported
+and left as it is, and holds the batch while it is not published. A ticket opened by
+somebody who cannot write in the project is shown and never taken as one of yours.
+In Linear, Jira and GitHub that line is the only identity: do not delete it until the
+batch is published, or the next run may create the ticket again. Two people
+publishing the same batch at the same moment can still create a duplicate, which
+the next run reports.
+
+How it works: `skills/publish/SKILL.md`, its `references/` and
+`skills/publish/scripts/publish.py`. Acceptance scenarios:
+`evals/publish-scenarios.md`.
+
 ## Skills
 
 | Skill | Responsibility | Execution | Status |
@@ -237,7 +268,7 @@ scenarios: `evals/review-scenarios.md`.
 | `feature` | Feature definition and refinement | Conversational | Planned |
 | `breakdown` | Epics and user stories | Automatic | Shipped |
 | `review` | Backlog quality and readiness | Automatic | Shipped |
-| `publish` | Publication to the configured tracker | Automatic | Planned |
+| `publish` | Publication to the configured tracker | Automatic, after one authorization | Shipped |
 | `sync` | Product knowledge synchronization | Automatic | Planned |
 | `status` | Progress and context report | Consultative | Planned |
 
@@ -277,6 +308,20 @@ Linear, Jira, Shortcut, GitHub Issues and Plane, through the tracker tools
 connected to your agent. The project records its tracker in
 `.kickoff/config.json`; kickoff asks which one the first time it needs it and
 never assumes.
+
+What was checked to publish in each one. None was tried by writing in a real
+project: the plan, the identity and the recovery are tested with a simulated
+tracker.
+
+| Tracker | Checked against | Epics and dependencies | Identity |
+| --- | --- | --- | --- |
+| Plane | Its MCP tool's description and public API reference | Native; the Epic type only if the project has it | External key and text |
+| Linear | Its MCP tool's description and public reference | Native, as sub-issues | Text only |
+| Shortcut | Its MCP tool's description and, for who created a ticket, its public REST reference | Native | External key and text |
+| GitHub Issues | Public REST reference | Native, as sub-issues | Text only |
+| Jira | Public Cloud reference, in part | Native when the site has those link types | Text only |
+
+The details and what is still unknown: `skills/publish/references/trackers/`.
 
 ## Install
 

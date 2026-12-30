@@ -61,7 +61,8 @@ last (`../../../references/knowledge-base.md § Backlog`).
 ## Epics
 
 `## E<n>. <title>`, then `Outcome:` and `Stories:` (every `S` ID it holds,
-separated by commas, no ranges).
+separated by commas, no ranges). `Tracker:`, its reference, is written by
+`publish`, as in a story.
 
 ## Stories
 
@@ -85,7 +86,9 @@ separated by commas, no ranges).
   next free number; none is deleted, renumbered or reused.
 - **Links** are relative to the backlog and carry an `#anchor` only when a
   heading in the target generates it; a requirement is not a heading in a
-  native PRD, so link its capability.
+  native PRD, so link its capability. Write each one as `[text](address)`, with no
+  space after the parenthesis: a definition apart (`[1]: path`) or an HTML link is an
+  error, also with a web address, and a sample goes between backquotes.
 - **Features.** Each approved change names its feature and its own decision
   (`F3 / D9`); an older decision of that feature does not cover it, unless
   `Re-approved` says that nothing changed (§ Published batches).
@@ -112,7 +115,10 @@ belongs to it too.
 
 One line per published batch, written when the next one starts or its scope is
 re-approved, so its origin and its approval survive the new header. The items
-stay in their epics, with their tracker references.
+stay in their epics, with their tracker references. `Items:` has every ID, separated
+by commas, no ranges, as in `Stories:`. `Decision:` is missing only in the line of a
+ticket that a person made by hand (`batches.md`, the exception at the top), which is
+not the line of its batch: that one is still written.
 
 ```md
 ## Published batches

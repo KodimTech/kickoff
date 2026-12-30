@@ -345,7 +345,10 @@ document's constraints with the risk if false.
 {
   "version": 1,
   "language": "es",
-  "tracker": { "provider": "linear", "team": "ENG", "project": "Kathy" },
+  "tracker": {
+    "provider": "plane", "workspace": "acme", "product": "orders",
+    "project": "Store", "project_id": "7c1f…"
+  },
   "sources": [
     { "path": "docs/product/prd.md", "covers": "prd" },
     { "path": ".shipit/product/mvp.md", "covers": "mvp" }
@@ -355,6 +358,16 @@ document's constraints with the risk if false.
 
 - `language`: documentation language, when it differs from the repository's.
 - `tracker`: provider and where items go. Asked when first needed, never assumed.
+  Never a credential. Reading needs `provider` and the project; publishing needs
+  every key:
+  - `provider`: `plane`, `linear`, `jira`, `shortcut`, `github` or another one.
+  - `workspace`: the account, site or owner of the project.
+  - `product`: a short stable name of this product. With `project_id` it is part
+    of the identity of each ticket: never change it once something is published.
+  - `project`, `project_id`: the name people see and the provider's stable
+    identifier.
+  - `team`: only when the provider needs one. Linear does: it creates no issue
+    without a team.
 - `sources`: legacy documents adopted as the authoritative copy of a topic
   (`covers` is a file name from § Layout without extension, or `domain:<name>`).
   Added only on the user's yes. This is the only workflow metadata kickoff keeps;
