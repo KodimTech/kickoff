@@ -69,9 +69,9 @@ exists, apart from the scope>.
 ```
 
 - `Scope` holds each active candidate requirement of the PRD of record exactly
-  once, with its original ID. Acceptance criteria and rules are linked
-  (`[H2](prd.md)`), never copied. `Depends on` lists requirement IDs or a
-  confirmed manual alternative.
+  once, with its original ID; the one exception is in § Consistency. Acceptance
+  criteria and rules are linked (`[H2](prd.md)`), never copied. `Depends on` lists
+  requirement IDs or a confirmed manual alternative.
 - `Retired` keeps every dropped ID and its decision. A retired ID never returns
   to `Scope`.
 - Non-goals stay apart from `Next` and `Later`: a non-goal is out for good, a
@@ -164,20 +164,27 @@ supersedes: D4
 Decision:
 - Added to In: H4 (was Next) — <why>
 - Removed from In: H3 → Later — <why>
+- Added to Later: H7 (was not in the scope) — <why>
+- Retired: H6 (was Later) — dropped (D6)
 - Changed: H2 — <before → after>
 Impact: <published backlog items for these IDs, or none>
-Scope: H2, H3, H4
+Scope: H2, H3, H4, H6, H7
 ```
 
 What happens on yes and no: `../SKILL.md § Changes to approved scope`.
 
 ## Consistency
 
-Checked before asking for approval, on the whole scope, and at every close on
-what the session touched:
+Checked before asking for approval, on the whole scope and again when
+`../SKILL.md § Approval`, step 2, says so, and at every close on what the session
+touched:
 
 - Every active candidate requirement has exactly one disposition; none is
-  missing or repeated. No requirement was invented for the table.
+  missing or repeated. No requirement was invented for the table. The exception:
+  with an approved MVP, a requirement that the scope leaves out and whose own P2
+  gap `../SKILL.md § Workflow`, step 2, lets through. Name it and its gap before
+  asking for the approval; it has no disposition until `define` completes it, and
+  does not stop the request.
 - IDs exist in the PRD of record; none is renumbered or reused. Dropped IDs are
   in `Retired`.
 - No requirement is partial: each is wholly in or wholly out.

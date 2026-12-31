@@ -34,7 +34,7 @@ class DefineTextTest(texts.TextChecks, unittest.TestCase):
 
 
 class MvpTextTest(texts.TextChecks, unittest.TestCase):
-    name, scenarios = "mvp", range(1, 15)
+    name, scenarios = "mvp", range(1, 16)
     fields = ("Context", "Behavior", "Questions", "Writes", "P3", "Status", "Next", "Prohibited")
 
 
