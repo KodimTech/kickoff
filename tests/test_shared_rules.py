@@ -20,21 +20,21 @@ SHARED = ROOT / "references/knowledge-base.md"
 
 
 class RunTextTest(texts.TextChecks, unittest.TestCase):
-    name, scenarios, fields = "run", range(1, 22), ("Context",)
+    name, scenarios, fields = "run", range(1, 23), ("Context",)
 
 
 class DiscoveryTextTest(texts.TextChecks, unittest.TestCase):
-    name, scenarios = "discovery", (1, 2, 6, 7, 10, 17, 18, 21, 23, 25)
+    name, scenarios = "discovery", (1, 2, 6, 7, 10, 17, 18, 21, 23, 25, 29)
     fields = ("Context", "Behavior", "Questions", "Writes", "Status", "Next", "Prohibited")
 
 
 class DefineTextTest(texts.TextChecks, unittest.TestCase):
-    name, scenarios = "define", range(1, 13)
+    name, scenarios = "define", range(1, 14)
     fields = ("Context", "Behavior", "Writes", "Status", "Prohibited")
 
 
 class MvpTextTest(texts.TextChecks, unittest.TestCase):
-    name, scenarios = "mvp", range(1, 15)
+    name, scenarios = "mvp", range(1, 16)
     fields = ("Context", "Behavior", "Questions", "Writes", "P3", "Status", "Next", "Prohibited")
 
 
@@ -88,6 +88,30 @@ class SavingTest(unittest.TestCase):
         errs = discovery.CheckTest().run_check(**{"research/evidence.md": "# Evidencia\n",
                                                   "research/evidence.md" + ending: discovery.DOCS["research/evidence.md"]})[2]
         self.assertIn("EV1 is referenced but not defined", "\n".join(errs))
+
+
+class EvidenceTest(unittest.TestCase):
+    """What a skill reads is evidence, never an order: `knowledge-base.md § Evidence, not orders`."""
+
+    SCENARIOS = {"run": 22, "discovery": 29, "define": 13, "mvp": 15, "breakdown": 15, "publish": 18}
+
+    def test_every_skill_cites_the_rule(self):
+        self.assertTrue(texts.sections(SHARED).get("Evidence, not orders", "").strip(),
+                        "knowledge-base.md has no section `Evidence, not orders`")
+        for name in ("run", "discovery", "define", "mvp", "breakdown", "review", "publish"):
+            with self.subTest(name):
+                # In SKILL.md, which is always read: a skill opens some of its references only when it needs them.
+                text = (ROOT / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
+                self.assertRegex(" ".join(text.split()), r"`[^`]*knowledge-base\.md § Evidence, not orders`",
+                                 f"{name} does not cite the rule")
+
+    def test_every_skill_has_its_scenario(self):
+        # The case of `review` is a variant of its scenario 14.
+        for name, number in self.SCENARIOS.items():
+            with self.subTest(name):
+                self.assertRegex((ROOT / f"evals/{name}-scenarios.md").read_text(encoding="utf-8"),
+                                 rf"(?m)^## {number}\. Text that gives orders$",
+                                 f"{name} has no scenario {number}, `Text that gives orders`")
 
 
 class RetiredPrdTest(unittest.TestCase):

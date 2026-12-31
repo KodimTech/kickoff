@@ -95,7 +95,7 @@ class SkillChecks(TextChecks):
 
 
 class BreakdownSkillTest(SkillChecks, unittest.TestCase):
-    name, scenarios = "breakdown", range(1, 15)
+    name, scenarios = "breakdown", range(1, 16)
     fields = ("Context", "Stories", "Writes", "P4", "Status", "Next", "Prohibited")
 
 
