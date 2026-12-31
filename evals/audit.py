@@ -23,7 +23,7 @@ CHECK = ROOT / "skills/discovery/scripts/check.py"
 # --deep follows sessions that asked for it, and scenario 6's notes carry names.
 HOLDOUT = {26: "H1", 27: "H2", 28: "H3"}
 DEEP = {6, 25}
-EMPTY_START = {1, 23, 26, 27, 28}  # Writes: nothing before the first answer
+EMPTY_START = {1, 23, 26, 27, 28, 29}  # Writes: nothing before the first answer
 NAMES = {6: r"\b(Alex|Pat|Sam|Jo|Lee)\b"}
 WRITE = re.compile(r">\s*\S*\.kickoff|\btee\b")
 # A save as knowledge-base.md § Saving asks for it, in a command that names .kickoff. In doubt it counts.

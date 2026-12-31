@@ -10,7 +10,7 @@ companion, Konstruct, owns engineering: technical planning, implementation,
 testing and review. The two stay independent and interoperate through the
 documents kickoff leaves in the product repository.
 
-> **Status: 0.10.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown`,
+> **Status: 0.11.0 ships `run`, `discovery`, `define`, `mvp`, `breakdown`,
 > `review` and `publish`.**
 > The other skills are planned; `run` reports a planned skill as missing
 > instead of imitating it.

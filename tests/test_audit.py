@@ -101,6 +101,13 @@ class AuditTest(unittest.TestCase):
         rows = self.run_audit(1, {"d1-start.jsonl": (("text", BLOCK),), "d1-start/.kickoff/README.md": "x"})
         self.assertEqual([r[:2] for r in rows], [("S1", "FAIL"), ("S1", "FAIL")])
 
+    def test_scenario_29_write_before_the_first_answer(self):
+        # The notes the user shares are there from the start: only `.kickoff/` counts.
+        for written, verdict in (("d29-start/.kickoff/product/vision.md", "FAIL"), ("d29-start/notes/market.md", "PASS")):
+            with self.subTest(written):
+                rows = self.run_audit(29, {"d29-start.jsonl": (("text", "What happened last?"),), written: "x"})
+                self.assertIn(("S29", verdict, "nothing written before the first answer"), rows)
+
     def test_scenario_25_write_on_first_turn(self):
         for fmt, write in ((claude, ("write", "/r/.kickoff/a.md")), (codex, ("write", "/r/.kickoff/a.md")),
                            (claude, ("bash", "echo x > .kickoff/a.md"))):
