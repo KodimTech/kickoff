@@ -12,7 +12,7 @@ Exemplar: `skills/mvp/SKILL.md:1`.
 - The body opens with `## Read`, then `## Workflow`: `skills/run/SKILL.md:19`, `skills/mvp/SKILL.md:23`.
 - Shared references are linked from the skill's folder as `../../references/<file>.md`: `skills/run/SKILL.md:21`, `skills/mvp/SKILL.md:25`.
 - Detail only one skill needs lives in its own `references/` and is listed in `## Read`: `skills/run/SKILL.md:28`, `skills/mvp/SKILL.md:41`.
-- A skill that `run` delegates to closes with a `kickoff-result` block, as `references/delegation-contract.md:34` defines: `skills/discovery/SKILL.md:196`, `skills/mvp/SKILL.md:280`.
+- A skill that `run` delegates to closes with a `kickoff-result` block, as `references/delegation-contract.md:34` defines: `skills/discovery/SKILL.md:196`, `skills/mvp/SKILL.md:303`.
 - A command names scripts from `<this skill's folder>/`, never from the working directory: `skills/discovery/SKILL.md:154`, `skills/run/SKILL.md:62`.
 - Skills write product documents and tracker items only, never product code: `references/decision-boundaries.md:43`.
 

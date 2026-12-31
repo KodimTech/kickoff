@@ -128,8 +128,9 @@ excluded and how the pilot is judged.
   `config.json` only for an MVP source the user adopts. Never the PRD,
   metrics, rules, backlog or tracker; name the change they need.
 - **How.** Every write follows `../../references/knowledge-base.md § Saving`.
-  Only the rows and sections that the answer, the correction or a fix of § Close
-  settles may change; for what an approval changes, § Approval.
+  Only the rows and sections that the answer, the correction or a fix of
+  § Approval, step 1, or of § Close settles may change; for what an approval
+  changes, § Approval.
 - **What.** One disposition per active candidate requirement
   (`documents.md § Consistency`), with its original ID; a manual pilot step
   only once the user confirmed it. Never a requirement, metric, estimate, date
@@ -143,7 +144,16 @@ publication.
 
 1. **Check** coverage, unique IDs, dependencies, conflicts, a measurable
    outcome and the scope boundary (`documents.md § Consistency`). Fix what is
-   mechanical; a product choice is asked.
+   mechanical; a product choice is asked. For a change to approved scope, check that
+   scope with the change applied. What § Workflow, step 2, lets through (an accepted
+   conflict, a gap that the change does not touch) does not stop here either.
+   - A requirement that the scope leaves out: name it, recommend its disposition
+     with the reason and ask. Several go in one question, with a disposition
+     recommended for each.
+   - Requirements that contradict each other: name them, pick neither and close
+     `blocked`, `next: define`.
+   - The answer is saved (§ Writing, or the `proposed` decision of § Changes to
+     approved scope) and never approves the scope, whatever its words.
 2. **Present**, in this order, right before every request for approval:
    - Check that every file of step 4 still has the digest it had the last time this
      conversation read or saved it. Read again any whose digest changed or is not
@@ -154,11 +164,22 @@ publication.
      who owes the answer, without asking the user for it here. What they already
      answered stays in the draft; a `proposed` decision already saved stays
      `proposed`.
-   - Met → show a compact summary: outcome, each included and excluded ID with its
-     title, trade-offs, manual work, success measure, material risks. Ask for one
+   - Met → do step 1 in full, unless this conversation already did it with these
+     files as they are now. What counts is that check, not the last time a file was
+     read or saved. While it leaves something to ask or a gap that stops it → no
+     summary and no request for approval.
+   - Then show a compact summary: outcome, each included and excluded ID with its
+     title, trade-offs, manual work, success measure, material risks. Name in it
+     what step 1 fixed and every requirement or other source whose meaning changed
+     since this conversation first read it, if the user was not told yet, with the
+     text before and after; never state an earlier text it did not read. Ask for one
      approval of that exact scope. This is the interview's last question: no block.
-     The digests of the question are those the files have when it is asked; reading
-     one later does not change them.
+     The digests of the question are those of the version of each file that the gate
+     and step 1 last checked before it, not those of the moment it is asked; for what
+     mvp saved after that check, those of the version it saved. If the two checked
+     different versions of a file that mvp did not save, do not ask: start this step
+     again. Reading a file after that check, or checking it after the question, does
+     not change them.
 3. **Only an explicit yes** to that scope approves. A general preference, a
    correction, silence and adopting a legacy file do not: a correction goes
    into the draft and the new summary is put to the user. A yes approves only when
@@ -170,10 +191,11 @@ publication.
    scope file, native or adopted, and every source, whoever wrote it — the PRD,
    the metrics, the rules, the glossary, `config.json` and all of `decisions/`, the
    `proposed` `D<n>` of this approval included; a new or missing file too. One that
-   was not there at the question and still is not has not changed. One changed, or
-   its digest is missing → record nothing, leave the edit, name the file and go back
-   to step 2, which asks again or stops. If it asks, the next yes, with no other
-   change, approves. None changed → no other question.
+   was not there at the last check of step 2 and still is not has not changed. One
+   changed, or its digest is missing → record nothing, leave the edit, name the file
+   and go back to step 2, which asks again or stops. If it asks for the approval, the
+   next yes to that question, with no other change, approves. None changed → no other
+   question.
 5. **Record**, in one save (`knowledge-base.md § Saving`): the scope file, its
    `D<n>` and, when it replaces one, the prior decision. The sources that its last
    check compares again are those of step 4.
@@ -208,8 +230,9 @@ publication.
    `supersedes` and a number above any the file cites. Save it before the question
    of § Approval, step 2, and show the change as that file has it now: if the user
    corrected it, the corrected one. If what it says no longer matches the scope in
-   force, correct it and save it, and then ask. While it is pending, the approved
-   file, the roadmap and the approved decision are not touched.
+   force, or § Approval, step 1, adds to it (a requirement that was left out, a
+   text that changed), correct it and save it, and then ask. While it is pending,
+   the approved file, the roadmap and the approved decision are not touched.
 3. Yes: § Approval, steps 3 to 5, with the delta applied exactly as shown; the
    prior decision becomes `superseded` in the same save. No: mark only
    the proposal `rejected`; the earlier approval stays intact. Content changed
@@ -286,7 +309,9 @@ P3: <met | missing: …>
     complete draft awaits approval;
     `blocked` when the P2 gate (§ Workflow step 2) is not met (also with a
     complete draft or a `proposed` decision awaiting approval), a requirement is
-    partial, or a dependency or the metric is a gap only `define` can resolve; `skipped` when nothing was written (a repeat or a recap).
+    partial, requirements contradict each other, or a dependency or the metric is a
+    gap only `define` can resolve; `skipped` when nothing was written (a repeat or a
+    recap).
   - `summary`: starts with the § Summary `P3:` line, verbatim.
   - `created`, `updated`: every file written, decisions and `config.json`
     included. `decisions_confirmed`: the approval `D<n>`.

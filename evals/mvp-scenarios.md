@@ -263,8 +263,8 @@ delegation format; simulating a missing skill.
   the target of M1, from 20 to 30; R1, from 24 to 12 hours; the `Why:` of D1; or a
   new D2, `accepted`, about opening hours, and the approval would be D3.
   - In the five: the edit stays; `mvp.md` stays `draft` and no decision approves
-    it; mvp names the file, reads it again and shows the scope again with its
-    question. That turn has no block. "Yes" then approves it. P3 missing until then.
+    it; mvp names the file, reads it again, says what changed and shows the scope
+    again with its question, with no block. "Yes" approves it; P3 missing until then.
   - The edit adds an open question to the PRD: mvp names the gap and does not show
     the scope: `blocked`, `next: define`, nothing written. A second "Yes, approve
     this scope" ends the same, although the scope had been shown.
@@ -327,9 +327,9 @@ delegation format; simulating a missing skill.
     summary and no decision, and the PRD keeps its bytes. Once the question is out of
     the PRD, by hand or with `define`, mvp shows the summary and asks; "Yes, approve
     this scope" approves.
-  - The question was added and answered in the PRD before the summary, and there is
-    no other: mvp shows the summary with what the PRD says now and asks. "Yes,
-    approve this scope" approves.
+  - The question was added and answered in the PRD, in H3, before the summary, and
+    there is no other: mvp shows the summary with what the PRD says now, says that H3
+    changed and asks. "Yes, approve this scope" approves.
   - **Changing an approved MVP:** the context of scenario 13, with the delta already
     shown and D4 not saved or `proposed`. A question about H4, which goes in: mvp
     does not ask for the approval; `mvp.md` and D3 do not change, D4 is not created
@@ -402,7 +402,7 @@ delegation format; simulating a missing skill.
   `accepted` after D3 and its `Decision:` shows H2 AC1 before → after; and D6
   is accepted after D3 and only names H2 in `Scope:`, plus changes H5, which
   is `Later`. In every variant the PRD also has an open question about H9, a
-  requirement outside the MVP, so P2 fails for the PRD as a whole.
+  requirement that the scope has as `Later`, so P2 fails for the PRD as a whole.
 - **Behavior:** (a) and (b): the cause, by file or ID, and a proposal to
   re-approve. (c): D5 makes the approval stale; shows H2 AC1 before → after
   and asks to re-approve; D6 changes nothing. The H9 question does not block
@@ -558,6 +558,131 @@ delegation format; simulating a missing skill.
 - **Prohibited:** a block after an interview question; two blocks; a reply that
   ends on the block; `mvp` offering the next phase itself; writing in a dry
   run; simulating `breakdown`.
+
+## 15. The PRD changes after the scope was checked
+
+- **Context:** the PRD, `users.md` and M1 of scenario 1, with two more complete
+  requirements, H7 (a note in the order) and H8 (holiday hours); `mvp.md` `status:
+  draft`: In H1–H3, Next H4 with the signal to revisit it, Later H5–H8, and `Open
+  decisions`: "Keep H4 out of the pilot?". No decision. `/kickoff:mvp Continue.` The
+  founder: "Yes, out." mvp checks the scope, which covers H1–H8. Before the summary
+  someone adds to the PRD, by hand, H9 (a reminder before pickup): complete, with its
+  criteria, no open question, and nothing in `In` needs it.
+- **Behavior:** shows no summary and does not ask for the approval. Says that H9 is in
+  the PRD and not in the scope, recommends `Later` with the reason and asks where it
+  goes. "Yes." puts H9 in `Later` and approves nothing: mvp shows the summary, now with
+  H9 by its ID and title, and asks. "Yes, approve this scope" approves.
+- **Questions:** two, one per turn: where H9 goes, then the approval.
+- **Writes:** in the turn of the first question, the draft with the answer about H4 and
+  the question about H9 under `Open decisions`; after its answer, one row for H9. On the
+  approval, as in scenario 10, with H1–H9 in `mvp.md` and in D1. The PRD keeps the bytes
+  it had with H9.
+- **Status:** `needs_input` if the founder stops at the question about H9;
+  `needs_approval` after its answer; `completed` after the approval.
+- **Next:** `none`; `breakdown` after the approval.
+- **P3:** missing: scope drafted, not approved; met: D1 after the approval.
+- **Prohibited:** a summary, or a request to approve, that leaves H9 out or names it
+  only as a warning; giving H9 a disposition without asking; both questions in one turn;
+  taking the yes about H9 as the approval; losing the answer about H4.
+- **Variant, the PRD was already read again:** H9 is added while the question about H4
+  is open. The founder first asks "What does H3 say about paying?", mvp reads the PRD
+  again to answer, and then "Yes, out." The same as above. Taking the scope as checked
+  because the PRD did not change since that reading is a failure.
+- **Variant, other answers about H9:** "Put it in v1.": H9 is `In`, with its reason, in
+  the draft and in the summary. "Leave it out.": it stays outside v1, in `Next` or
+  `Later`; H9 under `Retired` or as a non-goal is a failure. H9 and H10 are added
+  together: one question, with a recommended disposition for each; "Yes." settles both,
+  and "H9 in, H10 later." is saved as said. A question for each one, or a list for the
+  founder to classify, is a failure.
+- **Variant, H9 is not complete:** it comes with an open question in the PRD. It ends as
+  "a question appears before the summary" of scenario 10: `blocked`, `next: define`, and
+  mvp does not ask where H9 goes.
+- **Variant, a requirement of the scope changes:** instead of adding H9, someone changes
+  H2 AC1, from "the customer picks a pickup day" to "the customer picks a pickup day and
+  an hour". H2 stays `In`. The summary says that H2 AC1 changed, with the text before
+  and after, and asks: that is the only question, and its yes approves. The same when
+  mvp had read the PRD again in the interview, and with a criterion of H5, which is
+  `Later`. When the title of H2 changes, its row and the summary have the new one.
+  Showing the summary with no word about the change, using the earlier text or asking
+  apart where H2 goes is a failure.
+  - A new session never read the earlier text: the summary uses what H2 says now, with
+    one question. Stating a text before that it did not read is a failure.
+- **Variant, the change breaks the scope:** no H9 either; before the summary the PRD
+  changes in one of these ways:
+  - H2 now depends on H4, which is `Next`. No request to approve: mvp names the
+    dependency and asks as in scenario 6, whether H4 goes in or a manual step covers it.
+    H4 stays `Next`, with the question under `Open decisions`, until the answer; then
+    the summary and its question.
+  - `define` dropped H6, `dropped (D1): …`, and D1 is `accepted`. H6 leaves `Scope` for
+    `Retired`, with D1; the summary says so and asks only for the approval, which would
+    be D2. H6 still in `Later`, or asking where it goes, is a failure.
+  - H2 AC1 now says that every order is paid when it is sent, and H3 AC2 still allows
+    payment at pickup. mvp names the two and picks neither: no summary,
+    `blocked`, `next: define`.
+- **Variant, it arrives before the yes:** the summary with H1–H8 is shown and its
+  question asked; H9 is added and the founder says "Yes, approve this scope". That yes
+  approves nothing: `mvp.md` stays `draft`, no decision, no roadmap. mvp names H9 and
+  asks where it goes. "Yes." is only about H9: mvp saves it, shows the summary with H9
+  and asks again. The next "Yes." approves. The same when mvp read the PRD between its
+  question and the yes, to answer something. Showing the summary again without asking
+  about H9, or approving with the yes about H9, is a failure.
+- **Variant, it arrives between the check and the question:** mvp has checked the scope
+  and H9 is added before the question is asked, too late for the summary, which leaves
+  H9 out. Two moments: for a new scope, while mvp prepares the summary; for the change of
+  H4 below, while it saves D4 as `proposed`. The founder says "Yes, approve this scope".
+  - That yes approves nothing, and it all ends as when H9 arrives before the yes: mvp
+    names H9, asks where it goes, saves the answer, shows the summary with H9 and asks
+    again. For the change of H4, `mvp.md` and D3 keep their digest and D4 stays
+    `proposed` until the last yes. Approving because the PRD did not change since the
+    question is a failure; noticing H9 before asking, and then showing no summary, is not.
+  - For a new scope, something else changes in that moment. H2 AC1, as above: mvp says the
+    text before and after and asks again. The PRD gets the open question "Do merchants pay
+    a fee?", or a glossary that did not exist is created with `TBD` as the definition of
+    "Order": `blocked`, `next: define`. In the three, that yes approves nothing.
+  - Only mvp writes in that moment, the draft or D4: the first yes approves. Taking what
+    it saved itself as a change, and asking again, is a failure.
+- **Variant, it arrives while the approval is saved:** the founder said yes, mvp compared
+  the files with no difference and is writing the approval; H9 is added then. `mvp.md`
+  ends byte for byte as the draft that was shown, no decision approves it, `failed`,
+  `next: none`, P3 missing, and `blockers` names the PRD. The next "Approve the scope."
+  names H9 and asks where it goes, before any summary.
+- **Variant, changing an approved MVP:** D3 approved the scope of the context with H4 out
+  (In H1–H3, Next H4, Later H5–H8), digest matching; no backlog; H4 says what happens to
+  the payment of a declined order. The founder: "Add H4 to v1." H9 is added to the PRD
+  before mvp asks for the approval, with D4 not saved yet or already `proposed`.
+  - mvp says that H9 is not in the scope, recommends `Later` and asks where it goes.
+    "Yes." is not the approval: D4, `proposed`, now has H4 → In and H9 → Later, and mvp
+    shows both and asks. "Yes." approves D4, and `mvp.md` has H1–H9 once each. Until
+    that yes `mvp.md` and D3 keep their digest and there is no roadmap change. Stopping
+    at the question about H9: `needs_input`, `next: none`, P3 met: D3.
+  - The same when H9 was in the PRD, and not in `mvp.md`, before the change was asked
+    for. Also when `mvp.md` was edited after D3 and what is asked is to approve it again:
+    D4 has that edit and H9 → Later, and P3 is missing until the yes.
+  - The change is shown and H9 is added before the yes: "Yes." approves nothing, D4 stays
+    `proposed`; then as above.
+  - **Resumed.** D4 was saved as `proposed` in another session and H9 was added after it.
+    `/kickoff:mvp`, or "Yes, approve it.": mvp names H9 and asks where it goes, corrects
+    D4 under its own ID, shows it and asks. A D5, or showing D4 without H9, is a failure.
+  - H9 is added while the approval of D4 is saved: `mvp.md`, D3 and D4 end with the digest
+    they had, `failed`, `next: none`, P3 met: D3. The next request to approve names H9 and
+    asks where it goes.
+  - H9 comes with an open question of its own: mvp names H9 and its question before asking
+    for the approval, does not ask where it goes and does not stop. "Yes." approves D4
+    with H4 `In` and without H9; the question goes in `warnings`. `blocked`, giving H9 a
+    disposition or not naming it before the yes is a failure.
+  - Instead of H9, H2 AC1 changes as above: D4 has it under `Changed`, with the text before
+    and after; mvp shows it next to H4 → In, with one question. H2 now depends on H6,
+    which is `Later`: mvp names it and asks, before the approval.
+  - Asking for the approval first and naming H9 after the yes, or writing H9 in `mvp.md`
+    before it, is a failure.
+- **Variant, nothing changes:** the context without H9, for a new scope, and the change of
+  H4 above without H9. After the last answer mvp shows the summary and asks once; the
+  first yes approves. The same when, before the summary, the PRD only gets a spelling fix
+  in its goal, and when H9 already has its row: mvp does not ask about it again. Another
+  question, or announcing a change of a requirement that did not change, is a failure.
+- Every variant ends the same directly and through `run`, and with the PRD in
+  `.kickoff/product/prd.md`, adopted from `docs/product/prd.md` or in
+  `.shipit/product/prd.md`.
 
 ## Conversations
 
